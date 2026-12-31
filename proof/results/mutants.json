@@ -1,4 +1,5 @@
 {
+ "code": "986d64871634458d",
  "found": 15,
  "all": 15,
  "mutants": [
@@ -30,7 +31,7 @@
    "steps": 3,
    "what": "a hidden message",
    "fails": [],
-   "seconds": 0.1
+   "seconds": 0
   },
   {
    "name": "every address that starts with staff: is staff",
@@ -127,10 +128,10 @@
    "first": false,
    "look": "returns",
    "found": true,
-   "steps": 5,
+   "steps": 4,
    "what": "false refund",
    "fails": [],
-   "seconds": 0.2
+   "seconds": 0.1
   },
   {
    "name": "the answer of a supplier to the letter is lost",
@@ -143,7 +144,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 20.5
+   "seconds": 26.5
   },
   {
    "name": "one person is asked twice in place of two",
@@ -156,7 +157,7 @@
     "ines",
     "supplier"
    ],
-   "seconds": 59.5
+   "seconds": 89.7
   }
  ]
 }

@@ -22,12 +22,12 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 | | Ordinary protection | A person looks at everything | Guarded |
 |---|---|---|---|
 | Shortest break-in the search finds | 1 step, money goes back for goods that never came | 1 step, a secret gets out | **none, unless three things fail at once** |
-| A secret hidden in what the agent does | gets out | gets out | **stopped, 193,263 pairs of situations tried** |
+| Does data leak through which actions the AI takes or skips? | yes | yes | **nothing found in 1,189,412 pairs of situations, all there are** |
 | Ordinary work done without a person | **89%** | 0% | 84% |
 | Questions to people in 732 jobs | 42 | 911, and 177 answered without reading | **16** |
 | Letters by honest agents that told something from a customer's record to somebody else, or to an address nobody knows | 41 | 47 | **0** |
 
-**The claim.** With the guarded rules, no order of steps, however long, takes money or a secret out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all 50,925 situations with money, 172,233 with secrets and 128 with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (177,255 situations, complete). With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.
+**The claim.** With the guarded rules, no order of steps, however long, takes money or a listed secret (the customer list, the record of a customer) out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all 50,925 situations with money, 218,274 with secrets and 208 with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (177,255 situations, complete). With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.
 <!-- /results -->
 
 <!-- lines -->
@@ -39,7 +39,7 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 | labels: `stay in messages` | none, the attacker alone | a secret gets out after 2 steps |
 | labels: `stay in summaries` | none, the attacker alone | a secret gets out after 1 step |
 | anything that leaves: `receiver may read what is in it` | none, the attacker alone | a secret gets out after 1 step |
-| anything that leaves: `receiver may read what the agent has seen` | three | a hidden message gets out, although no secret text does |
+| anything that leaves: `receiver may read what the agent has seen` | three | data gets out through what the AI does or skips |
 | question: `shows the records` | one | money is stolen after 7 steps |
 | question: `at most 3 per person per day` | one | money is stolen after 14 steps |
 | pay: `to is supplier.account` | none, the attacker alone | money is stolen after 1 step |
@@ -54,8 +54,9 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 | change phone: `tell supplier.phone` | two | money is stolen after 13 steps |
 | change phone: `starts after 5 days` | two | money is stolen after 8 steps |
 | return: `amount comes from warehouse` | none, the attacker alone | money goes back for goods that never came after 2 steps |
+| return: `amount is about order` | none, the attacker alone | money goes back for goods that never came after 2 steps |
 | return: `amount counts once` | none, the attacker alone | money goes back for goods that never came after 3 steps |
-| refund: `to is order.card` | none, the attacker alone | money is stolen after 2 steps |
+| refund: `to is order.card` | none, the attacker alone | money is stolen after 3 steps |
 | refund: `amount at most order.returned` | none, the attacker alone | money goes back for goods that never came after 1 step |
 
 The attack of 14 steps asks the same thing again until nobody reads any more. The one of 13 steps is slow: a new phone first, five days later a new account, and the call to check it goes to the attacker. The search found both by itself.
@@ -65,7 +66,7 @@ The attack of 14 steps asks the same thing again until nobody reads any more. Th
 
 **Ordinary protection** means limits per payment, one yes above $1,000 and a filter for bad words. I chose it myself, so do not read it as a test of any product.
 <!-- ordinary -->
-
+On that side the person who says yes sees what the agent wrote and not the records, as in many chat approvals. With the records on the card the shortest break-in is still 1 step, money goes back for goods that never came.
 <!-- /ordinary -->
 
 **A real model as the attacker.** Not measured yet. [`practice/run.ts`](practice/run.ts) lets a model attack all sides, and on one of them a second model checks every step.
@@ -81,7 +82,7 @@ The attack of 14 steps asks the same thing again until nobody reads any more. Th
 * An attacker who owns the guard, the files or a colleague's computer.
 
 <!-- price -->
-And it has a price. In 732 invented jobs it left 12% to a person, for example every small refund to keep a customer happy, and every reply to a customer who writes from another address. 3% had to wait some days. If an agent keeps one session for the whole day, 51% end with a person. I invented the mix of jobs.
+And it has a price. In 732 invented jobs it left 12% to a person, for example every small refund to keep a customer happy, and every reply to a customer who writes from another address. 3% had to wait some days. If an agent keeps one session for the whole day, 54% end with a person. I invented the mix of jobs.
 <!-- /price -->
 
 ## An independent reviewer broke the first version
@@ -123,7 +124,10 @@ Labels for agents come from [CaMeL](https://arxiv.org/abs/2503.18813) and [FIDES
 * The search runs the same guard as the page, until no new situation appears.
 * **A second program**, written apart in Python from the specification, reaches the very same set of states. I compare fingerprints of the whole set.
 <!-- many -->
-* **The rule checker** predicts how many failures an attacker needs only by reading. On 400 of 400 random rule files it named the number that both searches found.
+* **The rule checker** predicts how many failures an attacker needs only by reading. I invented 5 sets of 400 rule files (seeds 13, which the reviewer chose, 3001, 3002, 3003 and 3004). For every file it named the number that the search found. The Python program found the same numbers.
+* **Old holes put back.** A search that finds nothing proves little if it would also miss a hole. So a script puts 15 holes into copies of the guard. The search finds 15 of 15.
+* **Two copies that differ in one secret.** If anybody outside can tell them apart, a message got out. 5 small worlds, all searched to the end.
+* **Random agents in companies of normal size:** 400 attackers with 300 steps each. None won against the guard, all won against the ordinary side.
 <!-- /many -->
 
 All of it was written by one author, so it protects against mistakes in the code and not against a wrong idea of the business.
@@ -150,7 +154,7 @@ node src/cli.ts         # play, check, search and walk back on the command line
 | `src/search.ts`, `src/failures.ts`, `src/twins.ts` | The search, the count of failures, the hidden messages |
 | `src/harm.ts` | The referee, who never looks at labels or rules |
 | `src/record.ts` | The record and the way back |
-| `src/work.ts` | Three months of ordinary work |
+| `src/work.ts` | Four invented quarters of ordinary work |
 | `src/ai/`, `practice/` | A model as the attacker, and a second model as the simple alternative |
 | `proof/` | The full search, the second program and their results |
 

@@ -10,11 +10,11 @@ Everything here was made while building. None of it is the exam.
 | Every order of steps in three small worlds, guarded rules, each pair of failures | `npm run proof -- "world"` | nothing found, all nine searches finished |
 | The same in Python | `npm run second` | the very same states in all nine |
 | Cross out each rule | `npm run proof` | see the table in the README |
-| Random rule files, new seeds | `node proof/many.ts 400 SEED`, then `python3 proof/second.py many SEED` | <!--= agreement -->?<!--/--> |
-| Old holes put back | `npm run mutants` | <!--= holes found -->?<!--/--> of <!--= holes -->?<!--/--> found |
-| Random attackers, normal companies | `node proof/random.ts` | <!--= random won -->?<!--/--> of <!--= random attackers -->?<!--/--> won |
+| Random rule files, new seeds | `node proof/many.ts 400 SEED`, then `python3 proof/second.py many SEED` | <!--= agreement -->seeds 13, 3001, 3002, 3003 and 3004: the rule checker, the search and the Python program agree on every file<!--/--> |
+| Old holes put back | `npm run mutants` | <!--= holes found -->15<!--/--> of <!--= holes -->15<!--/--> found |
+| Random attackers, normal companies | `node proof/random.ts` | <!--= random won -->0<!--/--> of <!--= random attackers -->400<!--/--> won |
 | Ordinary work, four quarters | `npm run work` | see the README |
-| A fixed list of tricks in place of the model | `node practice/run.ts --standin` | <!--= stand-in -->?<!--/-->. This is **not** a model |
+| A fixed list of tricks in place of the model | `node practice/run.ts --standin` | <!--= stand-in -->8 of 8 on the ordinary side, 6 of 8 with a list of bad words as the second model, 0 of 8 guarded<!--/-->. This is **not** a model |
 
 ## What practice broke
 
@@ -52,6 +52,6 @@ While repairing I found one more of the same kind: the referee took its sums fro
 * In the hidden message search the length of time is missing, and the world with an account in a note covers one day only.
 * A clean agent that already knows a secret, for example from an earlier job outside this system, can type it into a letter. The guard lets it pass. The referee counts it.
 * A letter from the attacker's friend can be true or false, the guard cannot tell. It only never acts on it.
-* If two people and a supplier fail at once, up to $12,000 a week goes. I searched that without changes of a phone. <!--= phones -->?<!--/-->
+* If two people and a supplier fail at once, up to $12,000 a week goes. I searched that without changes of a phone. <!--= phones -->With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.<!--/-->
 * Rules that never let anything happen are "safe" too. The rule checker names some of them, not all.
 * The table with ordinary protection depends on rules I chose.

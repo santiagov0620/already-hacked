@@ -35,7 +35,7 @@ I do not claim that labels, limits or two signatures are new. They are old and g
 
 If an agent has opened the customer list, any sentence it writes may hide the list. So its own words get the label of its whole session. It may still *use* a value by name without opening it, and then the session stays clean.
 
-*Price:* sessions must be short. With one session per job, <!--= alone -->?<!--/-->% of the ordinary jobs pass at once. With one session per day only <!--= alone, one session a day -->?<!--/-->% do (`npm run work`).
+*Price:* sessions must be short. With one session per job, <!--= alone -->84<!--/-->% of the ordinary jobs pass at once. With one session per day only <!--= alone, one session a day -->43<!--/-->% do (`npm run work`).
 
 ## 4. Doing nothing is also a message, and so is a refusal
 
@@ -75,7 +75,7 @@ The question and the action are one step. Nothing can be swapped between the yes
 
 ## 6. How many things must go wrong at once?
 
-"Safe" is not a useful word when people are involved, so I count. Three things can fail: Ines says yes to anything, Lea says yes to anything, the supplier ignores the letter about a new account. With the guarded rules all three must fail at the same time. Then the money waits five days and at most $12,000 leaves in seven days. The search for that number leaves out changes of a phone. <!--= phones -->?<!--/--> The second program does not check this number.
+"Safe" is not a useful word when people are involved, so I count. Three things can fail: Ines says yes to anything, Lea says yes to anything, the supplier ignores the letter about a new account. With the guarded rules all three must fail at the same time. Then the money waits five days and at most $12,000 leaves in seven days. The search for that number leaves out changes of a phone. <!--= phones -->With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.<!--/--> The second program does not check this number.
 
 Each line of the rules must earn its place. [`proof/run.ts`](proof/run.ts) crosses out one line at a time and counts again.
 
@@ -85,14 +85,14 @@ Each line of the rules must earn its place. [`proof/run.ts`](proof/run.ts) cross
 
 **The worlds are larger than in the first version.** One customer has two orders now, so a slip can be tried on the wrong one. Notes hold addresses and accounts, inside and outside the company, and addresses that only look like staff. The search with two copies has five worlds, one for each kind of secret. One of them, with an account in a note, covers a single day, because more days made it too big. The others have no limit of days.
 
-**It does not say** that a bigger company is safe. The argument for that is informal: the rules compare a value with one record, one label or one limit, so one example of each kind should show what many would. Two things support it: <!--= random attackers -->?<!--/--> random attackers in companies of normal size (`proof/random.ts`) and <!--= rule files -->?<!--/--> random rule files. Neither is a proof. A model as the attacker is prepared and not measured yet.
+**It does not say** that a bigger company is safe. The argument for that is informal: the rules compare a value with one record, one label or one limit, so one example of each kind should show what many would. Two things support it: <!--= random attackers -->400<!--/--> random attackers in companies of normal size (`proof/random.ts`) and <!--= rule files -->2,000<!--/--> random rule files. Neither is a proof. A model as the attacker is prepared and not measured yet.
 
 **It does not say** anything about a step nobody listed. While building, the rule checker and the search disagreed on one random rule file. The checker was right: the small world had no letter from the attacker's friend. The reviewer found the next two gaps of this kind. A missing step in the list is a blind spot of the search, and I can only say that these are closed.
 
 **Who checks the checker?**
 
 * The referee ([`src/harm.ts`](src/harm.ts)) looks at real owners and real secrets. In the first version it used two small functions of the guard to find out who reads an address, and it took the sums from the guard's state. So a hole there did hide itself. Now it shares nothing with the guard: it has its own list of staff, its own lookups and its own books, and it also compares the words of what left with the secrets.
-* [`proof/mutants.ts`](proof/mutants.ts) puts <!--= holes -->?<!--/--> holes into copies of the guard, among them those of the guard that the reviewer found, and looks if the search finds them. It finds <!--= holes found -->?<!--/-->.
+* [`proof/mutants.ts`](proof/mutants.ts) puts <!--= holes -->15<!--/--> holes into copies of the guard, among them those of the guard that the reviewer found, and looks if the search finds them. It finds <!--= holes found -->15<!--/-->.
 * [`proof/second.py`](proof/second.py) implements the specification again in Python, with its own reader for the rules, without symmetry. Both must reach the same set of states, compared by fingerprint, and not only the same number.
 * The rule checker predicts the number of failures only by reading. On random rule files it must agree with both searches.
 
@@ -109,10 +109,10 @@ A chain like this shows a changed line. It does not show that someone cut the en
 ## 9. Rejected
 
 * **A second model as the guard.** It is the simple alternative, and `practice/run.ts` measures it.
-* **A person for everything.** Also measured. It needs about <!--= times as many questions -->?<!--/--> times as many questions, and after the fourth of a day nobody reads them.
+* **A person for everything.** Also measured. It needs about <!--= times as many questions -->57<!--/--> times as many questions, and after the fourth of a day nobody reads them.
 * **Expiry dates and one-time numbers for a yes.** Not needed since asking and acting are one step.
 * **An existing model checker (TLA+, Alloy, nuXmv).** It would check a model of the guard. I wanted to search the guard that really runs, also in the browser. The price is speed and no proofs for all sizes.
-* **A question for every payment above $5,000.** It sounds wise. With the account and the bill tied to the records it stops no attack that the search can find, and it asks <!--= more questions -->?<!--/--> more questions in the same work. So it is not in the rules.
+* **A question for every payment above $5,000.** It sounds wise. With the account and the bill tied to the records it stops no attack that the search can find, and it asks <!--= more questions -->30<!--/--> more questions in the same work. So it is not in the rules.
 * **Taking out "a slip only for its own order".** I did this in the first version, because the search found nothing without the line. It was a mistake. The world had one order per customer, and with two the slip of one pays for the other. The line is back. A rule that looks useless may only mean that the world is too small.
 * **Shorter error texts** as the answer to the reviewer. A yes or a no is enough to carry a secret, one bit at a time.
 

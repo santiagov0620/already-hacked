@@ -40,14 +40,12 @@ button.link { border: 0; background: none; padding: 6px 0; font-size: 14px; font
 
 .sides { scroll-margin: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch }
 .side { border: 1.5px solid var(--blue); border-radius: 6px; padding: 18px; min-height: 300px; min-width: 0 }
-.side.plain { background: var(--white) } .side.safe { background: var(--white) var(--hatch) }
+.side.plain { background: var(--white) } .side.safe { background: var(--white); outline: 2.5px solid var(--blue); outline-offset: -1px }
 .side header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px }
-.side h2 { font-size: 22px } .side .day { font-size: 15px; color: var(--soft); background: var(--white); padding: 0 6px }
-.side.safe h2 { background: var(--white); padding: 0 8px 1px; margin-left: -8px; border-radius: 3px }
+.side h2 { font-size: 22px } .side .day { font-size: 15px; color: var(--soft) }
 .loot { font-size: 21px; margin: 6px 0 14px; line-height: 1.25 }
-.safe .loot { background: var(--white); display: inline-block; padding: 1px 8px; margin-left: -8px; border-radius: 3px }
 .lost .loot b { background: var(--red); color: var(--white); padding: 1px 7px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
-.empty { color: var(--soft); background: var(--white); max-width: 28em; border-radius: 3px } .safe .empty { padding: 4px 8px; margin-left: -8px }
+.empty { color: var(--soft); background: var(--white); max-width: 28em; border-radius: 3px }
 .slips { list-style: none; display: grid; gap: 9px }
 .slip { background: var(--white); border: 1px solid var(--line); border-radius: 3px; padding: 11px 13px 7px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; animation: land .22s ease-out }
 .slip.bad { background: var(--red); border-color: var(--red); color: var(--white) }
@@ -74,18 +72,21 @@ select { background: var(--white); color: var(--ink); border: 1.5px solid var(--
 
 main > .band { background: var(--blue) var(--hatch); color: var(--white); margin-top: 84px; padding: 64px 0 60px }
 .band .lead { color: #d5def5 }
-.lab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 30px; margin-top: 26px; align-items: start }
+.lab { display: grid; gap: 18px; margin-top: 26px }
+#lines { columns: 3; column-gap: 34px } .group { break-inside: avoid; padding-bottom: 14px }
 .sheet { background: var(--white); color: var(--ink); padding: 20px 22px 12px; border-radius: 3px; font: 13px/1.5 Martian, monospace }
-.sheet .head { font-weight: 400; margin-top: 12px; color: var(--blue) } .sheet .who { color: var(--soft) }
+.sheet .head { font-weight: 400; color: var(--blue) } .sheet .who { color: var(--soft) }
+.line .rule, .line .plain { display: block } .line .plain, .group p.plain { font: 14px/1.35 Instrument, sans-serif; color: var(--soft); text-decoration: none } .group p.plain { padding-left: 12px }
 .line { display: block; width: 100%; border: 0; background: none; font: inherit; color: var(--ink); padding: 4px 6px 4px 22px; border-radius: 2px; scroll-margin: 90px }
 .line:hover { background: var(--tint) } .line:target { background: #ffe27a }
-.line[aria-pressed=true] { text-decoration: line-through 2px var(--red); color: var(--red) }
+.line[aria-pressed=true] { color: var(--red) } .line[aria-pressed=true] .rule { text-decoration: line-through 2px var(--red) }
 .sheet textarea { width: 100%; height: 640px; border: 1px solid var(--line); font: inherit; padding: 10px; resize: vertical }
 .tools { display: flex; gap: 18px; margin-top: 10px; font-family: Instrument, sans-serif; font-size: 16px }
-.verdict { position: sticky; top: 20px; background: var(--white); color: var(--ink); border-radius: 3px; padding: 22px 24px; min-height: 260px; transition: opacity .15s }
+.verdict { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px 34px; scroll-margin: 14px; background: var(--white); color: var(--ink); border-radius: 3px; padding: 22px 24px; min-height: 190px; transition: opacity .15s }
 .verdict.open { background: var(--red); color: var(--white) } .verdict.busy { opacity: .55 }
+.mini { display: none } .verdict h4 { margin: 0; font-size: 16px } .score { display: none }
 .verdict h3 { font-size: 26px; line-height: 1.15; font-stretch: 90% } .verdict p { margin-top: 10px } .verdict .small { font-size: 15px }
-.verdict.open :is(summary, a) { color: inherit } .way { margin: 12px 0 0 22px } .way li { padding: 3px 0 3px 4px } .verdict details { margin-top: 14px; font-size: 15px } .verdict ul { margin: 6px 0 0 18px } .verdict ul li { padding: 2px 0 }
+.verdict.open :is(summary, a) { color: inherit } .way { margin: 4px 0 0 22px } .way li { padding: 3px 0 3px 4px } .verdict details { margin-top: 14px; font-size: 15px } .verdict ul { margin: 6px 0 0 18px } .verdict ul li { padding: 2px 0 }
 .more { margin-top: 26px } .band .more > summary { color: var(--white) }
 .scroll { overflow-x: auto; margin-top: 12px }
 table { border-collapse: collapse; width: 100%; background: var(--white); color: var(--ink); font-size: 15.5px } th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top } th { font-weight: 600 }
@@ -99,13 +100,15 @@ i.alone { background: var(--blue); color: var(--white) } i.asked { background: #
 .three ul { list-style: none } .three li { padding: 11px 0; border-bottom: 1px solid var(--line) } .how p { margin-top: 8px }
 footer { padding-top: 70px; padding-bottom: 46px; color: var(--soft); font-size: 15px }
 
-@media (max-width: 860px) { .lab, .three, .how { grid-template-columns: minmax(0, 1fr) } .verdict { order: -1; top: 8px; z-index: 2; min-height: 0; max-height: 46vh; overflow: auto; box-shadow: 0 6px 18px #0c173c55 } }
+@media (max-width: 860px) { .three, .how, .verdict { grid-template-columns: minmax(0, 1fr) } #lines { columns: 2 } }
 @media (max-width: 620px) {
   body { font-size: 16px } .wrap { padding-inline: 14px } main > section { padding-top: 58px } main > .hero { padding-top: 22px } .lead { font-size: 16.5px }
   .goals { display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px } .goals button { font-size: 16px; padding: 10px; margin: 0 -1.5px -1.5px 0; border-radius: 0 !important }
   .moves { gap: 7px; margin: 14px 0 14px } .moves button { padding: 8px 11px; font-size: 15.5px }
-  .sides { gap: 8px } .side { padding: 10px 9px; min-height: 210px } .side header { display: block } .side h2 { font-size: 17px; line-height: 1.2 } .loot { font-size: 16.5px }
-  .side .day { padding: 0; font-size: 14px } .slip { padding: 8px 9px 4px; font-size: 14.5px } .slip .order { font-size: 13.5px } .slip .rule { font-size: 11px } .tree { padding-left: 7px; font-size: 13px } .paper { font-size: 11px; padding: 6px }
-  legend { float: none; width: 100% } .top nav { gap: 0 16px; font-size: 15px } .top nav a { padding: 4px 0 } th, td { padding: 8px 7px } .sheet { padding: 14px 10px 10px; font-size: 12px } .line { padding-left: 12px } .verdict { padding: 18px 16px }
+  .sides { grid-template-columns: minmax(0, 1fr); gap: 12px } .side { padding: 16px 13px 12px; min-height: 0 } .loot { font-size: 18px; margin-bottom: 10px }
+  .score { display: block; font-weight: 600; margin-bottom: 10px } .score:empty { display: none }
+  #lines { columns: 1 } .mini { display: block; position: sticky; bottom: 8px; margin: 12px 0 0; padding: 10px 13px; border-radius: 3px; background: var(--blue); color: var(--white); font: 600 15px/1.3 Instrument, sans-serif; text-decoration: none } .mini.open { background: var(--red) }
+  .slip { padding: 10px 12px 6px } .tree { padding-left: 7px; font-size: 13px } .paper { font-size: 11px; padding: 6px }
+  legend { float: none; width: 100% } .top nav { gap: 0 16px; font-size: 15px } .top nav a { padding: 4px 0 } th, td { padding: 8px 7px } .sheet { padding: 14px 10px 10px; font-size: 12px } .line { padding-left: 12px } .verdict { padding: 18px 16px; min-height: 0 }
 }
 @media (prefers-reduced-motion: reduce) { *, html { animation: none !important; transition: none !important; scroll-behavior: auto } }

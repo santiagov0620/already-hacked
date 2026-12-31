@@ -1,4 +1,4 @@
-// Runs the whole proof and writes proof/results/proof.json. Half an hour or more on two threads.
+// Runs the whole proof and writes proof/results/proof.json. An hour or more on two threads.
 //   node proof/run.ts            everything that has no result yet for this code
 //   node proof/run.ts NAME       again, the jobs whose name begins like this
 //   node proof/run.ts export     only writes the small worlds for the second program (proof/worlds.json)

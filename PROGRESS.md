@@ -25,4 +25,6 @@ There is no Agent tool in this session, so there are no helpers: one author does
 * A mutation test puts old holes back, and the search finds them.
 * The page: phone view stacked, rules in columns with plain words, sessions per job. Looked at in the browser at 390 and 1280 pixels.
 * DESIGN.md, PRACTICE.md and README take their numbers from the result files through one script.
-Running now: the full proof on the repaired version (it goes on where it stopped: `npm run proof`), then the second program and random rule files with new seeds.
+* The full proof finished on the repaired version. The second program finds the same states in all nine runs, and the same number for 400 rule files of each of five seeds.
+* All 15 old holes, put back, are found. All 69 tests pass, also in a fresh copy. Frozen for the exam (2).
+Running now: nothing.

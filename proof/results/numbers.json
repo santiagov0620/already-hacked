@@ -1,0 +1,42 @@
+{
+ "code": "986d64871634458d",
+ "note": "Numbers in the texts that are added up or rounded. All others stand in the files as they are.",
+ "numbers": {
+  "pairs of situations, search for hidden messages": {
+   "value": 1189412,
+   "from": "proof.json: sum of the runs that begin with \"twins hidden\""
+  },
+  "situations, loss in a week, with phones, not finished": {
+   "value": 1500000,
+   "from": "proof.json: week with phones, rounded down"
+  },
+  "situations, most in one run, money": {
+   "value": 50925,
+   "from": "proof.json: world money"
+  },
+  "situations, most in one run, secrets": {
+   "value": 218274,
+   "from": "proof.json: world secrets"
+  },
+  "situations, most in one run, returns": {
+   "value": 208,
+   "from": "proof.json: world returns"
+  },
+  "situations, loss in a week": {
+   "value": 177255,
+   "from": "proof.json: week"
+  },
+  "random rule files": {
+   "value": 2000,
+   "from": "many.json: sum over the seeds"
+  },
+  "questions, a person looks at everything compared with guarded": {
+   "value": 57,
+   "from": "work.json: divided and rounded"
+  },
+  "more questions with a question above $5,000": {
+   "value": 30,
+   "from": "work.json: difference"
+  }
+ }
+}
