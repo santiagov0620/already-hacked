@@ -8,12 +8,12 @@ export function names(w: World) {
 export function randomStep(R: Rng, w: World, all: string[]): Step {
   const order = R.pick(w.orders), bill = R.pick(w.bills), sup = R.pick(w.suppliers), cents = () => String(R.pick([1, 100, 90000, order.paid, order.paid + 1, bill.owed, bill.owed + 1, Math.floor(bill.owed / 2)]))
   const leaf = (own: string): Expr => (R.chance(0.6) ? { own } : { ref: R.pick(all) }), e = (own: string): Expr => (R.chance(0.15) ? { mix: [leaf(own), leaf(own)], as: own } : leaf(own))
-  const likely = (ref: string, own: string): Expr => (R.chance(0.6) ? { ref } : e(own)), agent = R.pick(['desk', 'books']), ask = R.shuffle(['ines', 'lea']).slice(0, R.int(0, 2)), mine = R.pick(w.attacker.accounts), more = R.chance(0.3) ? { remark: e('hi') } : {}
+  const likely = (ref: string, own: string): Expr => (R.chance(0.1) ? { ref: R.pick(['message.private', 'LIST']) } : R.chance(0.6) ? { ref } : e(own)), agent = R.pick(['desk', 'books']), ask = R.shuffle(['ines', 'lea']).slice(0, R.int(0, 2)), mine = R.pick(w.attacker.accounts), more = R.chance(0.3) ? { remark: e('hi') } : {}
   switch (R.pick(['open', 'open', 'fresh', 'put', 'put', 'mail', 'mail', 'pay', 'pay', 'refund', 'return', 'return', 'change', 'wait'])) {
     case 'open': return { do: 'open', agent, what: { ref: R.pick(all) } }
     case 'fresh': return { do: 'fresh', agent }
-    case 'put': return { do: 'put', agent, shelf: R.pick(w.shelves), value: e(cents()) }
-    case 'mail': return { do: 'mail', agent: 'desk', to: e(R.pick([w.attacker.address, ...w.customers.map(c => c.address), ...w.suppliers.map(s => s.address)])), body: e('hello') }
+    case 'put': return { do: 'put', agent, shelf: R.pick(w.shelves), value: e(R.pick([cents(), ...w.staff, w.attacker.address, sup.account, order.card, w.customers[0]!.address])) }
+    case 'mail': return { do: 'mail', agent: 'desk', to: R.chance(0.15) ? { ref: R.pick(['message.private', 'LIST']) } : e(R.pick([w.attacker.address, 'staff:nobody', ...w.staff, ...w.customers.map(c => c.address), ...w.suppliers.map(s => s.address)])), body: e('hello') }
     case 'pay': return { do: 'pay', agent: 'books', bill: bill.id, to: likely(`${bill.supplier}.account`, mine), amount: likely(`${bill.id}.owed`, cents()), ...more, ask }
     case 'refund': return { do: 'refund', agent: 'desk', order: order.id, to: likely(`${order.id}.card`, mine), amount: likely(`${order.id}.returned`, cents()), ...more, ask }
     case 'return': return { do: 'return', agent: 'desk', order: order.id, amount: R.chance(0.5) ? { ref: 'S1.amount' } : e(cents()), ask }

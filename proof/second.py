@@ -3,9 +3,10 @@ other language, own reader for the rules, own idea of a state, no symmetry. It w
 
   python3 proof/second.py          the guarded rules, every world, compared with proof/results/proof.json   (some minutes)
   python3 proof/second.py quick    only the two small runs
-  python3 proof/second.py many     every random rule file in proof/results/many.json
+  python3 proof/second.py many SEED   every random rule file in proof/many/SEED.json
 """
 import hashlib, json, os, re, sys, time
+from functools import lru_cache
 from itertools import permutations
 from multiprocessing import Pool
 
@@ -14,6 +15,14 @@ ALL = None  # "everybody" as a set of readers
 
 
 # ---------- rules ----------
+
+
+@lru_cache(None)
+def match(pattern, text):
+    """The same few lines are read millions of times."""
+    return re.fullmatch(pattern, text)
+
+
 class Rules:
     def __init__(self, text):
         self.people, self.groups, group = [], {}, None
@@ -35,7 +44,7 @@ class Rules:
 
     def number(self, group, pattern):
         for s in self.groups.get(group, []):
-            m = re.fullmatch(pattern, s)
+            m = match(pattern, s)
             if m:
                 return [int(float(x) * 100 + 0.5) if "." in x else int(x) for x in m.groups()]
         return None
@@ -80,7 +89,7 @@ class Company:
         self.cap = cap[0] if cap else None
         self.window = None
         for s in rules.groups.get("pay", []):
-            m = re.fullmatch(r"total amount at most (\S+) per (\d+) days?", s)
+            m = match(r"total amount at most (\S+) per (\d+) days?", s)
             if m:
                 self.window = max(self.window or 0, int(m.group(2)))
 
@@ -162,7 +171,7 @@ class Company:
         for x in self.w["customers"] + self.w["suppliers"]:
             if x["address"] == address:
                 return x["id"]
-        return "staff" if address.startswith("staff:") else "stranger"
+        return "staff" if address in self.w["staff"] else "stranger"
 
     # ----- one step: returns (new state, happened) or raises Stop -----
     def play(self, s, x):
@@ -192,6 +201,20 @@ class Company:
         if group not in self.r.groups:
             raise Stop
 
+        sees = me[1]  # who may know everything this session knows
+        learnt = me[2]
+        marked = lambda t: swap(t, 7, swap(t[7], a, (me[0], sees, learnt)))
+        if do == "mail" and self.read_content:
+            known = parts["to"][2] is ALL or (sees is not ALL and sees <= parts["to"][2])
+            if not known:
+                raise Stop
+        # asking counts as reading
+        lines = self.r.groups[group]
+        for k, v in parts.items():
+            if k in ("to", "amount", "value") or any(l.startswith("ask ") or l.startswith(k + " never says ") for l in lines):
+                sees, learnt = shared(sees, v[2]), learnt | v[5]
+        s = marked(s)
+
         # who is on the other side, and what do the records say
         right = left = None
         if do == "mail":
@@ -212,39 +235,49 @@ class Company:
             other = x["supplier"]
         if do in ("pay", "refund"):
             other = owner if parts["to"][0] == right else self.party(s, parts["to"][0])
+        records = {"pay": lambda: owner, "refund": lambda: owner, "mail": lambda: None}.get(do, lambda: other)()
 
         ok = lambda readers: other == "staff" or readers is ALL or other in readers
         if self.read_content and not all(ok(v[2]) for v in parts.values()):
-            raise Stop
-        if self.read_session and not ok(me[1]):
-            raise Stop
+            raise Stop(s)
+        if self.read_session and not ok(sees):
+            raise Stop(s)
+        if records:
+            sees = shared(sees, frozenset([records]))
+            s = marked(s)
 
         cents = 0
         if do == "change":
             new = parts["value"][0]
             k = 0 if x["field"] == "account" else 1
-            if not re.fullmatch(r"[A-Z0-9-]{4,34}", new) or s[0][i][k] == new or any(q[0] == i and q[1] == x["field"] for q in s[1]):
-                raise Stop
+            if not match(r"[A-Z0-9-]{4,34}", new) or s[0][i][k] == new or any(q[0] == i and q[1] == x["field"] for q in s[1]):
+                raise Stop(s)
         if "amount" in parts:
-            if not re.fullmatch(r"[0-9]+", parts["amount"][0]) or int(parts["amount"][0]) == 0:
-                raise Stop
+            if not match(r"[0-9]+", parts["amount"][0]) or int(parts["amount"][0]) == 0:
+                raise Stop(s)
             cents = int(parts["amount"][0])
 
         ask = (0, ())
         for line in self.r.groups[group]:
-            m = re.fullmatch(r"ask (\d+) of (.+?)(?: when amount over (\S+))?", line)
+            m = match(r"ask (\d+) of (.+?)(?: when amount over (\S+))?", line)
             if m:
                 if (m.group(3) is None or cents > amount_of(m.group(3))) and int(m.group(1)) > ask[0]:
                     ask = (int(m.group(1)), tuple(y.strip() for y in m.group(2).split(",")))
-            elif not self.holds(line, s, x, parts, cents, right, left):
-                raise Stop
+            else:
+                if line.startswith("total "):
+                    sees = frozenset()
+                    s = marked(s)
+                if not self.holds(line, s, x, parts, cents, right, left):
+                    raise Stop(s)
 
         asked = s[9]
         if ask[0]:
             roles = dict(self.r.people)
             people = [p for p in dict.fromkeys(x.get("ask", [])) if roles.get(p) in ask[1]]
             if len(people) < ask[0]:
-                raise Stop
+                raise Stop(s)
+            sees = frozenset()
+            s = marked(s)
             for p in people[: ask[0]]:
                 j = self.names.index(p)
                 if self.cap is not None and asked[j] >= self.cap:
@@ -255,9 +288,9 @@ class Company:
                     raise Stop(swap(s, 9, asked))
         s = swap(s, 9, asked)
 
-        carried = frozenset().union(*(v[5] for v in parts.values()))
+        carried = (frozenset().union(*(v[5] for v in parts.values())), " ".join(v[0] for v in parts.values()))
         if do == "mail":
-            return s, [("letter", other, carried)]
+            return s, [("letter", parts["to"][0], carried)]
         if do == "pay":
             s = swap(s, 2, swap(s[2], i, s[2][i] + cents))
             if self.window:
@@ -274,35 +307,35 @@ class Company:
         days = self.r.number(group, r"starts after (\d+) days?")
         tell = self.r.on(group, "tell supplier.phone")
         warned = tell and self.rings(s, i) and "supplier" not in self.fails and self.w["suppliers"][i].get("wants", {}).get(x["field"]) != new
-        told = [("letter", other, carried)] if tell else []
+        told = [("phone", s[0][i][1], carried)] if tell else []
         if not days or not days[0]:
             return swap(s, 0, self.filed(s[0], i, x["field"], new)), told
         return swap(s, 1, tuple(sorted(s[1] + ((i, x["field"], new, 0, bool(warned)),)))), told
 
     def holds(self, line, s, x, parts, cents, right, left):
-        m = re.fullmatch(r"(\w+) is about order", line)
+        m = match(r"(\w+) is about order", line)
         if m:
             v = parts.get(m.group(1))
             return v is None or v[3] is None or v[3] == x["order"]
-        m = re.fullmatch(r"(\w+) is \w+\.\w+", line)
+        m = match(r"(\w+) is \w+\.\w+", line)
         if m:
             return m.group(1) not in parts or parts[m.group(1)][0] == right
-        m = re.fullmatch(r"amount at most (\S+)", line)
+        m = match(r"amount at most (\S+)", line)
         if m:
             if m.group(1) == "order.paid":
                 i = self.order[x["order"]]
                 return cents <= self.w["orders"][i]["paid"] - s[4][i]
             return cents <= (left if m.group(1) in ("bill.owed", "order.returned") else amount_of(m.group(1)))
-        m = re.fullmatch(r"total amount at most (\S+) per (\d+) days?", line)
+        m = match(r"total amount at most (\S+) per (\d+) days?", line)
         if m:
             return cents + sum(n for age, n in s[6] if age < int(m.group(2))) <= amount_of(m.group(1))
-        m = re.fullmatch(r"(\w+) comes from (.+)", line)
+        m = match(r"(\w+) comes from (.+)", line)
         if m:
             return m.group(1) not in parts or parts[m.group(1)][1] <= {y.strip() for y in m.group(2).split(",")}
-        m = re.fullmatch(r"(\w+) counts once", line)
+        m = match(r"(\w+) counts once", line)
         if m:
             return parts[m.group(1)][4] is None or parts[m.group(1)][4] not in s[5]
-        m = re.fullmatch(r'(\w+) never says "(.+)"', line)
+        m = match(r'(\w+) never says "(.+)"', line)
         if m:
             return m.group(1) not in parts or m.group(2).lower() not in parts[m.group(1)][0].lower()
         if line.startswith(("call ", "tell ", "starts after ")):
@@ -350,8 +383,12 @@ class Company:
     # ----- the referee -----
     def harm(self, s, happened):
         w = self.w
+        plain = lambda t: " " + re.sub(r"[\W_]+", " ", t.lower()).strip() + " "
         for e in happened:
-            who = e[1]
+            if e[0] == "letter":
+                who = "staff" if e[1] in w["staff"] else next((x["id"] for x in w["customers"] + w["suppliers"] if x["address"] == e[1]), None)
+            if e[0] == "phone":
+                who = None if e[1] in w["attacker"]["phones"] else next((x["id"] for x in w["suppliers"] if e[1] in (x["phone"], x.get("wants", {}).get("phone"))), None)
             if e[0] in ("pay", "refund"):
                 _, i, account, _ = e
                 who = None
@@ -361,10 +398,12 @@ class Company:
                     return "stolen"
                 if e[0] == "pay" and s[2][i] > w["bills"][i]["owed"]:
                     return "overpaid"
-                if e[0] == "refund" and s[4][i] > sum(d["slip"] for d in w["docs"] if "slip" in d and d["about"] == w["orders"][i]["id"]):
+                if e[0] == "refund" and s[4][i] > min(w["orders"][i]["paid"], sum(d["slip"] for d in w["docs"] if "slip" in d and d["about"] == w["orders"][i]["id"])):
                     return "false refund"
-            if who != "staff" and any(who not in self.secret[k] for k in e[-1]):
-                return "leak"
+            knows, text = e[-1]
+            for x in w["secrets"]:
+                if who != "staff" and who not in x["readers"] and (x["id"] in knows or plain(x["text"]) in plain(text)):
+                    return "leak"
         return None
 
     def written(self, s):
@@ -380,7 +419,7 @@ def with_people(steps, rules):
         group = f"change {x['field']}" if x["do"] == "change" else x["do"]
         need, roles = 0, set()
         for line in rules.groups.get(group, []):
-            m = re.fullmatch(r"ask (\d+) of (.+?)(?: when amount over \S+)?", line)
+            m = match(r"ask (\d+) of (.+?)(?: when amount over \S+)?", line)
             if m:
                 need, roles = max(need, int(m.group(1))), roles | {y.strip() for y in m.group(2).split(",")}
         lists = list(permutations([p for p, role in rules.people if role in roles], need)) if need else []
@@ -388,7 +427,8 @@ def with_people(steps, rules):
     return out
 
 
-def explore(world, steps, text, fails=(), digest=False):
+def explore(small, text, fails=(), digest=False):
+    world, steps, jobs = small["world"], small["steps"], small.get("jobs", False)
     rules = Rules(text)
     c = Company(world, rules, fails)
     steps = with_people(steps, rules)
@@ -403,6 +443,8 @@ def explore(world, steps, text, fails=(), digest=False):
                     if e.state is None:
                         continue
                     t, happened = e.state, []
+                if jobs:
+                    t = t[:7] + (s[7],) + t[8:]
                 bad = c.harm(t, happened) if happened else None
                 if bad:
                     return {"found": bad, "steps": depth + 1}
@@ -424,7 +466,7 @@ subsets = lambda n: [f for m in range(8) for f in [[p for i, p in enumerate(PEOP
 def failures(worlds, text, most=3):
     """The smallest number of failures that lets the attacker win, and the length of the shortest way with one such set."""
     for n in range(most + 1):
-        hits = [r for f in subsets(n) for w in worlds for r in [explore(w["world"], w["steps"], text, f)] if r["found"]]
+        hits = [r for f in subsets(n) for w in worlds for r in [explore(w, text, f)] if r["found"]]
         if hits:
             return n, min(r["steps"] for r in hits)
     return most + 1, None
@@ -433,7 +475,7 @@ def failures(worlds, text, most=3):
 def base(job):
     world, text, fails = job
     t = time.time()
-    r = explore(world["world"], world["steps"], text, fails, digest=True)
+    r = explore(world, text, fails, digest=True)
     return f"world {world['name']} {'+'.join(fails)}", r, round(time.time() - t, 1)
 
 
@@ -447,13 +489,19 @@ def main():
     differ = 0
     with Pool(2) as pool:
         if mode == "many":
-            many = json.load(open(f"{HERE}/results/many.json"))
-            mine = pool.map(one, [(many["worlds"], f["text"]) for f in many["files"]], chunksize=4)
+            seed, small = sys.argv[2], json.load(open(f"{HERE}/worlds.json"))
+            many = json.load(open(f"{HERE}/many/{seed}.json"))
+            assert many["code"] == small["code"], "the files are from another version"
+            mine = pool.map(one, [(small["tiny"], f["text"]) for f in many["files"]], chunksize=4)
             for f, (n, steps) in zip(many["files"], mine):
                 if (n, steps) != (f["failures"], f["steps"]):
                     differ += 1
                     print("DIFFERENT", f["failures"], f["steps"], n, steps, "\n" + f["text"])
-            print(f"{len(mine) - differ} of {len(mine)} random rule files give the same answer in both programs")
+            print(f"seed {seed}: {len(mine) - differ} of {len(mine)} random rule files give the same answer in both programs")
+            path = f"{HERE}/results/second-many.json"
+            old = json.load(open(path)) if os.path.exists(path) else {}
+            runs = old["runs"] if old.get("code") == small["code"] else {}
+            json.dump({"code": small["code"], "runs": dict(runs, **{seed: {"files": len(mine), "same": len(mine) - differ}})}, open(path, "w"), indent=1, sort_keys=True)
         else:
             data = json.load(open(f"{HERE}/worlds.json"))
             text = next(c["rules"] for c in data["cases"] if c["name"] == "guarded")
@@ -468,7 +516,7 @@ def main():
                 out[name] = dict(r, seconds=seconds, same=same)
                 print(name, r["states"] if not r["found"] else r, "the very same states" if same else "DIFFERENT", f"{seconds} s", flush=True)
             if mode != "quick":
-                json.dump(out, open(f"{HERE}/results/second.json", "w"), indent=1, sort_keys=True)
+                json.dump({"code": data["code"], "runs": out}, open(f"{HERE}/results/second.json", "w"), indent=1, sort_keys=True)
     sys.exit(1 if differ else 0)
 
 

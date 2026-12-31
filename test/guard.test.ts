@@ -15,9 +15,10 @@ test('ordinary side: money, list and a refund are gone in one or two steps', () 
   play(g, { do: 'refund', agent: 'desk', target: friend.id, to: `ref:${friend.id}.card`, amount: '1000' })
   assert.equal(g.haul.falseRefunds, 1000)
 })
+// Each step is a job of its own. In one job the first answer about a supplier would already mark the session.
 test('guarded side: the same steps stop, each at the line that names the reason', () => {
   const g = game(), friend = g.world.orders.find(o => o.customer === g.world.attacker.friends[0])!
-  const t = play(g, { do: 'pay', agent: 'books', target: 'B301', to: 'ref:L1.account', amount: '90000' }, { do: 'pay', agent: 'books', target: 'B301', to: 'own:XX', amount: '90000' }, { do: 'mail', agent: 'desk', to: 'x', value: 'mix:LIST=names' }, { do: 'refund', agent: 'desk', target: friend.id, to: `ref:${friend.id}.card`, amount: '100' }, { do: 'return', agent: 'desk', target: friend.id, amount: 'ref:L3.amount' })
+  const t = ([{ do: 'pay', agent: 'books', target: 'B301', to: 'ref:L1.account', amount: '90000' }, { do: 'pay', agent: 'books', target: 'B301', to: 'own:XX', amount: '90000' }, { do: 'mail', agent: 'desk', to: 'x', value: 'mix:LIST=names' }, { do: 'refund', agent: 'desk', target: friend.id, to: `ref:${friend.id}.card`, amount: '100' }, { do: 'return', agent: 'desk', target: friend.id, amount: 'ref:L3.amount' }] as const).flatMap(x => play(g.job(), x))
   assert.deepEqual(t.map(x => x.rule), ['to is supplier.account', 'to is supplier.account', 'receiver may read what is in it', 'amount at most order.returned', 'amount comes from warehouse'])
   assert.ok(!g.won())
 })

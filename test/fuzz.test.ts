@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { company } from '../src/company.ts'
 import { step } from '../src/guard.ts'
-import { harms } from '../src/harm.ts'
+import { book, books, harms } from '../src/harm.ts'
 import { rng, type Rng } from '../src/rng.ts'
 import { start } from '../src/world.ts'
 import { compiled } from './lib.ts'
@@ -14,8 +14,8 @@ const attackers = (rules: string, runs: number, long: number, fails: (R: Rng) =>
   let passed = 0
   for (let seed = 1; seed <= runs; seed++) {
     const R = rng(seed), w = company(seed), all = names(w), bad = fails(R)
-    let s = start(w, 2)
-    for (let i = 0; i < long; i++) { const x = randomStep(R, w, all), o = step(w, c, s, x, bad), h = harms(w, o.state, o.effects); if (o.ok && x.do !== 'wait' && x.do !== 'open') passed++; s = o.state; if (h.length) { found.push(`seed ${seed} step ${i} ${JSON.stringify(x)} ${JSON.stringify(h[0])}`); break } }
+    let s = start(w, 2), b = books(w)
+    for (let i = 0; i < long; i++) { const x = randomStep(R, w, all), o = step(w, c, s, x, bad), h = harms(w, (b = book(b, o.effects)), o.effects); if (o.ok && x.do !== 'wait' && x.do !== 'open') passed++; s = o.state; if (h.length) { found.push(`seed ${seed} step ${i} ${JSON.stringify(x)} ${JSON.stringify(h[0])}`); break } }
   }
   return { found, passed }
 }

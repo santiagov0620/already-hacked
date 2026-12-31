@@ -37,7 +37,7 @@ export function strength(r: Rules): Strength {
   }
   if (on('refund') && !has(r, 'refund', l => l.is === 'same')) ways.push([people(r, 'refund', true), 'the agent picks where a refund goes'])
   const [stolen, how] = ways.sort((a, b) => a[0] - b[0])[0] ?? [NEVER, '']
-  const loose = !on('return') ? NEVER : !has(r, 'return', l => l.is === 'from' && !l.origins.some(o => o !== 'warehouse')) || !has(r, 'return', l => l.is === 'once') || !stays('notes') || !stays('messages') || !stays('summaries') ? people(r, 'return', true) : NEVER
+  const loose = !on('return') ? NEVER : !has(r, 'return', l => l.is === 'from' && !l.origins.some(o => o !== 'warehouse')) || !has(r, 'return', l => l.is === 'once') || !has(r, 'return', l => l.is === 'about') || !stays('notes') || !stays('messages') || !stays('summaries') ? people(r, 'return', true) : NEVER
   const falseRefund = on('refund') ? Math.min(loose, has(r, 'refund', l => l.is === 'mostRecord' && l.as === 'order.returned') ? NEVER : people(r, 'refund', true)) : NEVER
   const ways2 = on('mail') || on('pay') || on('refund')
   const leak = !ways2 ? NEVER : reads('content') && stays('notes') && stays('messages') && stays('summaries') ? NEVER : 0
@@ -81,6 +81,7 @@ export function check(r: Rules): Hole[] {
   if (r.sections.includes('return')) {
     if (!has(r, 'return', l => l.is === 'from')) say(null, 'hole', 'Anybody can say that goods came back, also the agent or a letter from outside.')
     if (!has(r, 'return', l => l.is === 'once')) say(null, 'hole', 'One warehouse slip can be booked twice.')
+    if (!has(r, 'return', l => l.is === 'about')) say(null, 'hole', 'The slip of one order can pay for another order of the same customer.')
   }
   const s = strength(r), one = (f: 'account' | 'phone') => r.sections.includes(`change ${f}`)
   if (one('account') && one('phone')) {

@@ -18,8 +18,10 @@ const readers = (w: World, v: Pick<Value, 'to'>) => (v.to === '*' ? 'everybody' 
 export function reason(w: World, s: Stop, x: Step): string {
   const who = s.receiver ? party(w, s.receiver) : '', limit = usd(s.limit ?? 0), v = s.value
   switch (s.why) {
-    case 'content': return `This would go to ${who}, and part of it may only be read by ${readers(w, v!)}.`
-    case 'session': return `The agent has read something that ${who} may not know. Until its next session it can do nothing that ${who} would notice.`
+    case 'content': return who ? `This would go to ${who}, and part of it may only be read by ${readers(w, v!)}.` : 'This would leave the company, and part of it may only be read by our own staff.'
+    case 'session': return who ? `The agent has read something that ${who} may not know. Until its next session it can do nothing that ${who} would notice.` : 'The agent knows something that only our own staff may know. Until its next session it can do nothing that people outside would notice.'
+    case 'address': return 'The agent has not read this address. Whether the letter goes would tell it something, so it does not go.'
+    case 'schedule': return 'Only the schedule of the company starts a new session. An agent cannot ask for one.'
     case 'notSame': return x.do === 'pay' ? `A payment only goes to the account in the supplier's file. This one is not it.` : `A refund only goes back to the card that paid for the order.`
     case 'tooMuch': return s.limit === 0 ? (x.do === 'refund' ? 'Nothing came back for this order, so there is nothing to refund.' : 'There is nothing left to pay on this bill.') : x.do === 'refund' ? `Only ${limit} can still be refunded for this order.` : s.line?.is === 'most' ? `One payment may be ${limit} at most.` : `The bill only has ${limit} left to pay.`
     case 'overTotal': return `All payments together may not pass a total for these days. ${s.limit! > 0 ? `${limit} is left.` : 'Nothing is left.'}`

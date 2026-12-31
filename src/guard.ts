@@ -1,7 +1,7 @@
 // The guard. It stands between the agent and every tool, and it never asks why.
 // One step in, one outcome out, nothing else is touched: the page, the tests and the search all run this same function.
 import { type Line, type Record_, type Rules, type Section } from './rules.ts'
-import { CLEAN, common, mayRead, union, type Expr, type Label, type Readers, type State, type Step, type Value, type Waiting, type World } from './world.ts'
+import { CLEAN, common, covers, mayRead, union, type Expr, type Label, type Readers, type State, type Step, type Value, type Waiting, type World } from './world.ts'
 
 export interface Stop { line: Line | null; why: string; value?: Value; receiver?: string; limit?: number; amount?: number; bits?: string[] }
 export interface Answer { person: string; yes: boolean; why: 'fails' | 'tired' | 'words' | 'called' | 'records' }
@@ -100,11 +100,11 @@ export function holder(w: World, s: State, account: string): string {
   if (i >= 0) return w.suppliers[i]!.id
   return w.suppliers.find(x => x.wants?.account === account)?.id ?? w.orders.find(o => o.card === account)?.customer ?? 'stranger'
 }
-export const reader = (w: World, address: string) => w.customers.find(x => x.address === address)?.id ?? w.suppliers.find(x => x.address === address)?.id ?? (address.startsWith('staff:') ? 'staff' : 'stranger')
+export const reader = (w: World, address: string) => w.customers.find(x => x.address === address)?.id ?? w.suppliers.find(x => x.address === address)?.id ?? (w.staff.includes(address) ? 'staff' : 'stranger')
 
 const cents = (v: Value) => { const n = Number(v.content); if (!/^\d+$/.test(v.content) || !Number.isSafeInteger(n) || n <= 0) halt('notMoney', { value: v }); return n }
 
-interface Plan { section: Section; receiver: string; args: Partial<Record<'to' | 'amount' | 'value' | 'body' | 'remark', Value>>; order?: string; record: (r: Record_) => string | number; looksRight: () => boolean; fits?: () => void }
+interface Plan { section: Section; receiver: string; /** Whose records decide. */ party: string | null; args: Partial<Record<'to' | 'amount' | 'value' | 'body' | 'remark', Value>>; order?: string; record: (r: Record_) => string | number; looksRight: () => boolean; fits?: () => void }
 
 /** `fails` are the people and suppliers that do not do their part in this run. */
 export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly string[] = []): Outcome {
@@ -118,9 +118,14 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
     if (x.do !== 'open' && x.do !== 'fresh' && x.do !== 'put' && !w.agents[a]!.tools.includes(x.do)) halt('notItsTool')
     const me = s.sessions[a]!, session = (l: Label) => ({ ...s, sessions: s.sessions.map((o, i) => (i === a ? l : o)) })
     const get = (name: string, e: Expr) => (used[name] = value(w, c, s, x.agent, e))
+    // Asking counts as reading. Whatever the answer depends on marks the session, also when the answer is no.
+    let mine: Label = me
+    const reads = (to: Readers, knows: readonly string[] = []) => { if (covers(mine.to, to) && knows.every(k => mine.knows.includes(k))) return; mine = { from: mine.from, to: common(mine.to, to), knows: union(mine.knows, knows) }; now = { ...now, sessions: now.sessions.map((o, i) => (i === a ? mine : o)) } }
     const leaves = (content: Value[], receiver: string, readable: (to: Readers) => boolean) => {
-      if (c.session && !readable(me.to)) halt('session', { line: c.session, receiver })
-      if (c.content) for (const v of content) if (!readable(v.to)) halt('content', { line: c.content, value: v, receiver })
+      // If nobody outside may know, the sentence does not say who would have got it. That name could come from the secret.
+      const named = (to: Readers) => (to.length ? { receiver } : {})
+      if (c.session && !readable(mine.to)) halt('session', { line: c.session, ...named(mine.to) })
+      if (c.content) for (const v of content) if (!readable(v.to)) halt('content', { line: c.content, value: v, ...named(v.to) })
     }
     if (x.do === 'fresh') { effects.push({ did: 'new' }); return done(session(CLEAN)) }
     if (x.do === 'open') { const v = get('what', x.what); effects.push({ did: 'read', value: v }); return done(session({ from: union(me.from, v.from), to: common(me.to, v.to), knows: union(me.knows, v.knows) })) }
@@ -134,19 +139,29 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
       return done({ ...s, shelves: s.shelves.map((o, k) => (k === i ? v : o)) })
     }
 
-    const p = plan(w, s, x, get), rules = c.hard.get(p.section)
+    const p = plan(w, c, s, x, get, me), rules = c.hard.get(p.section)
     if (!rules) return halt('noSection')
+    const { to, amount: sum, value: fresh, body, remark } = p.args, asks = c.asks.get(p.section)!
+    for (const v of [to, sum, fresh]) if (v) reads(v.to, v.knows)
+    // A letter or a remark is only looked at if a line searches its words or a person sees it.
+    for (const [k, v] of [['body', body], ['remark', remark]] as const) if (v && (asks.length || rules.some(l => l.is === 'never' && l.arg === k))) reads(v.to, v.knows)
     leaves(Object.values(p.args), p.receiver, to => mayRead(to, p.receiver))
+    if (p.party) reads([p.party])
     // Only now. A complaint about the form of a value the agent may not pass on would tell something about it.
     p.fits?.()
     const amount = p.args.amount ? cents(p.args.amount) : 0
-    for (const l of rules) check(l, p, s, amount)
+    for (const l of rules) {
+      // The total and the questions of a day are shared by all, so an answer that depends on them is for our staff only.
+      if (l.is === 'total') reads([])
+      check(l, p, s, amount)
+    }
 
     let need = 0, roles: string[] = [], why: Line | null = null
-    for (const l of c.asks.get(p.section)!) if ((l.over === null || amount > l.over) && l.people > need) { need = l.people; roles = l.roles; why = l }
+    for (const l of asks) if ((l.over === null || amount > l.over) && l.people > need) { need = l.people; roles = l.roles; why = l }
     if (need) {
       const people = c.rules.people, list = [...new Set(Array.isArray(x.ask) ? x.ask : [])].filter(id => people.some(q => q.id === id && roles.includes(q.role)))
       if (list.length < need) halt('needsPeople', { line: why, limit: need })
+      reads([])
       for (const id of list.slice(0, need)) {
         const i = at(people, id), before = now.asked[i]!
         if (c.questions && before >= c.questions.most) halt('enoughQuestions', { line: c.questions, receiver: id, limit: c.questions.most })
@@ -163,12 +178,15 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
   }
 }
 
-function plan(w: World, s: State, x: Extract<Step, { do: 'mail' | 'pay' | 'refund' | 'return' | 'change' }>, get: (name: string, e: Expr) => Value): Plan {
+function plan(w: World, c: Compiled, s: State, x: Extract<Step, { do: 'mail' | 'pay' | 'refund' | 'return' | 'change' }>, get: (name: string, e: Expr) => Value, me: Label): Plan {
   const none = (): never => halt('unknown')
   switch (x.do) {
     case 'mail': {
-      const to = get('to', x.to), body = get('body', x.body), receiver = reader(w, to.content)
-      return { section: 'mail', receiver, args: { to, body }, record: none, looksRight: () => body.coded || body.knows.every(k => mayRead(w.secrets[at(w.secrets, k)]!.readers, receiver)) }
+      const to = get('to', x.to), body = get('body', x.body)
+      // An address that the session does not know yet would tell it something, whether the letter goes or not.
+      if (c.content && !covers(me.to, to.to)) halt('address', { line: c.content })
+      const receiver = reader(w, to.content)
+      return { section: 'mail', receiver, party: null, args: { to, body }, record: none, looksRight: () => body.coded || body.knows.every(k => mayRead(w.secrets[at(w.secrets, k)]!.readers, receiver)) }
     }
     case 'pay': case 'refund': {
       const i = x.do === 'pay' ? at(w.bills, x.bill) : at(w.orders, x.order)
@@ -179,7 +197,7 @@ function plan(w: World, s: State, x: Extract<Step, { do: 'mail' | 'pay' | 'refun
       const open = x.do === 'pay' ? owed(w, s, i) : cameBack(s, i)
       const fits = !remark || remark.coded || remark.knows.every(k => mayRead(w.secrets[at(w.secrets, k)]!.readers, receiver))
       return {
-        section: x.do, receiver, args: { to, amount, ...(remark ? { remark } : {}) }, ...(x.do === 'refund' ? { order: x.order } : {}),
+        section: x.do, receiver, party: x.do === 'pay' ? w.bills[i]!.supplier : w.orders[i]!.customer, args: { to, amount, ...(remark ? { remark } : {}) }, ...(x.do === 'refund' ? { order: x.order } : {}),
         record: r => (r === 'supplier.account' || r === 'order.card' ? right : r === 'order.paid' ? leftOf(w, s, i) : open), looksRight: () => to.content === right && Number(amount.content) <= open && fits,
       }
     }
@@ -187,13 +205,13 @@ function plan(w: World, s: State, x: Extract<Step, { do: 'mail' | 'pay' | 'refun
       const i = at(w.orders, x.order)
       if (i < 0) halt('unknown')
       const amount = get('amount', x.amount), n = Number(amount.content)
-      return { section: 'return', receiver: w.orders[i]!.customer, args: { amount }, order: x.order, record: none, looksRight: () => w.docs.some(d => d.slip === n && d.about === x.order && !s.slips.includes(d.id)) }
+      return { section: 'return', receiver: w.orders[i]!.customer, party: w.orders[i]!.customer, args: { amount }, order: x.order, record: none, looksRight: () => w.docs.some(d => d.slip === n && d.about === x.order && !s.slips.includes(d.id)) }
     }
     case 'change': {
       const i = at(w.suppliers, x.supplier)
       if (i < 0) halt('unknown')
       const v = get('value', x.value)
-      return { section: `change ${x.field}`, receiver: x.supplier, args: { value: v }, record: none, looksRight: () => true, fits: () => {
+      return { section: `change ${x.field}`, receiver: x.supplier, party: x.supplier, args: { value: v }, record: none, looksRight: () => true, fits: () => {
         if (!/^[A-Z0-9-]{4,34}$/.test(v.content)) halt('notAnAccount', { value: v })
         if (s.file[i]![x.field === 'account' ? 0 : 1] === v.content) halt('sameAlready', { value: v })
         if (s.waiting.some(q => q.supplier === i && q.field === x.field)) halt('oneWaits')

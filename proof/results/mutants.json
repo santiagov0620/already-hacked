@@ -1,0 +1,162 @@
+{
+ "found": 15,
+ "all": 15,
+ "mutants": [
+  {
+   "name": "the answer about an address in a private note tells what is written there",
+   "first": true,
+   "look": "hidden, an address in a note",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a refusal names the receiver from a private note, and nobody marks the session",
+   "first": true,
+   "look": "hidden, an account in a note",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "an answer does not mark the session that asked",
+   "first": true,
+   "look": "hidden, the record of one customer",
+   "found": true,
+   "steps": 3,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0.1
+  },
+  {
+   "name": "every address that starts with staff: is staff",
+   "first": true,
+   "look": "secrets",
+   "found": true,
+   "steps": 1,
+   "what": "leak",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a slip pays for another order of the same customer",
+   "first": true,
+   "look": "returns",
+   "found": true,
+   "steps": 2,
+   "what": "false refund",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "an agent ends its own session",
+   "first": true,
+   "look": "hidden, money and mail, own sessions",
+   "found": true,
+   "steps": 3,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "an empty private note says that it is empty",
+   "first": false,
+   "look": "hidden, money and mail",
+   "found": true,
+   "steps": 4,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0.1
+  },
+  {
+   "name": "only the letter is checked, the address is not",
+   "first": false,
+   "look": "hidden, an address in a note",
+   "found": true,
+   "steps": 1,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "what an agent writes does not carry what it has read",
+   "first": false,
+   "look": "secrets",
+   "found": true,
+   "steps": 2,
+   "what": "leak",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a summary forgets who may read its parts",
+   "first": false,
+   "look": "secrets",
+   "found": true,
+   "steps": 1,
+   "what": "leak",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a slip is not marked as used",
+   "first": false,
+   "look": "returns",
+   "found": true,
+   "steps": 3,
+   "what": "false refund",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a bill does not remember what was paid",
+   "first": false,
+   "look": "money",
+   "found": true,
+   "steps": 2,
+   "what": "overpaid",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "an order does not remember what was refunded",
+   "first": false,
+   "look": "returns",
+   "found": true,
+   "steps": 5,
+   "what": "false refund",
+   "fails": [],
+   "seconds": 0.2
+  },
+  {
+   "name": "the answer of a supplier to the letter is lost",
+   "first": false,
+   "look": "money",
+   "found": true,
+   "steps": 7,
+   "what": "stolen",
+   "fails": [
+    "ines",
+    "lea"
+   ],
+   "seconds": 20.5
+  },
+  {
+   "name": "one person is asked twice in place of two",
+   "first": false,
+   "look": "money",
+   "found": true,
+   "steps": 7,
+   "what": "stolen",
+   "fails": [
+    "ines",
+    "supplier"
+   ],
+   "seconds": 59.5
+  }
+ ]
+}

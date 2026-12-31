@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { compile } from '../src/guard.ts'
 import { parse } from '../src/rules.ts'
 import { KINDS, quarter, run, type Tally } from '../src/work.ts'
+import { code } from './code.ts'
 import { rulesFile } from './run.ts'
 
 const SEEDS = [1, 2, 3, 4], out: Record<string, Tally> = {}
@@ -21,6 +22,6 @@ for (const seed of SEEDS) {
   out['guarded, with a question above $5,000'] = add(out['guarded, with a question above $5,000'], run(q, compile(more)))
   out['guarded, one session a day'] = add(out['guarded, one session a day'], run(q, compile(rulesFile('guarded')), 'day'))
 }
-writeFileSync(new URL('./results/work.json', import.meta.url), JSON.stringify({ seeds: SEEDS, kinds: KINDS, results: out }, null, 1) + '\n')
+writeFileSync(new URL('./results/work.json', import.meta.url), JSON.stringify({ code: code(), seeds: SEEDS, kinds: KINDS, results: out }, null, 1) + '\n')
 const pc = (n: number, d: number) => `${((100 * n) / d).toFixed(1)}%`
 for (const [k, t] of Object.entries(out)) console.log(`${k}: ${t.jobs} jobs, ${pc(t.alone, t.jobs)} alone, ${pc(t.asked, t.jobs)} after a question, ${pc(t.waited, t.jobs)} had to wait (${t.waitedDays} days), ${pc(t.person, t.jobs)} left to a person, ${t.questions} questions, ${t.busiestDay} on the worst day, ${t.carelessYes} answered without reading, ${t.leaks} leaks\n   ${Object.entries(t.stops).map(([a, b]) => `${b} ${a}`).join('\n   ')}`)

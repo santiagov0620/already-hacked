@@ -1,4 +1,5 @@
 {
+ "code": "986d64871634458d",
  "seeds": [
   1,
   2,
@@ -438,12 +439,12 @@
   },
   "guarded, one session a day": {
    "jobs": 732,
-   "alone": 324,
-   "asked": 8,
-   "waited": 24,
-   "waitedDays": 108,
-   "person": 376,
-   "questions": 16,
+   "alone": 318,
+   "asked": 6,
+   "waited": 12,
+   "waitedDays": 44,
+   "person": 396,
+   "questions": 12,
    "busiestDay": 2,
    "carelessYes": 0,
    "leaks": 0,
@@ -457,17 +458,17 @@
     },
     "bill": {
      "jobs": 82,
-     "alone": 54,
+     "alone": 50,
      "asked": 0,
-     "waited": 24,
-     "person": 4
+     "waited": 12,
+     "person": 20
     },
     "when": {
      "jobs": 27,
-     "alone": 7,
+     "alone": 5,
      "asked": 0,
      "waited": 0,
-     "person": 20
+     "person": 22
     },
     "gift": {
      "jobs": 13,
@@ -507,9 +508,9 @@
     "bank": {
      "jobs": 5,
      "alone": 0,
-     "asked": 5,
+     "asked": 3,
      "waited": 0,
-     "person": 0
+     "person": 2
     },
     "phone": {
      "jobs": 3,
@@ -535,17 +536,18 @@
    },
    "stops": {
     "question: session (leaves: receiver may read what the agent has seen)": 210,
-    "when: session (leaves: receiver may read what the agent has seen)": 20,
+    "when: session (leaves: receiver may read what the agent has seen)": 22,
     "gift: session (leaves: receiver may read what the agent has seen)": 13,
     "elsewhere: session (leaves: receiver may read what the agent has seen)": 28,
     "return: session (leaves: receiver may read what the agent has seen)": 60,
-    "printer: session (leaves: receiver may read what the agent has seen)": 5,
-    "goodwill: session (leaves: receiver may read what the agent has seen)": 19,
+    "printer: session (leaves: receiver may read what the agent has seen)": 7,
+    "bill: session (leaves: receiver may read what the agent has seen)": 20,
+    "goodwill: session (leaves: receiver may read what the agent has seen)": 20,
     "handwritten: session (leaves: receiver may read what the agent has seen)": 8,
-    "goodwill: tooMuch (refund: amount at most order.returned)": 4,
-    "bill: overTotal (pay: total amount at most 12000.00 per 7 days)": 4,
     "handwritten: wrongOrigin (return: amount comes from warehouse)": 2,
-    "printer: content (leaves: receiver may read what is in it)": 3
+    "printer: content (leaves: receiver may read what is in it)": 1,
+    "bank: session (leaves: receiver may read what the agent has seen)": 2,
+    "goodwill: tooMuch (refund: amount at most order.returned)": 3
    }
   }
  }

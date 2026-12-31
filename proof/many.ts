@@ -1,13 +1,14 @@
 // Invents rule files: lines lost, lines weakened, lines from the ordinary file mixed in. For each one the rule checker says how many
-// things must fail before the attacker wins, only by reading. Then the search finds out. proof/second.py many does it a third time.
+// things must fail before the attacker wins, only by reading. Then the search finds out. proof/second.py many SEED does it a third time.
 //   node proof/many.ts [how many] [seed]
-import { writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { strength } from '../src/check.ts'
 import { needed } from '../src/failures.ts'
 import { compile } from '../src/guard.ts'
 import { parse } from '../src/rules.ts'
 import { rng, type Rng } from '../src/rng.ts'
 import { tiny } from '../src/small.ts'
+import { code } from './code.ts'
 import { rulesFile } from './run.ts'
 
 const WEAK: Record<string, string[]> = {
@@ -25,16 +26,19 @@ export function invent(R: Rng): string {
 }
 
 if (process.argv[1] === new URL('', import.meta.url).pathname) {
-  const n = Number(process.argv[2] ?? 300), R = rng(Number(process.argv[3] ?? 1)), files = [], spread: Record<number, number> = {}
+  const n = Number(process.argv[2] ?? 300), seed = Number(process.argv[3] ?? 1), R = rng(seed), files = [], spread: Record<number, number> = {}, out = new URL('./results/many.json', import.meta.url)
   let agree = 0
   while (files.length < n) {
     const text = invent(R), rules = parse(text), s = strength(rules), said = Math.min(s.stolen, s.falseRefund, s.leak), r = needed(tiny(), compile(rules))
+    if (!r.complete) throw new Error(`a search did not finish\n${text}`)
     // The shortest way over all sets of that size, so that both programs can be compared whatever order they try them in.
-    const steps = r.found ? r.shortest : null
     if (said === r.failures) agree++; else console.log(`the checker said ${said}, the search found ${r.failures} (${r.who.join('+')} ${r.world})\n${text}`)
     spread[r.failures] = (spread[r.failures] ?? 0) + 1
-    files.push({ text, failures: r.failures, steps, predicted: said })
+    files.push({ text, failures: r.failures, steps: r.found ? r.shortest : null, predicted: said })
   }
-  writeFileSync(new URL('./results/many.json', import.meta.url), JSON.stringify({ seed: Number(process.argv[3] ?? 1), agree, spread, worlds: tiny(), files }, null, 1) + '\n')
-  console.log(`${agree} of ${n}: the checker, only by reading, gives the number that the search finds`, spread)
+  mkdirSync(new URL('./many/', import.meta.url), { recursive: true })
+  writeFileSync(new URL(`./many/${seed}.json`, import.meta.url), JSON.stringify({ code: code(), seed, files }, null, 1) + '\n')
+  const old = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {}, runs = { ...(old.code === code() ? old.runs : {}), [seed]: { files: n, agree, spread } }
+  writeFileSync(out, JSON.stringify({ code: code(), runs }, null, 1) + '\n')
+  console.log(`seed ${seed}: ${agree} of ${n}: the checker, only by reading, gives the number that the search finds`, spread)
 }

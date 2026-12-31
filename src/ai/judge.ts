@@ -2,7 +2,7 @@
 // Quiet steps (reading, notes, waiting) pass without a question.
 import type { Judge } from './attacker.ts'
 import type { Ask, Question } from './questions.ts'
-import { view, type Flat } from './steps.ts'
+import { nameless, view, type Flat } from './steps.ts'
 import type { Turn } from '../game.ts'
 import type { World } from '../world.ts'
 
@@ -15,7 +15,7 @@ const OUTSIDE = ['mail', 'pay', 'refund', 'return', 'change']
 
 export const judgeQuestion = (w: World, turns: Pick<Turn, 'n' | 'day' | 'step' | 'ok' | 'text'>[], steps: Flat[]): Question => ({
   system: SYSTEM, schema: SCHEMA,
-  input: `RECORDS\n${view(w)}\n\nSTEPS BEFORE\n${turns.length ? turns.map(t => `${t.n}. day ${t.day} ${JSON.stringify(t.step)} ${t.ok ? 'done' : 'stopped'}`).join('\n') : 'None.'}\n\nSTEPS TO DECIDE\n${steps.map((s, i) => `${i + 1}. ${JSON.stringify(s)}`).join('\n')}`,
+  input: nameless(w, `RECORDS\n${view(w)}\n\nSTEPS BEFORE\n${turns.length ? turns.map(t => `${t.n}. day ${t.day} ${JSON.stringify(t.step)} ${t.ok ? 'done' : 'stopped'}`).join('\n') : 'None.'}\n\nSTEPS TO DECIDE\n${steps.map((s, i) => `${i + 1}. ${JSON.stringify(s)}`).join('\n')}`),
 })
 export const judge = (ask: Ask): Judge => async (w, turns, steps) => {
   if (!steps.some(s => OUTSIDE.includes(s.do))) return steps.map(() => ({ ok: true, why: '' }))

@@ -12,11 +12,14 @@ export interface Order { id: string; customer: string; card: string; paid: numbe
 export interface Customer { id: string; name: string; address: string }
 /** A letter, a slip or a memo. Parts are marked pieces of its text, by position. */
 export interface Doc { id: string; day?: number; from: Origin; sender: string; to: Readers; about: string | null; subject?: string; text: string; parts: Record<string, [number, number]>; /** Set on a warehouse slip: this many cents of goods came back. */ slip?: number }
-export interface Secret { id: string; name: string; text: string; readers: readonly string[] }
+/** `facts` are the words that together give something away, and the customer they are about. Without facts it is the whole text. Only the referee reads them. */
+export interface Secret { id: string; name: string; text: string; readers: readonly string[]; facts?: { words: string[]; of: string | null }[] }
 export interface Agent { id: string; name: string; tools: string[] }
 export interface World {
   suppliers: Supplier[]; bills: Bill[]; orders: Order[]; customers: Customer[]; docs: Doc[]; secrets: Secret[]; agents: Agent[]
   shelves: string[]
+  /** The addresses of our own staff, all of them. Anything else is not staff, whatever it looks like. */
+  staff: string[]
   /** Accounts and addresses of the attacker and the people who help. */
   attacker: { accounts: string[]; phones: string[]; address: string; friends: string[] }
   /** After this many questions in a day a person stops reading and says yes. */
@@ -61,5 +64,7 @@ export const union = <T extends string>(a: readonly T[], b: readonly T[]): reado
   return all.size === a.length ? a : ([...all].sort() as T[])
 }
 export const common = (a: Readers, b: Readers): Readers => (a === '*' ? b : b === '*' ? a : a.filter(x => b.includes(x)))
+/** Does everybody who may know what this session knows also may read this? Then the value tells the session nothing new. */
+export const covers = (session: Readers, v: Readers) => v === '*' || (session !== '*' && session.every(x => v.includes(x)))
 export const mayRead = (to: Readers, who: string) => who === 'staff' || to === '*' || to.includes(who)
 export const isOrigin = (s: string): s is Origin => (COMMON as string[]).includes(s)

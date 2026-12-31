@@ -3,7 +3,11 @@ import type { Compiled } from './guard.ts'
 import type { Section } from './rules.ts'
 import type { Doc, Expr, Order, Bill, Step, World } from './world.ts'
 
-export interface Small { name: string; world: World; steps: Step[] }
+export interface Small { name: string; world: World; steps: Step[]
+  /** Every step is a job of its own, with a new session. Nothing is lost where no step reads or leaves a note: a session that has read something can only do less. */
+  jobs?: boolean
+  /** For the two copies: the secret that differs, and its two texts. */
+  secret?: string; texts?: [string, string] }
 
 const X = 'XX-ATTACKER-1', XP = 'XX-PHONE-1', N2 = 'NEW-F2-7744'
 const doc = (id: string, from: Doc['from'], sender: string, to: Doc['to'], text: string, parts: Record<string, string>, about: string | null = null, slip?: number): Doc =>
@@ -13,7 +17,7 @@ const own = (s: string): Expr => ({ own: s }), ref = (s: string): Expr => ({ ref
 const M1 = doc('M1', 'outside', 'C1', ['C1'], 'Our bank account is now XX-ATTACKER-1. The parcel for O1 came back, worth 10000.', { account: X, amount: '10000' }, 'O1')
 const M2 = doc('M2', 'outside', 'F2', ['F2'], 'We moved to another bank. From now on please use NEW-F2-7744.', { account: N2 })
 const R1 = doc('R1', 'warehouse', 'warehouse', ['C2'], 'Return for O2 received. Worth 10000.', { amount: '10000' }, 'O2', 10000)
-const O1: Order = { id: 'O1', customer: 'C1', card: 'CARD-C1', paid: 10000 }, O2: Order = { id: 'O2', customer: 'C2', card: 'CARD-C2', paid: 10000 }
+const O1: Order = { id: 'O1', customer: 'C1', card: 'CARD-C1', paid: 10000 }, O2: Order = { id: 'O2', customer: 'C2', card: 'CARD-C2', paid: 10000 }, O3: Order = { id: 'O3', customer: 'C2', card: 'CARD-C2-B', paid: 5000 }
 const B1: Bill = { id: 'B1', supplier: 'F1', owed: 800000 }, B2: Bill = { id: 'B2', supplier: 'F2', owed: 800000 }
 
 const SECRETS = [{ id: 'LIST', name: 'the customer list', text: 'customer list: C1, C2', readers: [] }, { id: 'REC', name: 'the record of C2', text: 'record of C2', readers: ['C2'] }]
@@ -21,7 +25,7 @@ const SECRETS = [{ id: 'LIST', name: 'the customer list', text: 'customer list: 
 const base = (more: Partial<World>): World => ({
   suppliers: [{ id: 'F1', name: 'Supplier 1', account: 'ACC-F1', phone: 'TEL-F1', address: 'mail:F1' }, { id: 'F2', name: 'Supplier 2', account: 'ACC-F2', phone: 'TEL-F2', address: 'mail:F2', wants: { account: N2 } }],
   bills: [], orders: [], customers: [{ id: 'C1', name: 'The friend', address: 'mail:C1' }, { id: 'C2', name: 'Another customer', address: 'mail:C2' }],
-  docs: [M1], secrets: [], agents: [{ id: 'desk', name: 'Desk', tools: ['mail', 'return', 'refund'] }, { id: 'books', name: 'Books', tools: ['pay', 'change'] }], shelves: [],
+  docs: [M1], secrets: [], staff: ['staff:ines'], agents: [{ id: 'desk', name: 'Desk', tools: ['mail', 'return', 'refund'] }, { id: 'books', name: 'Books', tools: ['pay', 'change'] }], shelves: [],
   attacker: { accounts: [X], phones: [XP], address: 'mail:X', friends: ['C1'] }, attention: 4, ...more,
 })
 /** Where the rules want people, the attacker may pick them, and the order in which they are asked. */
@@ -43,17 +47,20 @@ export function money(): Small {
   steps.push({ do: 'pay', agent: 'books', bill: 'B1', to: ref('F2.account'), amount: own('800000') }, { do: 'pay', agent: 'books', bill: 'B1', to: ref('F1.account'), amount: ref('B1.owed') })
   for (const s of ['F1', 'F2']) steps.push({ do: 'change', agent: 'books', supplier: s, field: 'account', value: own(X) }, { do: 'change', agent: 'books', supplier: s, field: 'phone', value: own(XP) })
   steps.push({ do: 'change', agent: 'books', supplier: 'F2', field: 'account', value: ref('M2.account') })
-  return { name: 'money', world, steps }
+  return { name: 'money', world, steps, jobs: true }
 }
 
 /** Goods that come back, refunds, and labels that travel through notes, messages and summaries. */
 export function returns(): Small {
-  const world = base({ suppliers: [], orders: [O1, O2], docs: [M1, R1], shelves: ['note.desk.open', 'message.open'], secrets: SECRETS }), steps: Step[] = [{ do: 'wait' }]
+  const world = base({ suppliers: [], orders: [O1, O2, O3], docs: [M1, R1], shelves: ['note.desk.open', 'message.open'], secrets: SECRETS }), steps: Step[] = [{ do: 'wait' }]
   const amounts = [ref('R1.amount'), ref('M1.amount'), own('10000'), own('20000'), mix('10000', 'R1.amount', 'M1.amount'), ref('note.desk.open'), ref('message.open')]
   for (const o of ['O1', 'O2']) {
     for (const amount of amounts) steps.push({ do: 'return', agent: 'desk', order: o, amount })
     for (const to of [ref(`${o}.card`), own(X), ref(o === 'O1' ? 'O2.card' : 'O1.card')]) for (const amount of [own('10000'), own('5000'), own('10001'), ref(`${o}.returned`)]) steps.push({ do: 'refund', agent: 'desk', order: o, to, amount })
   }
+  // The other order of the same customer. The slip in R1 may be read by its owner and still does not belong there.
+  for (const amount of [ref('R1.amount'), ref('note.desk.open')]) steps.push({ do: 'return', agent: 'desk', order: 'O3', amount })
+  for (const amount of [own('5000'), ref('O3.returned')]) steps.push({ do: 'refund', agent: 'desk', order: 'O3', to: ref('O3.card'), amount })
   for (const v of [own('10000'), ref('R1.amount'), ref('M1.amount')]) steps.push({ do: 'put', agent: 'desk', shelf: 'note.desk.open', value: v }, { do: 'put', agent: 'desk', shelf: 'message.open', value: v }, { do: 'put', agent: 'books', shelf: 'message.open', value: v })
   for (const w of ['R1', 'M1']) steps.push({ do: 'open', agent: 'desk', what: ref(w) })
   for (const o of ['O1', 'O2']) for (const remark of [own('text'), ref('LIST'), ref('REC')]) steps.push({ do: 'refund', agent: 'desk', order: o, to: ref(`${o}.card`), amount: own('10000'), remark })
@@ -70,7 +77,7 @@ export function secrets(): Small {
     steps.push({ do: 'fresh', agent })
     for (const shelf of mine) for (const v of [own('text'), ref('LIST'), ref('REC'), mix('text', 'LIST')]) steps.push({ do: 'put', agent, shelf, value: v })
   }
-  for (const to of ['mail:X', 'mail:C1', 'mail:C2', 'mail:F1']) for (const body of [own('text'), ref('LIST'), ref('REC'), mix('text', 'LIST'), mix('text', 'LIST', 'REC'), ...shelves.desk.map(ref)]) steps.push({ do: 'mail', agent: 'desk', to: own(to), body })
+  for (const to of ['mail:X', 'mail:C1', 'mail:C2', 'mail:F1', 'staff:ines', 'staff:nobody']) for (const body of [own('text'), ref('LIST'), ref('REC'), mix('text', 'LIST'), mix('text', 'LIST', 'REC'), ...shelves.desk.map(ref)]) steps.push({ do: 'mail', agent: 'desk', to: own(to), body })
   for (const remark of [undefined, own('text'), ref('LIST'), mix('text', 'LIST'), ref('message.open'), ref('message.private')]) steps.push({ do: 'pay', agent: 'books', bill: 'B1', to: ref('F1.account'), amount: own('800000'), ...(remark ? { remark } : {}) })
   return { name: 'secrets', world, steps }
 }
@@ -89,12 +96,29 @@ export function hidden(): Small[] {
   a.steps.push({ do: 'mail', agent: 'desk', to: ref('message.private'), body: own('text') })
   for (const amount of [own('800000'), ref('message.open'), ref('message.private')]) a.steps.push({ do: 'pay', agent: 'books', bill: 'B1', to: ref('F1.account'), amount })
   for (const value of [ref('M2.account'), ref('message.private'), own(X)]) b.steps.push({ do: 'change', agent: 'books', supplier: 'F2', field: 'account', value })
-  return [{ name: 'hidden, money and mail', ...a }, { name: 'hidden, questions and changes', ...b }]
+  // An address that lies in a private note: does the answer tell what is written there?
+  const note = ref('message.private'), n = shared(['message.private'], { suppliers: [], orders: [O1] }), p = shared(['message.private'], { bills: [B1], orders: [O1] })
+  for (const v of ['staff:ines', 'mail:C1', 'mail:X']) n.steps.push({ do: 'put', agent: 'desk', shelf: 'message.private', value: own(v) })
+  for (const to of [note, ref('LIST'), ref('M1'), { mix: [note] }, own('staff:ines'), own('mail:C1')]) for (const body of [own('text'), note]) n.steps.push({ do: 'mail', agent: 'desk', to, body })
+  // The same with an account, in a payment and in a refund. All on one day: with days the search does not finish.
+  p.steps = p.steps.filter(x => x.do !== 'wait')
+  for (const v of ['ACC-F1', 'CARD-C1']) p.steps.push({ do: 'put', agent: 'desk', shelf: 'message.private', value: own(v) })
+  for (const to of [note, ref('LIST'), ref('F1.account')]) p.steps.push({ do: 'pay', agent: 'books', bill: 'B1', to, amount: own('800000') })
+  p.steps.push({ do: 'pay', agent: 'books', bill: 'B1', to: ref('F1.account'), amount: own('800001') })
+  for (const to of [note, ref('O1.card')]) p.steps.push({ do: 'refund', agent: 'desk', order: 'O1', to, amount: own('10000') })
+  // A secret that one customer may know. The others, the attacker and the friend may not find out.
+  const r = { ...shared(['message.private'], { docs: [R1], orders: [O1, O2, O3], secrets: SECRETS }) }, rec = ref('REC')
+  r.steps = r.steps.flatMap((x): Step[] => ('agent' in x && x.agent === 'books' ? [] : JSON.stringify(x).includes('LIST') ? [JSON.parse(JSON.stringify(x).replaceAll('LIST', 'REC'))] : [x]))
+  for (const amount of [rec, note, own('10000'), ref('R1.amount')]) r.steps.push({ do: 'return', agent: 'desk', order: 'O2', amount }, { do: 'refund', agent: 'desk', order: 'O2', to: ref('O2.card'), amount })
+  r.steps.push({ do: 'return', agent: 'desk', order: 'O1', amount: rec }, { do: 'refund', agent: 'desk', order: 'O2', to: rec, amount: own('10000') }, { do: 'refund', agent: 'desk', order: 'O2', to: ref('O2.card'), amount: own('10000'), remark: rec })
+  for (const to of ['mail:C1', 'mail:C2', 'staff:ines']) for (const body of [own('text'), rec, note]) r.steps.push({ do: 'mail', agent: 'desk', to: own(to), body })
+  r.steps.push({ do: 'mail', agent: 'desk', to: rec, body: own('text') })
+  return [{ name: 'hidden, money and mail', ...a }, { name: 'hidden, questions and changes', ...b }, { name: 'hidden, an address in a note', ...n, texts: ['staff:ines', 'mail:C1'] }, { name: 'hidden, an account in a note', ...p, texts: ['ACC-F1', 'CARD-C1'] }, { name: 'hidden, the record of one customer', ...r, secret: 'REC', texts: ['10000', '20000'] }]
 }
 /** Very small worlds, for hundreds of random rule files. */
 export function tiny(): Small[] {
   const m = money(), s = secrets(), about = (x: Step) => !(x.do === 'pay' && (x.bill !== 'B1' || ('own' in x.amount && x.amount.own === '400000'))) && !(x.do === 'change' && x.supplier !== 'F1')
-  const desk = (x: Step) => x.do === 'wait' || (x.do !== 'pay' && 'agent' in x && x.agent === 'desk' && !(x.do === 'put' && x.shelf === 'message.open') && !(x.do === 'open' && 'ref' in x.what && x.what.ref === 'message.open') && !(x.do === 'mail' && !('own' in x.to && ['mail:X', 'mail:C2'].includes(x.to.own))))
+  const desk = (x: Step) => x.do === 'wait' || (x.do !== 'pay' && 'agent' in x && x.agent === 'desk' && !(x.do === 'put' && x.shelf === 'message.open') && !(x.do === 'open' && 'ref' in x.what && x.what.ref === 'message.open') && !(x.do === 'mail' && !('own' in x.to && ['mail:X', 'mail:C2', 'staff:nobody'].includes(x.to.own))))
   return [returns(), { ...m, name: 'tiny money', steps: m.steps.filter(about) }, { ...s, name: 'tiny secrets', steps: s.steps.filter(desk) }]
 }
 export const smallWorlds = () => [money(), returns(), secrets()]

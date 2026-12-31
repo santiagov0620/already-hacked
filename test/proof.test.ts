@@ -21,7 +21,7 @@ test('crossing out any line of the money, return, refund, label or reader sectio
 })
 test('a secret that only steers what an agent does is found by the two copies and by nothing else', () => {
   const c = compile(without(rules(), rules().lines.find(l => l.is === 'receiver' && l.reads === 'session')!.at))
-  assert.equal(needed(tiny(), c).failures, 3); assert.ok(twins(hidden()[0]!, c, 'LIST').found)
+  assert.equal(needed(tiny(), c).failures, 3); assert.ok(twins(hidden()[0]!, c).found)
 })
 test('the saved proof belongs to the rules in this folder', () => {
   const p = json('proof/results/proof.json'); assert.deepEqual(p.lines, rules().lines.map(l => ({ at: l.at, section: l.section, text: l.text })))

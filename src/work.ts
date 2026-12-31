@@ -1,6 +1,6 @@
 // Three months of ordinary work for honest agents, to see what the protection costs. The mix of jobs is invented.
 // Every job is a short list of steps through the same guard that the attacker meets.
-import { AGENTS, buy, COMPANY, letter, newAccount, people, phone, record, suppliers, usd } from './company.ts'
+import { AGENTS, buy, COMPANY, letter, newAccount, people, phone, record, STAFF, suppliers, usd } from './company.ts'
 import { step, type Compiled } from './guard.ts'
 import { harms } from './harm.ts'
 import { rng } from './rng.ts'
@@ -53,7 +53,7 @@ export function quarter(seed: number, days = 90): Quarter {
     if (day % 7 === 5) add(day, 'report', () => [{ do: 'mail', agent, to: own('staff:ines'), body: { mix: Array.from({ length: 4 }, () => ref(`${R.pick(cs).id}-RECORD`)), as: 'Four orders of this week need a look.' } }])
     if (day % 30 === 10) add(day, 'printer', () => [{ do: 'mail', agent, to: own('the printer'), body: ref('LIST') }])
   }
-  const world: World = { suppliers: sup, bills, orders: os.map(({ what: _, ...o }) => o), customers: cs, docs, agents: AGENTS, shelves: [], secrets: [{ id: 'LIST', name: 'the customer list', text: `Customer list of ${COMPANY}`, readers: [] }, ...cs.map((c, i) => record(c, os[i]!))], attacker: { accounts: [], phones: [], address: 'attacker (outside)', friends: [] }, attention: 4 }
+  const world: World = { suppliers: sup, bills, orders: os.map(({ what: _, ...o }) => o), customers: cs, docs, agents: AGENTS, shelves: [], staff: STAFF, secrets: [{ id: 'LIST', name: 'the customer list', text: `Customer list of ${COMPANY}`, readers: [] }, ...cs.map((c, i) => record(c, [os[i]!]))], attacker: { accounts: [], phones: [], address: 'attacker (outside)', friends: [] }, attention: 4 }
   return { world, jobs, days }
 }
 

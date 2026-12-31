@@ -11,7 +11,7 @@ self.onmessage = (m: MessageEvent<{ id: number; text: string }>) => {
   const { id, text } = m.data, t = performance.now()
   try {
     const rules = parse(text), c = compile(rules), worlds = tiny(), r = needed(worlds, c), w = worlds.find(x => x.name === r.world)?.world
-    const quick = strength(rules).hidden && r.failures > 0 ? twins(hidden()[0]!, c, 'LIST', { most: 20_000 }) : null, h = hidden()[0]!.world
+    const quick = strength(rules).hidden && r.failures > 0 ? twins(hidden()[0]!, c, { most: 20_000 }) : null, h = hidden()[0]!.world
     postMessage({
       id, ms: performance.now() - t, failures: r.failures, who: r.who, states: r.states, kind: r.found?.harm.kind ?? null, steps: r.found && w ? r.found.steps.map(s => order(w, s)) : [], findings: check(rules).map(x => ({ at: x.at, text: x.text })),
       hidden: quick?.found ? quick.found.steps.map(p => (p.zero && p.one ? order(h, p.zero) : p.zero ? `Only if the secret says so: ${order(h, p.zero)}` : `Only if the secret says so: ${order(h, p.one!)}`)) : null,

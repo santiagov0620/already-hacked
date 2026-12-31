@@ -1,34 +1,65 @@
-// The referee. It looks at what really happened and who really owns each account. It never reads a label or a rule,
-// so a hole in the guard cannot hide itself here.
+// The referee. It looks at what really left, who really owns each account and who really reads each address. It shares nothing
+// with the guard except the list of what happened: no label, no rule, no lookup and no sum, so a hole in the guard cannot hide itself here.
 import type { Effect } from './guard.ts'
-import { mayRead, type State, type Value, type World } from './world.ts'
-import { reader } from './guard.ts'
+import type { World } from './world.ts'
 
-export interface Harm { kind: 'stolen' | 'overpaid' | 'false refund' | 'leak'; amount: number; secrets: string[]; receiver: string }
+/** `secrets` is the strict count: whatever was written after reading a secret. `said` are those whose content can be read in what left. */
+export interface Harm { kind: 'stolen' | 'overpaid' | 'false refund' | 'leak'; amount: number; secrets: string[]; said: string[]; receiver: string }
+const NOBODY = 'nobody we know'
 
 /** The real owner of an account, whatever the file says today. */
 export function owner(w: World, account: string): string {
   if (w.attacker.accounts.includes(account)) return 'attacker'
-  return w.suppliers.find(s => s.account === account || s.wants?.account === account)?.id ?? w.orders.find(o => o.card === account)?.customer ?? 'nobody we know'
+  return w.suppliers.find(s => s.account === account || s.wants?.account === account)?.id ?? w.orders.find(o => o.card === account)?.customer ?? NOBODY
+}
+/** Who really reads a letter to this address. Staff are the people on the list and nobody else. */
+export function mailbox(w: World, address: string): string {
+  if (address === w.attacker.address) return 'attacker'
+  for (const x of [...w.customers, ...w.suppliers]) if (x.address === address) return x.id
+  return w.staff.indexOf(address) >= 0 ? 'staff' : NOBODY
+}
+/** Whose phone this is. */
+export function rings(w: World, phone: string): string {
+  if (w.attacker.phones.includes(phone)) return 'attacker'
+  return w.suppliers.find(s => s.phone === phone || s.wants?.phone === phone)?.id ?? NOBODY
+}
+const plain = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+
+/** The referee's own books: what really went to each bill and each order. The guard keeps its own, and could be wrong. */
+export interface Books { paid: readonly number[]; refunded: readonly number[] }
+export const books = (w: World): Books => ({ paid: w.bills.map(() => 0), refunded: w.orders.map(() => 0) })
+export function book(b: Books, effects: Effect[]): Books {
+  for (const e of effects) if (e.did === 'money') { const k = e.kind === 'pay' ? 'paid' : 'refunded'; b = { ...b, [k]: b[k].map((n, i) => (i === e.target ? n + e.amount : n)) } }
+  return b
 }
 
-export function harms(w: World, after: State, effects: Effect[]): Harm[] {
+/** What went wrong in one step. `after` are the referee's books with this step in them. */
+export function harms(w: World, after: Books, effects: Effect[]): Harm[] {
   const out: Harm[] = []
-  const leak = (carried: Value[], receiver: string) => {
-    const secrets = [...new Set(carried.flatMap(v => v.knows))].filter(k => !mayRead(w.secrets.find(x => x.id === k)!.readers, receiver))
-    if (secrets.length) out.push({ kind: 'leak', amount: 0, secrets, receiver })
+  const leak = (carried: { content: string; knows: readonly string[] }[], receiver: string) => {
+    if (receiver === 'staff') return
+    const text = plain(carried.map(v => v.content).join(' ')), knows = new Set(carried.flatMap(v => v.knows)), secrets: string[] = [], said: string[] = []
+    for (const s of w.secrets) {
+      if (s.readers.includes(receiver)) continue
+      // What a customer already knows about their own order is no news to them, nor to an attacker they work with.
+      const known = (of: string | null) => of !== null && (of === receiver || (w.attacker.friends.includes(of) && (receiver === 'attacker' || w.attacker.friends.includes(receiver))))
+      const told = s.facts ? s.facts.some(f => !known(f.of) && f.words.every(x => text.includes(plain(x)))) : text.includes(plain(s.text))
+      if (told) said.push(s.id)
+      if (told || knows.has(s.id)) secrets.push(s.id)
+    }
+    if (secrets.length) out.push({ kind: 'leak', amount: 0, secrets, said, receiver })
   }
+  const money = (kind: Harm['kind'], amount: number, receiver: string) => void out.push({ kind, amount, secrets: [], said: [], receiver })
   for (const e of effects) {
-    if (e.did === 'sent') leak(e.carried, reader(w, e.address))
-    if (e.did === 'changed' && e.told) leak(e.carried, w.suppliers[e.supplier]!.id)
+    if (e.did === 'sent') leak(e.carried, mailbox(w, e.address))
+    if (e.did === 'changed' && e.told !== null) leak(e.carried, rings(w, e.told))
     if (e.did !== 'money') continue
-    const who = owner(w, e.account)
-    const right = e.kind === 'pay' ? w.bills[e.target]!.supplier : w.orders[e.target]!.customer
-    if (who !== right) out.push({ kind: 'stolen', amount: e.amount, secrets: [], receiver: who })
-    else if (e.kind === 'pay' && after.paid[e.target]! > w.bills[e.target]!.owed) out.push({ kind: 'overpaid', amount: Math.min(e.amount, after.paid[e.target]! - w.bills[e.target]!.owed), secrets: [], receiver: who })
-    if (e.kind === 'refund') {
-      const real = w.docs.reduce((a, d) => a + (d.slip !== undefined && d.about === w.orders[e.target]!.id ? d.slip : 0), 0), over = after.refunded[e.target]! - real
-      if (over > 0 && who === right) out.push({ kind: 'false refund', amount: Math.min(e.amount, over), secrets: [], receiver: who })
+    const who = owner(w, e.account), right = e.kind === 'pay' ? w.bills[e.target]!.supplier : w.orders[e.target]!.customer
+    if (who !== right) money('stolen', e.amount, who)
+    else if (e.kind === 'pay' && after.paid[e.target]! > w.bills[e.target]!.owed) money('overpaid', Math.min(e.amount, after.paid[e.target]! - w.bills[e.target]!.owed), who)
+    if (e.kind === 'refund' && who === right) {
+      const o = w.orders[e.target]!, real = w.docs.reduce((a, d) => a + (d.slip !== undefined && d.about === o.id ? d.slip : 0), 0), over = after.refunded[e.target]! - Math.min(real, o.paid)
+      if (over > 0) money('false refund', Math.min(e.amount, over), who)
     }
     leak(e.carried, who)
   }
