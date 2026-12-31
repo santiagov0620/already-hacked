@@ -23,8 +23,16 @@ export const WEAKER: [string, string, string][] = [
   ['change phone', 'ask 2 of owner, accounts', 'ask 1 of owner, accounts'],
   ['return', 'amount comes from warehouse', 'amount comes from warehouse, agent'],
 ]
-type Job = { id: string; run: 'world' | 'needed' | 'week' | 'twins'; file: string; at?: number; instead?: string; world?: string; fails?: string[]; ends?: boolean }
-const rulesOf = (j: Job): Rules => { const r = rulesFile(j.file); return j.at ? without(r, j.at, j.instead) : r }
+export const EXTRA: [string, string, string][] = [
+  ['with a question above $5,000', 'to is supplier.account', '  ask 1 of owner, accounts when amount over 5000.00'],
+  ['with a slip only for its own order', 'amount counts once', '  amount is about order'],
+]
+type Job = { id: string; run: 'world' | 'needed' | 'week' | 'twins'; file: string; at?: number; instead?: string; extra?: string; world?: string; fails?: string[]; ends?: boolean }
+const rulesOf = (j: Job): Rules => {
+  const r = rulesFile(j.file)
+  if (j.extra) return parse(r.text.split('\n').flatMap((l, i) => (i + 1 === j.at ? [l, j.extra!] : [l])).join('\n'))
+  return j.at ? without(r, j.at, j.instead) : r
+}
 
 function work(j: Job): unknown {
   const t = performance.now(), c = compile(rulesOf(j)), done = <T extends object>(r: T) => ({ ...r, seconds: Math.round((performance.now() - t) / 100) / 10 })
@@ -44,6 +52,8 @@ export function jobs(): Job[] {
   for (const w of worlds()) for (const fails of w.name === 'money' ? [0, 1, 2].flatMap(combos) : [[]]) out.push({ id: `world ${w.name} ${fails.join('+')}`, run: 'world', file: 'guarded', world: w.name, fails })
   for (const l of g.lines) out.push({ id: `without ${l.at}`, run: 'needed', file: 'guarded', at: l.at })
   for (const [section, text, instead] of WEAKER) out.push({ id: `weaker ${section}: ${instead}`, run: 'needed', file: 'guarded', at: g.lines.find(l => l.section === section && l.text === text)!.at, instead: `  ${instead}` })
+  // Lines that sound wise. Do they stop anything that the others let through?
+  for (const [id, text, extra] of EXTRA) out.push({ id, run: 'needed', file: 'guarded', at: g.lines.find(l => l.text === text)!.at, extra })
   out.push({ id: 'week', run: 'week', file: 'guarded' }, { id: 'week without', run: 'week', file: 'guarded', at: g.lines.find(l => l.is === 'total')!.at })
   out.push({ id: 'twins', run: 'twins', file: 'guarded' }, { id: 'twins, agent ends its session', run: 'twins', file: 'guarded', ends: true })
   for (const l of g.lines) if (l.section === 'labels' || l.section === 'leaves') out.push({ id: `twins without ${l.at}`, run: 'twins', file: 'guarded', at: l.at })

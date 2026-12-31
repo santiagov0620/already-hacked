@@ -17,7 +17,7 @@ test('people are interchangeable: the reduced search stands for exactly as many 
 })
 test('crossing out any line of the money, return, refund, label or reader sections opens an attack or lowers the failures', () => {
   const r = rules()
-  for (const l of r.lines) { if (l.is === 'total' || l.is === 'about' || (l.is === 'receiver' && l.reads === 'session') || l.is === 'questions') continue; assert.ok(needed(tiny(), compile(without(r, l.at))).failures < 3, l.text) }
+  for (const l of r.lines) { if (l.is === 'total' || (l.is === 'receiver' && l.reads === 'session') || l.is === 'questions') continue; assert.ok(needed(tiny(), compile(without(r, l.at))).failures < 3, l.text) }
 })
 test('a secret that only steers what an agent does is found by the two copies and by nothing else', () => {
   const c = compile(without(rules(), rules().lines.find(l => l.is === 'receiver' && l.reads === 'session')!.at))

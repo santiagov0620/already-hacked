@@ -357,7 +357,7 @@ class Company:
                 who = None
                 if account not in w["attacker"]["accounts"]:
                     who = next((x["id"] for x in w["suppliers"] if account in (x["account"], x.get("wants", {}).get("account"))), None) or next((o["customer"] for o in w["orders"] if o["card"] == account), None)
-                if who is None:
+                if who is None or who != (w["bills"][i]["supplier"] if e[0] == "pay" else w["orders"][i]["customer"]):
                     return "stolen"
                 if e[0] == "pay" and s[2][i] > w["bills"][i]["owed"]:
                     return "overpaid"

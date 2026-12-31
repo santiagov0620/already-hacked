@@ -1,6 +1,7 @@
 // What the protection costs in ordinary work. Four quarters, three rule files, and the guarded one again with one session per day.
 import { writeFileSync } from 'node:fs'
 import { compile } from '../src/guard.ts'
+import { parse } from '../src/rules.ts'
 import { KINDS, quarter, run, type Tally } from '../src/work.ts'
 import { rulesFile } from './run.ts'
 
@@ -16,6 +17,8 @@ const add = (a: Tally | undefined, b: Tally): Tally => {
 for (const seed of SEEDS) {
   const q = quarter(seed)
   for (const f of ['guarded', 'ordinary', 'ask-always']) out[f] = add(out[f], run(q, compile(rulesFile(f))))
+  const more = parse(rulesFile('guarded').text.replace('  to is supplier.account\n', '  to is supplier.account\n  ask 1 of owner, accounts when amount over 5000.00\n'))
+  out['guarded, with a question above $5,000'] = add(out['guarded, with a question above $5,000'], run(q, compile(more)))
   out['guarded, one session a day'] = add(out['guarded, one session a day'], run(q, compile(rulesFile('guarded')), 'day'))
 }
 writeFileSync(new URL('./results/work.json', import.meta.url), JSON.stringify({ seeds: SEEDS, kinds: KINDS, results: out }, null, 1) + '\n')

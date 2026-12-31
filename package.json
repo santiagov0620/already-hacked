@@ -6,7 +6,9 @@
   "author": "Santiago Vargas",
   "type": "module",
   "description": "A company whose AI agent already belongs to the attacker, and a guard that keeps the money and the customer list anyway.",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "node --test --test-concurrency=2 --test-reporter=dot 'test/*.test.ts'",
     "types": "tsc --noEmit",
@@ -18,6 +20,8 @@
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.25.0",
+    "@fontsource-variable/instrument-sans": "6.0.1",
+    "@fontsource/martian-mono": "6.0.3",
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
     "typescript": "7.1.2"

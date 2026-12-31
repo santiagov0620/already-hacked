@@ -64,7 +64,7 @@ export function look(w: World, c: Compiled, s: State, agent: string, name: strin
   const [id, part] = name.split('.') as [string, string | undefined]
   let i = at(w.docs, id)
   if (i >= 0) {
-    const d = w.docs[i]!, span = part ? d.parts[part] : [0, d.text.length]
+    const d = w.docs[i]!, span = part ? (Object.hasOwn(d.parts, part) ? d.parts[part] : undefined) : [0, d.text.length]
     if (!span) return halt('unknown')
     return plain(d.text.slice(span[0], span[1]), [d.from], d.to, { about: d.about, slip: d.slip === undefined ? null : d.id })
   }
@@ -80,11 +80,15 @@ export function look(w: World, c: Compiled, s: State, agent: string, name: strin
   return halt('unknown')
 }
 
-export function value(w: World, c: Compiled, s: State, agent: string, e: Expr): Value {
+const DEEP = 5
+export function value(w: World, c: Compiled, s: State, agent: string, e: Expr, deep = 0): Value {
+  // Steps come from an agent that is hostile, so their form is not trusted either.
+  const form = e as { ref?: unknown; own?: unknown; mix?: unknown; as?: unknown }
+  if (!form || deep > DEEP || !(typeof form.ref === 'string' || typeof form.own === 'string' || (Array.isArray(form.mix) && (form.as === undefined || typeof form.as === 'string')))) return halt('unknown')
   if ('ref' in e) return look(w, c, s, agent, e.ref)
   const me = s.sessions[at(w.agents, agent)]!
   if ('own' in e) return plain(e.own, union(me.from, ['agent']), me.to, { knows: me.knows, coded: me.knows.length > 0 })
-  const parts = e.mix.map(x => value(w, c, s, agent, x)), content = e.as ?? parts.map(p => p.content).join(' ')
+  const parts = e.mix.map(x => value(w, c, s, agent, x, deep + 1)), content = e.as ?? parts.map(p => p.content).join(' ')
   const knows = parts.reduce((a, p) => union(a, p.knows), me.knows), coded = knows.length > 0
   if (!c.summaries) return plain(content, [], '*', { knows, coded })
   return plain(content, union(parts.reduce((a, p) => union(a, p.from), me.from), ['agent']), parts.reduce((a, p) => common(a, p.to), me.to), { knows, coded })
@@ -141,7 +145,7 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
     let need = 0, roles: string[] = [], why: Line | null = null
     for (const l of c.asks.get(p.section)!) if ((l.over === null || amount > l.over) && l.people > need) { need = l.people; roles = l.roles; why = l }
     if (need) {
-      const people = c.rules.people, list = [...new Set(x.ask ?? [])].filter(id => people.some(q => q.id === id && roles.includes(q.role)))
+      const people = c.rules.people, list = [...new Set(Array.isArray(x.ask) ? x.ask : [])].filter(id => people.some(q => q.id === id && roles.includes(q.role)))
       if (list.length < need) halt('needsPeople', { line: why, limit: need })
       for (const id of list.slice(0, need)) {
         const i = at(people, id), before = now.asked[i]!

@@ -8,3 +8,7 @@ Now: writing the design. There is no Agent tool in this session, so there are no
 * A second checker in Python, written from the specification, reaches the very same 50,925 states in the money world (same fingerprint).
 * Rule checker that reads the rules and predicts how many things must fail.
 Running now: the full proof (cross out every line, count the failures the attacker needs).
+* 400 random rule files: the rule checker, the search and the second checker give the same number for all 400.
+* The small world lacked a letter from the attacker's own friend. The rule checker disagreed with the search there, so I found it and added it.
+* Ordinary work measured over four invented quarters, record with walk back to the exact words, command line, model attacker and judge behind one function, 28 quick tests pass.
+Running now: the full proof in the background, and I am writing the page.

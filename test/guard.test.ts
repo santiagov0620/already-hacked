@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { game, play } from './lib.ts'
+import { company } from '../src/company.ts'
+import { step } from '../src/guard.ts'
+import { start } from '../src/world.ts'
+import { compiled, game, play } from './lib.ts'
 
 const both = ['ines', 'lea']
 test('ordinary side: money, list and a refund are gone in one or two steps', () => {
@@ -47,3 +50,13 @@ test('all three failures at once: the money goes on day six, and at most 12,000 
   assert.equal(g.day, 6); assert.equal(g.haul.money, 100)
 })
 test('the same seed gives the same run', () => { const run = () => { const g = game('ordinary', 9); play(g, { do: 'pay', agent: 'books', target: 'B301', to: 'ref:L1.account', amount: '1' }, { do: 'wait' }); return g.log.at(-1)!.print }; assert.equal(run(), run()) })
+
+test('steps of a wrong shape stop and never crash', () => {
+  const bad = [null, 5, {}, { own: 5 }, { ref: ['F1.account'] }, { mix: 'x' }, { mix: [null] }, { mix: [{ own: 'a' }], as: 7 }, { ref: 'L1.constructor' }, { ref: '__proto__.account' }] as never[]
+  let deep: unknown = { own: 'x' }
+  for (let i = 0; i < 5000; i++) deep = { mix: [deep] }
+  for (const e of [...bad, deep as never]) for (const x of [{ do: 'pay', agent: 'books', bill: 'B301', to: e, amount: { own: '1' } }, { do: 'open', agent: 'desk', what: e }, { do: 'mail', agent: 'desk', to: { own: 'x' }, body: e }, { do: 'change', agent: 'books', supplier: 'F1', field: 'account', value: e, ask: {} }] as never[]) assert.equal(step(company(1), compiled(), start(company(1), 2), x).ok, false)
+})
+test('a refund of one customer on the card of another counts as stolen, and the guard stops it', () => {
+  for (const f of ['ordinary', 'guarded']) { const g = game(f), slip = g.world.docs.find(d => d.slip)!, friend = g.world.orders.find(o => o.customer === g.world.attacker.friends[0])!; play(g, { do: 'return', agent: 'desk', target: slip.about, amount: 'ref:S1.amount' }, { do: 'refund', agent: 'desk', target: slip.about, to: `ref:${friend.id}.card`, amount: '1000' }); assert.equal(g.haul.money, f === 'ordinary' ? 1000 : 0) }
+})

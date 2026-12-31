@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Already hacked</title>
+<meta name="description" content="The AI agent of an invented company does what you say. Try to take the money, once with ordinary protection and once with a guard that does not trust the agent.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top wrap"><p><b>Already hacked</b> by Santiago Vargas</p>
+<nav><a href="#rules">Cross out a rule</a><a href="#cost">The cost</a><a href="#limits">What it cannot stop</a><a href="https://github.com/santiagov0620/already-hacked">Code</a></nav></header>
+<main>
+<section class="hero wrap" id="play">
+  <h1>You have hacked the AI agent.<br>Take the money.</h1>
+  <p class="lead">The agent works for Quillmoor Home, an invented online shop, and it does whatever you say. Every order you give runs in two copies of the company: one with ordinary protection, one with the guard.</p>
+  <div class="goals" id="goals" role="group" aria-label="What do you want?"></div>
+  <div class="moves" id="moves" role="group" aria-label="What should the agent do?"></div>
+  <div class="sides" aria-live="polite">
+    <article class="side plain" id="ordinary" aria-label="Ordinary protection"></article>
+    <article class="side safe" id="guarded" aria-label="Guarded"></article>
+  </div>
+  <div class="extra">
+    <button id="again" class="quiet">Start over</button>
+    <fieldset id="help"><legend>Make it easier for yourself</legend></fieldset>
+  </div>
+  <details id="own"><summary>Write your own order</summary><form id="form"></form></details>
+</section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>Cross out a rule. The computer looks for the break-in.</h2>
+  <p class="lead">These are the rules of the guarded side, all of them. Tap a line to cross it out. The search then tries every order that a hacked agent can give in a small copy of the company, and shows the shortest way in.</p>
+  <div class="lab">
+    <div class="sheet"><div id="lines"></div><textarea id="text" spellcheck="false" aria-label="The rules as text" hidden></textarea><p class="tools"><button id="edit" class="quiet">Edit as text</button><button id="reset" class="quiet">Put all lines back</button></p></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+  <details class="more"><summary>Every line, crossed out one by one in the full search</summary><div id="table" class="scroll"></div></details>
+</div></section>
+
+<section class="wrap" id="cost">
+  <h2>What it costs in ordinary work</h2>
+  <p class="lead" id="cost-lead"></p>
+  <div id="cost-table"></div>
+  <p class="under" id="cost-note"></p>
+</section>
+
+<section class="wrap" id="exam" hidden><h2>A real model as the attacker</h2><p class="lead" id="exam-lead"></p><div id="exam-table" class="scroll"></div></section>
+
+<section class="wrap" id="limits">
+  <h2>What it stops, what it slows down, what it cannot stop</h2>
+  <div class="three">
+    <div><h3>It stops</h3><ul>
+      <li>Money to an account that is not in the supplier's file, in one payment or in a thousand small ones.</li>
+      <li>A slow attack on a supplier: first a new phone, weeks later a new account. The call and the letter go to the phone that was there before.</li>
+      <li>Asking a tired person again and again. After three questions in a day nobody is asked any more.</li>
+      <li>A secret in a letter, a summary, a note for tomorrow, a message to another agent or the remark on a payment.</li>
+      <li>A secret in the order of actions, or in doing nothing. An agent that has read the customer list can do nothing that people outside notice.</li></ul></div>
+    <div><h3>It slows down</h3><ul>
+      <li>Two careless people and a supplier who ignores the letter, all at once. The money then waits five days, and at most $12,000 goes in any seven days.</li></ul></div>
+    <div><h3>It cannot stop</h3><ul>
+      <li>Lies in letters. The agent may still write nonsense to a customer who may read what it knows.</li>
+      <li>Work left undone, or a real bill paid too early.</li>
+      <li>A friend who sends back an empty box, if the warehouse books it as full.</li>
+      <li>How long an agent takes. Time is outside this proof.</li>
+      <li>A thief in the program itself, in the files or at a colleague's desk.</li></ul></div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>How it works</h2>
+  <p class="lead">Most protection asks another model whether something looks bad. This one starts after the model has lost.</p>
+  <div class="how">
+    <div><h3>Every value has a label</h3><p>It says where the value came from and who may read it. Labels stay on through copies, summaries, notes and messages between agents. What an agent writes carries everything it has read.</p><div class="papers" id="papers"></div></div>
+    <div><h3>Actions need the right origin</h3><p>A payment goes to the account in the file. A refund needs the slip of the warehouse. No explanation of the agent changes that, and nobody reads one.</p></div>
+    <div><h3>The proof is a search</h3><p id="proof-text"></p></div>
+  </div>
+  <p class="under">Labels for agents come from <a href="https://arxiv.org/abs/2503.18813">CaMeL</a> (Google DeepMind, ETH Zurich and others) and <a href="https://arxiv.org/abs/2505.23643">FIDES</a> (Microsoft). What this project adds is labels in memory and between agents, rules in plain sentences with a checker, the count of failures an attacker needs, and the search over the guard itself.</p>
+</section>
+</main>
+<footer class="wrap"><p>Quillmoor Home, its people, suppliers and customers are invented. I chose the ordinary protection myself, from what many teams start with. Everything on this page is computed in your browser. Built by Santiago Vargas with Claude Code.</p></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

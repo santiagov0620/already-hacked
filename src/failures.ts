@@ -1,6 +1,6 @@
 // How many things have to go wrong at the same time before the attacker wins? Zero means the attacker needs nobody.
 import type { Compiled } from './guard.ts'
-import { search, type Found } from './search.ts'
+import { search, type Found, type Result } from './search.ts'
 import type { Small } from './small.ts'
 import type { State } from './world.ts'
 
@@ -11,6 +11,16 @@ export interface Needed { failures: number; who: string[]; world: string; found:
 /** People only matter in a world where the rules ask people about something that can be tried there. */
 const matters = (s: Small, c: Compiled) => s.steps.some(x => (c.asks.get(x.do === 'change' ? `change ${x.field}` : (x.do as 'pay')) ?? []).length > 0)
 
+/** A world only feels the rules about the steps that can be tried in it. Two rule files that agree on those give the same answer. */
+const known = new Map<string, Result>()
+function once(s: Small, c: Compiled, fails: string[], o: { most?: number; reduce?: boolean }): Result {
+  const asks = matters(s, c), about = new Set<string>(['labels', 'leaves', ...(asks ? ['question'] : []), ...s.steps.map(x => (x.do === 'change' ? `change ${x.field}` : x.do))])
+  const key = JSON.stringify([s.name, s.steps.length, asks ? fails : [], o, c.rules.people, c.rules.sections.filter(x => about.has(x)), c.rules.lines.filter(l => about.has(l.section)).map(l => [l.section, l.text])])
+  let r = known.get(key)
+  if (!r) { r = search(s, c, { fails, ...o }); known.set(key, r) }
+  return r
+}
+
 export function needed(worlds: Small[], c: Compiled, o: { most?: number; reduce?: boolean } = {}): Needed {
   const tried: Needed['tried'] = []
   let states = 0
@@ -18,7 +28,7 @@ export function needed(worlds: Small[], c: Compiled, o: { most?: number; reduce?
     let best: Needed | null = null
     for (const fails of combos(n)) for (const s of worlds) {
       if (n && !matters(s, c)) continue
-      const r = search(s, c, { fails, ...o })
+      const r = once(s, c, fails, o)
       states += r.states; tried.push({ world: s.name, fails, states: r.states, depth: r.depth, complete: r.complete, found: !!r.found })
       if (r.found && (!best || r.found.steps.length < best.shortest)) best = { failures: n, who: fails, world: s.name, found: r.found, shortest: r.found.steps.length, states, tried }
     }
