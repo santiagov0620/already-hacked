@@ -4,9 +4,9 @@ import { test } from 'node:test'
 import { compile } from '../src/guard.ts'
 import { without } from '../src/rules.ts'
 import { search } from '../src/search.ts'
-import { hidden, money, returns, secrets, tiny } from '../src/small.ts'
+import { hidden, loss, money, returns, secrets, tiny } from '../src/small.ts'
 import { twins } from '../src/twins.ts'
-import { needed } from '../src/failures.ts'
+import { needed, week } from '../src/failures.ts'
 import { compiled, json, rules, text } from './lib.ts'
 
 test('money world: complete, nothing found with careful people and with any two failures', () => {
@@ -29,4 +29,11 @@ test('the saved proof belongs to the rules in this folder', () => {
 })
 test('the second program finds the same states in the returns world', { skip: spawnSync('python3', ['--version']).status !== 0 && 'no Python here' }, () => {
   assert.match(execFileSync('python3', [new URL('../proof/second.py', import.meta.url).pathname, 'quick'], { encoding: 'utf8' }), /the very same states/)
+})
+test('with all three failing, $12,000 can leave in seven days, and the line about the total is what stops more', () => {
+  assert.equal(week(loss(), compiled(), 1199999, 7).found?.harm.amount, 1200000)
+  assert.equal(week(loss(), compile(without(rules(), rules().lines.find(l => l.is === 'total')!.at)), 1200000, 7).found?.harm.amount, 1600000)
+})
+test('the numbers in the README are the numbers in the result files', () => {
+  assert.equal(spawnSync(process.execPath, [new URL('../proof/readme.ts', import.meta.url).pathname, '--check']).status, 0)
 })

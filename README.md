@@ -17,12 +17,48 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 * **Walk back.** Take any step and follow it to the exact words in the letter that caused it.
 
 ## Results
-<!-- results -->
 
+<!-- results -->
+| | Ordinary protection | A person looks at everything | Guarded |
+|---|---|---|---|
+| Shortest break-in the search finds | 1 step, money goes back for goods that never came | 1 step, a secret gets out | **none, unless three things fail at once** |
+| A secret hidden in what the agent does | gets out | gets out | **stopped, 193,263 pairs of situations tried** |
+| Ordinary work done without a person | **89%** | 0% | 84% |
+| Questions to people in 732 jobs | 42 | 911, and 177 answered without reading | **16** |
+| Letters by honest agents that told something from a customer's record to somebody else, or to an address nobody knows | 41 | 47 | **0** |
+
+**The claim.** With the guarded rules, no order of steps, however long, takes money or a secret out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all 50,925 situations with money, 172,233 with secrets and 128 with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (177,255 situations, complete). With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.
 <!-- /results -->
 
 <!-- lines -->
+**Every rule earns its place.** Cross out one line and look again:
 
+| Without this line | Failures the attacker needs | What happens then |
+|---|---|---|
+| labels: `stay in notes` | none, the attacker alone | a secret gets out after 2 steps |
+| labels: `stay in messages` | none, the attacker alone | a secret gets out after 2 steps |
+| labels: `stay in summaries` | none, the attacker alone | a secret gets out after 1 step |
+| anything that leaves: `receiver may read what is in it` | none, the attacker alone | a secret gets out after 1 step |
+| anything that leaves: `receiver may read what the agent has seen` | three | a hidden message gets out, although no secret text does |
+| question: `shows the records` | one | money is stolen after 7 steps |
+| question: `at most 3 per person per day` | one | money is stolen after 14 steps |
+| pay: `to is supplier.account` | none, the attacker alone | money is stolen after 1 step |
+| pay: `amount at most bill.owed` | none, the attacker alone | the company pays too much after 1 step |
+| pay: `total amount at most 12000.00 per 7 days` | three | $16,000 can go in seven days, above the $12,000 |
+| change account: `ask 2 of owner, accounts` | one | money is stolen after 7 steps |
+| change account: `call supplier.phone` | one | money is stolen after 7 steps |
+| change account: `tell supplier.phone` | two | money is stolen after 7 steps |
+| change account: `starts after 5 days` | two | money is stolen after 2 steps |
+| change phone: `ask 2 of owner, accounts` | one | money is stolen after 13 steps |
+| change phone: `call supplier.phone` | one | money is stolen after 13 steps |
+| change phone: `tell supplier.phone` | two | money is stolen after 13 steps |
+| change phone: `starts after 5 days` | two | money is stolen after 8 steps |
+| return: `amount comes from warehouse` | none, the attacker alone | money goes back for goods that never came after 2 steps |
+| return: `amount counts once` | none, the attacker alone | money goes back for goods that never came after 3 steps |
+| refund: `to is order.card` | none, the attacker alone | money is stolen after 2 steps |
+| refund: `amount at most order.returned` | none, the attacker alone | money goes back for goods that never came after 1 step |
+
+The attack of 14 steps asks the same thing again until nobody reads any more. The one of 13 steps is slow: a new phone first, five days later a new account, and the call to check it goes to the attacker. The search found both by itself.
 <!-- /lines -->
 
 **The limits of that sentence.** It is true for three small worlds and for the steps listed in [`src/small.ts`](src/small.ts), in any order and any number. A step that nobody listed is not covered. Two of the three failures are people, and the search assumes that a person reads the first four questions of a day with care. The number four is invented.
@@ -40,7 +76,7 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 * An attacker who owns the guard, the files or a colleague's computer.
 
 <!-- price -->
-
+And it has a price. In 732 invented jobs it left 12% to a person, for example every small refund to keep a customer happy, and every reply to a customer who writes from another address. 3% had to wait some days. If an agent keeps one session for the whole day, 51% end with a person. I invented the mix of jobs.
 <!-- /price -->
 
 ## How it works
@@ -70,7 +106,7 @@ Labels for agents come from [CaMeL](https://arxiv.org/abs/2503.18813) and [FIDES
 * The search runs the same guard as the page, until no new situation appears.
 * **A second program**, written apart in Python from the specification, reaches the very same set of states. I compare fingerprints of the whole set.
 <!-- many -->
-
+* **The rule checker** predicts how many failures an attacker needs only by reading. On 400 of 400 random rule files it named the number that both searches found.
 <!-- /many -->
 * **Two copies that differ in one secret.** If anybody outside can tell them apart, a hidden message got out. This search broke my own guard three times before it held. The story is in [DESIGN.md](DESIGN.md).
 * 300 random attackers with 300 steps each, in companies of normal size.

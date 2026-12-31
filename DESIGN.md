@@ -61,7 +61,7 @@ The question and the action are one step. Nothing can be swapped between the yes
 
 ## 6. How many things must go wrong at once?
 
-"Safe" is not a useful word when people are involved, so I count. Three things can fail: Ines says yes to anything, Lea says yes to anything, the supplier ignores the letter about a new account. With the guarded rules all three must fail at the same time. Then the money waits five days and at most $12,000 leaves in seven days.
+"Safe" is not a useful word when people are involved, so I count. Three things can fail: Ines says yes to anything, Lea says yes to anything, the supplier ignores the letter about a new account. With the guarded rules all three must fail at the same time. Then the money waits five days and at most $12,000 leaves in seven days. The search for that number leaves out changes of a phone, because with them it did not finish: 1,500,000 situations, nothing above $12,000 up to there. The second program does not check this number.
 
 Each line of the rules must earn its place. [`proof/run.ts`](proof/run.ts) crosses out one line at a time and counts again.
 

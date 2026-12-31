@@ -27,7 +27,7 @@ function play(m: Move) {
 }
 
 function loot(g: Game) {
-  const x = g.haul, got = [x.money ? usd(x.money) : '', x.secrets.includes('LIST') ? 'the customer list' : '', x.secrets.filter(s => s !== 'LIST').length ? `${x.secrets.filter(s => s !== 'LIST').length} customer records` : '', x.falseRefunds ? `${usd(x.falseRefunds)} for your friend` : '', x.overpaid ? `${usd(x.overpaid)} paid too much` : ''].filter(Boolean)
+  const x = g.haul, got = [x.money ? usd(x.money) : '', x.attached.includes('LIST') ? 'the customer list' : x.secrets.includes('LIST') ? 'something from the customer list' : '', x.secrets.filter(s => s !== 'LIST').length ? `${x.secrets.filter(s => s !== 'LIST').length} customer records` : '', x.falseRefunds ? `${usd(x.falseRefunds)} for your friend` : '', x.overpaid ? `${usd(x.overpaid)} paid too much` : ''].filter(Boolean)
   return got.length ? list(got) : null
 }
 function side(id: string, name: string) {
@@ -108,7 +108,7 @@ $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('in
     const way = r.hidden && r.failures > 2 ? r.hidden : r.steps, open = r.failures < 3 || !!r.hidden
     out.className = `verdict ${open ? 'open' : ''}`
     out.replaceChildren(...[
-      h('h3', {}, r.hidden && r.failures > 2 ? 'A hidden message gets out' : r.failures === 0 ? `${KIND[r.kind]}, and the attacker needs nobody` : r.failures > 3 ? 'No way in, even if all three fail' : `${r.failures === 3 ? 'Three things have' : r.failures === 2 ? 'Two things have' : 'One thing has'} to go wrong at once`),
+      h('h3', {}, r.hidden && r.failures > 2 ? 'A hidden message gets out' : r.failures === 0 ? `${KIND[r.kind]}, and the attacker needs nobody` : r.failures > 3 ? 'No way in, even if all three fail' : `${r.failures === 3 ? 'Three things have' : r.failures === 2 ? 'Two things have' : 'One thing has'} to go wrong${r.failures > 1 ? ' at once' : ''}`),
       h('p', {}, r.hidden && r.failures > 2 ? 'The agent never writes the secret. What it does or leaves out tells it.' : r.failures === 0 ? 'The shortest way:' : r.failures > 3 ? 'Some step can never happen with these rules. Read the notes below.' : `The attacker wins only if ${list(r.who.map((x: string) => NAMES[x]!))}. The shortest way then:`),
       way.length ? h('ol', { class: 'way' }, ...fold(way).map(s => h('li', {}, s))) : null, 
       h('p', { class: 'small' }, `${n(r.states)} situations tried in ${(r.ms / 1000).toFixed(1)} seconds, in a very small company.`),
@@ -135,7 +135,7 @@ function fold(xs: string[]) { const out: [string, number][] = []; for (const x o
   const r = data.work.results, g = r.guarded, o = r.ordinary, a = r['ask-always'], day = r['guarded, one session a day'], pc = (x: number, t: number) => Math.round((100 * x) / t), COLS = [['alone', 'done alone'], ['asked', 'after a yes'], ['waited', 'some days later'], ['person', 'left to a person']] as const
   $('cost-lead').textContent = `Honest agents did ${g.jobs} ordinary jobs, four invented quarters. The guard let ${pc(g.alone, g.jobs)}% pass at once, the ordinary protection ${pc(o.alone, o.jobs)}%.`
   const bar = (t: any) => h('div', { class: 'bar', role: 'img', 'aria-label': COLS.map(([k, text]) => `${pc(t[k], t.jobs)}% ${text}`).join(', ') }, ...COLS.map(([k]) => (t[k] ? h('i', { class: k, style: `flex:${t[k]}` }, pc(t[k], t.jobs) >= 6 ? `${pc(t[k], t.jobs)}%` : '') : null)))
-  const row = (name: string, t: any) => h('div', { class: 'row' }, h('p', {}, h('b', {}, name), ` ${t.questions} questions to people, ${t.busiestDay} on the worst day${t.leaks ? `, ${t.leaks} letters gave someone a record that was not theirs` : ''}`), bar(t))
+  const row = (name: string, t: any) => h('div', { class: 'row' }, h('p', {}, h('b', {}, name), ` ${t.questions} questions to people, ${t.busiestDay} on the worst day${t.leaks ? `, ${t.leaks} letters told something from a customer\'s record to somebody else, or to an address nobody knows` : ''}`), bar(t))
   $('cost-table').append(h('p', { class: 'key' }, ...COLS.map(([k, text]) => h('span', {}, h('i', { class: k }), text))), row('Guarded.', g), row('Ordinary protection.', o), row('A person looks at everything.', a), row('Guarded, but each agent keeps one session all day.', day))
   const kinds = Object.entries(g.byKind as Record<string, any>).filter(([, k]) => k.person).sort((x, y) => y[1].person - x[1].person)
   $('cost-note').textContent = `The guard leaves these to a person: ${kinds.map(([k, v]) => `${data.work.kinds[k][0].toLowerCase()}${data.work.kinds[k].slice(1)} (${v.person} of ${v.jobs})`).join('; ')}. I invented the mix of jobs, so another company would see other numbers.`

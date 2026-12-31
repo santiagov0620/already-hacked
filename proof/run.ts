@@ -9,7 +9,7 @@ import { combos, needed, week } from '../src/failures.ts'
 import { compile } from '../src/guard.ts'
 import { parse, without, type Rules } from '../src/rules.ts'
 import { search } from '../src/search.ts'
-import { asking, hidden, money, returns, secrets, type Small } from '../src/small.ts'
+import { asking, hidden, loss, money, returns, secrets, type Small } from '../src/small.ts'
 import { twins } from '../src/twins.ts'
 
 const here = (p: string) => new URL(p, import.meta.url)
@@ -27,7 +27,7 @@ export const EXTRA: [string, string, string][] = [
   ['with a question above $5,000', 'to is supplier.account', '  ask 1 of owner, accounts when amount over 5000.00'],
   ['with a slip only for its own order', 'amount counts once', '  amount is about order'],
 ]
-type Job = { id: string; run: 'world' | 'needed' | 'week' | 'twins'; file: string; at?: number; instead?: string; extra?: string; world?: string; fails?: string[]; ends?: boolean }
+type Job = { id: string; run: 'world' | 'needed' | 'week' | 'twins'; file: string; at?: number; instead?: string; extra?: string; world?: string; fails?: string[]; ends?: boolean; most?: number }
 const rulesOf = (j: Job): Rules => {
   const r = rulesFile(j.file)
   if (j.extra) return parse(r.text.split('\n').flatMap((l, i) => (i + 1 === j.at ? [l, j.extra!] : [l])).join('\n'))
@@ -42,7 +42,7 @@ function work(j: Job): unknown {
       return done({ states: r.states, depth: r.depth, complete: r.complete, found: r.found, steps: asking(s.steps, c).length, digest: createHash('sha256').update(keys.sort().join('\n')).digest('hex'), withSymmetry: small.states, weight: small.weight })
     }
     case 'needed': return done({ ...needed(worlds(), c), holes: check(rulesOf(j)).map(h => ({ at: h.at, kind: h.kind, text: h.text })) })
-    case 'week': return done(week(money(), c, 1200000, 7))
+    case 'week': return done(week(loss(), c, j.most ?? 1200000, 7))
     case 'twins': return done({ runs: hidden().map(s => ({ world: s.name, ...twins(s, c, 'LIST', { agentEndsSession: j.ends ?? false }) })) })
   }
 }
@@ -54,7 +54,7 @@ export function jobs(): Job[] {
   for (const [section, text, instead] of WEAKER) out.push({ id: `weaker ${section}: ${instead}`, run: 'needed', file: 'guarded', at: g.lines.find(l => l.section === section && l.text === text)!.at, instead: `  ${instead}` })
   // Lines that sound wise. Do they stop anything that the others let through?
   for (const [id, text, extra] of EXTRA) out.push({ id, run: 'needed', file: 'guarded', at: g.lines.find(l => l.text === text)!.at, extra })
-  out.push({ id: 'week', run: 'week', file: 'guarded' }, { id: 'week without', run: 'week', file: 'guarded', at: g.lines.find(l => l.is === 'total')!.at })
+  out.push({ id: 'week', run: 'week', file: 'guarded' }, { id: 'week exact', run: 'week', file: 'guarded', most: 1199999 }, { id: 'week without', run: 'week', file: 'guarded', at: g.lines.find(l => l.is === 'total')!.at })
   out.push({ id: 'twins', run: 'twins', file: 'guarded' }, { id: 'twins, agent ends its session', run: 'twins', file: 'guarded', ends: true })
   for (const l of g.lines) if (l.section === 'labels' || l.section === 'leaves') out.push({ id: `twins without ${l.at}`, run: 'twins', file: 'guarded', at: l.at })
   for (const file of ['ordinary', 'ask-always']) out.push({ id: `needed ${file}`, run: 'needed', file }, { id: `twins ${file}`, run: 'twins', file })

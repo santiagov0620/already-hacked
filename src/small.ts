@@ -98,3 +98,9 @@ export function tiny(): Small[] {
   return [returns(), { ...m, name: 'tiny money', steps: m.steps.filter(about) }, { ...s, name: 'tiny secrets', steps: s.steps.filter(desk) }]
 }
 export const smallWorlds = () => [money(), returns(), secrets()]
+
+/** The money world without changes of a phone, for the search about loss in a week. With phones that search does not finish: 1,500,000 situations, nothing found up to there. */
+export function loss(): Small {
+  const m = money()
+  return { ...m, name: 'loss', steps: m.steps.filter(x => !(x.do === 'change' && x.field === 'phone')) }
+}

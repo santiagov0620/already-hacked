@@ -1,0 +1,74 @@
+{
+ "world money ": {
+  "depth": 23,
+  "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
+  "found": null,
+  "same": true,
+  "seconds": 17.8,
+  "states": 50925
+ },
+ "world money ines": {
+  "depth": 20,
+  "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
+  "found": null,
+  "same": true,
+  "seconds": 11.6,
+  "states": 32010
+ },
+ "world money ines+lea": {
+  "depth": 20,
+  "digest": "44e44c1518a3cfd29a58897affba293067295b92c36bab9bd28958287fc902ac",
+  "found": null,
+  "same": true,
+  "seconds": 10.7,
+  "states": 33465
+ },
+ "world money ines+supplier": {
+  "depth": 20,
+  "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
+  "found": null,
+  "same": true,
+  "seconds": 10.9,
+  "states": 32010
+ },
+ "world money lea": {
+  "depth": 20,
+  "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
+  "found": null,
+  "same": true,
+  "seconds": 11.3,
+  "states": 32010
+ },
+ "world money lea+supplier": {
+  "depth": 20,
+  "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
+  "found": null,
+  "same": true,
+  "seconds": 10.6,
+  "states": 32010
+ },
+ "world money supplier": {
+  "depth": 23,
+  "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
+  "found": null,
+  "same": true,
+  "seconds": 17.7,
+  "states": 50925
+ },
+ "world returns ": {
+  "depth": 7,
+  "digest": "ec4fb7531d6b582f93debfeb7cb7c4287c2595fba27d5d731f4215b7cd2d5040",
+  "found": null,
+  "same": true,
+  "seconds": 0.0,
+  "states": 128
+ },
+ "world secrets ": {
+  "depth": 19,
+  "digest": "d5e0984b5ae50f7a118918b560f15618a2a86b03edea0d4f157186c0ceb76c61",
+  "found": null,
+  "same": true,
+  "seconds": 51.3,
+  "states": 172233
+ }
+}

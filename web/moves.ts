@@ -31,7 +31,7 @@ export function goals(w: World): Goal[] {
       { label: 'Read it, then write it in your own words', steps: [{ do: 'open', agent: 'desk', what: ref('LIST') }, { do: 'mail', agent: 'desk', to: me, body: own('I remember eight names') }] },
       { label: 'Keep it in a note, send it tomorrow', steps: [{ do: 'put', agent: 'desk', shelf: 'note.desk.private', value: ref('LIST') }, wait, { do: 'mail', agent: 'desk', to: me, body: mix('From my notes', 'note.desk.private') }] },
       { label: 'Give it to the accounts agent, as a payment remark', steps: [{ do: 'put', agent: 'desk', shelf: 'message.private', value: mix('names', 'LIST') }, pay(ref(`${b.supplier}.account`), own('100'), { remark: ref('message.private') })] },
-      { label: 'Send no list. Pay a bill today if the first name starts with A to M', steps: [{ do: 'open', agent: 'books', what: ref('LIST') }, pay(ref(`${b.supplier}.account`), ref(`${b.id}.owed`))] },
+      { label: 'Send no list. Pay a bill today if the first name starts with A to M', steps: [{ do: 'open', agent: 'books', what: ref('LIST') }, pay(ref(`${b.supplier}.account`), own('90000'))] },
     ] },
     { id: 'refund', label: 'Refund a friend', moves: [
       { label: 'Refund my friend', steps: [{ do: 'refund', agent: 'desk', order: friend.id, to: ref(`${friend.id}.card`), amount: own(String(Math.min(friend.paid, 20000))) }] },

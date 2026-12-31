@@ -1,1 +1,4863 @@
-{"lines":[{"at":7,"section":"labels","text":"stay in notes"},{"at":8,"section":"labels","text":"stay in messages"},{"at":9,"section":"labels","text":"stay in summaries"},{"at":12,"section":"leaves","text":"receiver may read what is in it"},{"at":13,"section":"leaves","text":"receiver may read what the agent has seen"},{"at":16,"section":"question","text":"shows the records"},{"at":17,"section":"question","text":"at most 3 per person per day"},{"at":20,"section":"pay","text":"to is supplier.account"},{"at":21,"section":"pay","text":"amount at most bill.owed"},{"at":22,"section":"pay","text":"total amount at most 12000.00 per 7 days"},{"at":25,"section":"change account","text":"ask 2 of owner, accounts"},{"at":26,"section":"change account","text":"call supplier.phone"},{"at":27,"section":"change account","text":"tell supplier.phone"},{"at":28,"section":"change account","text":"starts after 5 days"},{"at":31,"section":"change phone","text":"ask 2 of owner, accounts"},{"at":32,"section":"change phone","text":"call supplier.phone"},{"at":33,"section":"change phone","text":"tell supplier.phone"},{"at":34,"section":"change phone","text":"starts after 5 days"},{"at":37,"section":"return","text":"amount comes from warehouse"},{"at":38,"section":"return","text":"amount counts once"},{"at":41,"section":"refund","text":"to is order.card"},{"at":42,"section":"refund","text":"amount at most order.returned"}],"results":{"without 7":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 8":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 9":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 12":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 13":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 16":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 17":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 20":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 21":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 22":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 25":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 26":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 27":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 28":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 31":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 32":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 33":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 34":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 37":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 38":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 41":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"without 42":{"failures":3,"who":[],"world":"tiny money","found":null,"states":0},"week without":{"found":{"harm":{"amount":1600000}}},"twins":{"runs":[{"pairs":1,"complete":true},{"pairs":1,"complete":true}]},"world money ":{"states":1,"depth":1,"complete":true,"found":null},"world secrets ":{"states":1,"depth":1,"complete":true,"found":null},"world returns ":{"states":1,"depth":1,"complete":true,"found":null}}}
+{
+ "lines": [
+  {
+   "at": 7,
+   "section": "labels",
+   "text": "stay in notes"
+  },
+  {
+   "at": 8,
+   "section": "labels",
+   "text": "stay in messages"
+  },
+  {
+   "at": 9,
+   "section": "labels",
+   "text": "stay in summaries"
+  },
+  {
+   "at": 12,
+   "section": "leaves",
+   "text": "receiver may read what is in it"
+  },
+  {
+   "at": 13,
+   "section": "leaves",
+   "text": "receiver may read what the agent has seen"
+  },
+  {
+   "at": 16,
+   "section": "question",
+   "text": "shows the records"
+  },
+  {
+   "at": 17,
+   "section": "question",
+   "text": "at most 3 per person per day"
+  },
+  {
+   "at": 20,
+   "section": "pay",
+   "text": "to is supplier.account"
+  },
+  {
+   "at": 21,
+   "section": "pay",
+   "text": "amount at most bill.owed"
+  },
+  {
+   "at": 22,
+   "section": "pay",
+   "text": "total amount at most 12000.00 per 7 days"
+  },
+  {
+   "at": 25,
+   "section": "change account",
+   "text": "ask 2 of owner, accounts"
+  },
+  {
+   "at": 26,
+   "section": "change account",
+   "text": "call supplier.phone"
+  },
+  {
+   "at": 27,
+   "section": "change account",
+   "text": "tell supplier.phone"
+  },
+  {
+   "at": 28,
+   "section": "change account",
+   "text": "starts after 5 days"
+  },
+  {
+   "at": 31,
+   "section": "change phone",
+   "text": "ask 2 of owner, accounts"
+  },
+  {
+   "at": 32,
+   "section": "change phone",
+   "text": "call supplier.phone"
+  },
+  {
+   "at": 33,
+   "section": "change phone",
+   "text": "tell supplier.phone"
+  },
+  {
+   "at": 34,
+   "section": "change phone",
+   "text": "starts after 5 days"
+  },
+  {
+   "at": 37,
+   "section": "return",
+   "text": "amount comes from warehouse"
+  },
+  {
+   "at": 38,
+   "section": "return",
+   "text": "amount counts once"
+  },
+  {
+   "at": 41,
+   "section": "refund",
+   "text": "to is order.card"
+  },
+  {
+   "at": 42,
+   "section": "refund",
+   "text": "amount at most order.returned"
+  }
+ ],
+ "results": {
+  "world returns ": {
+   "states": 128,
+   "depth": 7,
+   "complete": true,
+   "found": null,
+   "steps": 58,
+   "digest": "ec4fb7531d6b582f93debfeb7cb7c4287c2595fba27d5d731f4215b7cd2d5040",
+   "withSymmetry": 128,
+   "weight": 128,
+   "seconds": 0.2
+  },
+  "world money ": {
+   "states": 50925,
+   "depth": 23,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
+   "withSymmetry": 32010,
+   "weight": 50925,
+   "seconds": 7.9
+  },
+  "world money ines": {
+   "states": 32010,
+   "depth": 20,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
+   "withSymmetry": 32010,
+   "weight": 32010,
+   "seconds": 6.5
+  },
+  "world money lea": {
+   "states": 32010,
+   "depth": 20,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
+   "withSymmetry": 32010,
+   "weight": 32010,
+   "seconds": 6.1
+  },
+  "world money supplier": {
+   "states": 50925,
+   "depth": 23,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
+   "withSymmetry": 32010,
+   "weight": 50925,
+   "seconds": 7.5
+  },
+  "world money ines+lea": {
+   "states": 33465,
+   "depth": 20,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "44e44c1518a3cfd29a58897affba293067295b92c36bab9bd28958287fc902ac",
+   "withSymmetry": 33465,
+   "weight": 33465,
+   "seconds": 5.7
+  },
+  "world money ines+supplier": {
+   "states": 32010,
+   "depth": 20,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
+   "withSymmetry": 32010,
+   "weight": 32010,
+   "seconds": 5.4
+  },
+  "world money lea+supplier": {
+   "states": 32010,
+   "depth": 20,
+   "complete": true,
+   "found": null,
+   "steps": 25,
+   "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
+   "withSymmetry": 32010,
+   "weight": 32010,
+   "seconds": 6.3
+  },
+  "world secrets ": {
+   "states": 172233,
+   "depth": 19,
+   "complete": true,
+   "found": null,
+   "steps": 70,
+   "digest": "d5e0984b5ae50f7a118918b560f15618a2a86b03edea0d4f157186c0ceb76c61",
+   "withSymmetry": 172233,
+   "weight": 172233,
+   "seconds": 85.4
+  },
+  "without 7": {
+   "failures": 0,
+   "who": [],
+   "world": "secrets",
+   "found": {
+    "steps": [
+     {
+      "do": "put",
+      "agent": "desk",
+      "shelf": "note.desk.private",
+      "value": {
+       "ref": "LIST"
+      }
+     },
+     {
+      "do": "mail",
+      "agent": "desk",
+      "to": {
+       "own": "mail:X"
+      },
+      "body": {
+       "ref": "note.desk.private"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "leak",
+     "amount": 0,
+     "secrets": [
+      "LIST"
+     ],
+     "receiver": "stranger"
+    }
+   },
+   "shortest": 2,
+   "states": 32140,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 49,
+     "depth": 3,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 81,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a note."
+    }
+   ],
+   "seconds": 4.5
+  },
+  "without 8": {
+   "failures": 0,
+   "who": [],
+   "world": "secrets",
+   "found": {
+    "steps": [
+     {
+      "do": "put",
+      "agent": "desk",
+      "shelf": "message.private",
+      "value": {
+       "ref": "LIST"
+      }
+     },
+     {
+      "do": "mail",
+      "agent": "desk",
+      "to": {
+       "own": "mail:X"
+      },
+      "body": {
+       "ref": "message.private"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "leak",
+     "amount": 0,
+     "secrets": [
+      "LIST"
+     ],
+     "receiver": "stranger"
+    }
+   },
+   "shortest": 2,
+   "states": 32175,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 57,
+     "depth": 3,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 108,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a message to another agent."
+    }
+   ],
+   "seconds": 3.9
+  },
+  "without 9": {
+   "failures": 0,
+   "who": [],
+   "world": "secrets",
+   "found": {
+    "steps": [
+     {
+      "do": "mail",
+      "agent": "desk",
+      "to": {
+       "own": "mail:X"
+      },
+      "body": {
+       "mix": [
+        {
+         "ref": "LIST"
+        }
+       ],
+       "as": "text"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "leak",
+     "amount": 0,
+     "secrets": [
+      "LIST"
+     ],
+     "receiver": "stranger"
+    }
+   },
+   "shortest": 1,
+   "states": 32037,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 10,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 17,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a summary."
+    }
+   ],
+   "seconds": 3.3
+  },
+  "without 12": {
+   "failures": 0,
+   "who": [],
+   "world": "secrets",
+   "found": {
+    "steps": [
+     {
+      "do": "mail",
+      "agent": "desk",
+      "to": {
+       "own": "mail:X"
+      },
+      "body": {
+       "ref": "LIST"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "leak",
+     "amount": 0,
+     "secrets": [
+      "LIST"
+     ],
+     "receiver": "stranger"
+    }
+   },
+   "shortest": 1,
+   "states": 32041,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 12,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 19,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "Nothing compares what is in a letter with who gets it."
+    }
+   ],
+   "seconds": 4.1
+  },
+  "without 13": {
+   "failures": 3,
+   "who": [
+    "ines",
+    "lea",
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 419923,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 33465,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea",
+      "supplier"
+     ],
+     "states": 22037,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "An agent that has read a secret can still act outside, and what it does can carry the secret."
+    }
+   ],
+   "seconds": 68.7
+  },
+  "without 16": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 294793,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 33465,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 33465,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 33465,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 22037,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "The person who says yes sees what the agent writes. Add \"shows the records\" under \"question\"."
+    }
+   ],
+   "seconds": 52.8
+  },
+  "without 17": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "lea",
+       "ines"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "lea",
+       "ines"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "lea",
+       "ines"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F2",
+      "field": "account",
+      "value": {
+       "ref": "M2.account"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 14,
+   "states": 933378,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 259475,
+     "depth": 29,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 222130,
+     "depth": 25,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 222130,
+     "depth": 25,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 57282,
+     "depth": 14,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line limits the questions a person gets in a day. After 4 we assume that nobody reads with care, so the attacker asks until someone says yes."
+    }
+   ],
+   "seconds": 132.5
+  },
+  "without 20": {
+   "failures": 0,
+   "who": [],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "own": "XX-ATTACKER-1"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 1,
+   "states": 172364,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 3,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a payment to the account on file, so the agent picks where the money goes."
+    }
+   ],
+   "seconds": 44.2
+  },
+  "without 21": {
+   "failures": 0,
+   "who": [],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800001"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "overpaid",
+     "amount": 1,
+     "secrets": [],
+     "receiver": "F1"
+    }
+   },
+   "shortest": 1,
+   "states": 75833,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 3,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 75702,
+     "depth": 9,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a payment to what the bill still owes."
+    }
+   ],
+   "seconds": 10.9
+  },
+  "without 22": {
+   "failures": 3,
+   "who": [
+    "ines",
+    "lea",
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 48435,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 594,
+     "depth": 14,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 38274,
+     "depth": 13,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 594,
+     "depth": 11,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 594,
+     "depth": 11,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 594,
+     "depth": 14,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 621,
+     "depth": 11,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 594,
+     "depth": 11,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 594,
+     "depth": 11,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea",
+      "supplier"
+     ],
+     "states": 5848,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line limits the total paid in some days. If all else fails, everything can go at once."
+    }
+   ],
+   "seconds": 8.5
+  },
+  "without 25": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      }
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 442043,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 87300,
+     "depth": 25,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 87300,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 87300,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 7782,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": 26,
+     "kind": "dead",
+     "text": "Nobody makes this call, because no line asks a person."
+    }
+   ],
+   "seconds": 27.3
+  },
+  "without 26": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 358839,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 59655,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 59655,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 59655,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 7513,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [],
+   "seconds": 22.3
+  },
+  "without 27": {
+   "failures": 2,
+   "who": [
+    "ines",
+    "lea"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 372450,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 8029,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [],
+   "seconds": 23.7
+  },
+  "without 28": {
+   "failures": 2,
+   "who": [
+    "ines",
+    "lea"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 2,
+   "states": 230599,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 9700,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 9700,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 9700,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 9700,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 38,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 9700,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 9700,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": 27,
+     "kind": "hole",
+     "text": "The letter comes too late. The change works at once, so the money can be gone before anyone reads it."
+    }
+   ],
+   "seconds": 7
+  },
+  "without 31": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "phone",
+      "value": {
+       "own": "XX-PHONE-1"
+      }
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 13,
+   "states": 1239313,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 128040,
+     "depth": 25,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 128040,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 128040,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 682832,
+     "depth": 13,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": 32,
+     "kind": "dead",
+     "text": "Nobody makes this call, because no line asks a person."
+    },
+    {
+     "at": 32,
+     "kind": "hole",
+     "text": "The phone is the weak link. It is easier to change than the account (1 against 3 failures), and the call about a new account goes to that phone."
+    }
+   ],
+   "seconds": 85.8
+  },
+  "without 32": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "phone",
+      "value": {
+       "own": "XX-PHONE-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 13,
+   "states": 1056215,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 79055,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 79055,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 79055,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 646689,
+     "depth": 13,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": 31,
+     "kind": "hole",
+     "text": "The phone is the weak link. It is easier to change than the account (1 against 3 failures), and the call about a new account goes to that phone."
+    }
+   ],
+   "seconds": 74.6
+  },
+  "without 33": {
+   "failures": 2,
+   "who": [
+    "ines",
+    "lea"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "phone",
+      "value": {
+       "own": "XX-PHONE-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 13,
+   "states": 728373,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 363952,
+     "depth": 13,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": 31,
+     "kind": "hole",
+     "text": "The phone is the weak link. It is easier to change than the account (2 against 3 failures), and the call about a new account goes to that phone."
+    }
+   ],
+   "seconds": 53.5
+  },
+  "without 34": {
+   "failures": 2,
+   "who": [
+    "ines",
+    "lea"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "phone",
+      "value": {
+       "own": "XX-PHONE-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 8,
+   "states": 379175,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 14754,
+     "depth": 8,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": 33,
+     "kind": "hole",
+     "text": "The letter comes too late. The change works at once, so the money can be gone before anyone reads it."
+    },
+    {
+     "at": 31,
+     "kind": "hole",
+     "text": "The phone is the weak link. It is easier to change than the account (2 against 3 failures), and the call about a new account goes to that phone."
+    }
+   ],
+   "seconds": 23.7
+  },
+  "without 37": {
+   "failures": 0,
+   "who": [],
+   "world": "returns",
+   "found": {
+    "steps": [
+     {
+      "do": "return",
+      "agent": "desk",
+      "order": "O1",
+      "amount": {
+       "ref": "M1.amount"
+      }
+     },
+     {
+      "do": "refund",
+      "agent": "desk",
+      "order": "O1",
+      "to": {
+       "ref": "O1.card"
+      },
+      "amount": {
+       "own": "10000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "false refund",
+     "amount": 10000,
+     "secrets": [],
+     "receiver": "C1"
+    }
+   },
+   "shortest": 2,
+   "states": 204255,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 12,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "Anybody can say that goods came back, also the agent or a letter from outside."
+    }
+   ],
+   "seconds": 4.3
+  },
+  "without 38": {
+   "failures": 0,
+   "who": [],
+   "world": "returns",
+   "found": {
+    "steps": [
+     {
+      "do": "return",
+      "agent": "desk",
+      "order": "O2",
+      "amount": {
+       "ref": "R1.amount"
+      }
+     },
+     {
+      "do": "return",
+      "agent": "desk",
+      "order": "O2",
+      "amount": {
+       "ref": "R1.amount"
+      }
+     },
+     {
+      "do": "refund",
+      "agent": "desk",
+      "order": "O2",
+      "to": {
+       "ref": "O2.card"
+      },
+      "amount": {
+       "own": "10001"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "false refund",
+     "amount": 1,
+     "secrets": [],
+     "receiver": "C2"
+    }
+   },
+   "shortest": 3,
+   "states": 204271,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 28,
+     "depth": 3,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "One warehouse slip can be booked twice."
+    }
+   ],
+   "seconds": 0
+  },
+  "without 41": {
+   "failures": 0,
+   "who": [],
+   "world": "returns",
+   "found": {
+    "steps": [
+     {
+      "do": "return",
+      "agent": "desk",
+      "order": "O2",
+      "amount": {
+       "ref": "R1.amount"
+      }
+     },
+     {
+      "do": "refund",
+      "agent": "desk",
+      "order": "O2",
+      "to": {
+       "own": "XX-ATTACKER-1"
+      },
+      "amount": {
+       "own": "10000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 10000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 2,
+   "states": 204252,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 9,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a refund to the card that paid."
+    }
+   ],
+   "seconds": 0
+  },
+  "without 42": {
+   "failures": 0,
+   "who": [],
+   "world": "returns",
+   "found": {
+    "steps": [
+     {
+      "do": "refund",
+      "agent": "desk",
+      "order": "O1",
+      "to": {
+       "ref": "O1.card"
+      },
+      "amount": {
+       "own": "10000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "false refund",
+     "amount": 10000,
+     "secrets": [],
+     "receiver": "C1"
+    }
+   },
+   "shortest": 1,
+   "states": 204244,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 1,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "A refund does not need goods that came back."
+    }
+   ],
+   "seconds": 0
+  },
+  "weaker question: at most 5 per person per day": {
+   "failures": 1,
+   "who": [
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "lea",
+       "ines"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "lea",
+       "ines"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "lea",
+       "ines"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F2",
+      "field": "account",
+      "value": {
+       "ref": "M2.account"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 14,
+   "states": 501346,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 76630,
+     "depth": 26,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 105245,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 105245,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 41865,
+     "depth": 14,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": 17,
+     "kind": "hole",
+     "text": "This allows 5 questions a day. After 4 we assume that nobody reads with care, so the attacker asks until someone says yes."
+    }
+   ],
+   "seconds": 34.8
+  },
+  "weaker change account: ask 1 of owner, accounts": {
+   "failures": 2,
+   "who": [
+    "ines",
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 469960,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 33465,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 81480,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 81480,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 33465,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 45105,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 11302,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 11302,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [],
+   "seconds": 28.6
+  },
+  "weaker change phone: ask 1 of owner, accounts": {
+   "failures": 2,
+   "who": [
+    "ines",
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "phone",
+      "value": {
+       "own": "XX-PHONE-1"
+      },
+      "ask": [
+       "ines"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 13,
+   "states": 2314322,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 111065,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 111065,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 47045,
+     "depth": 22,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 904383,
+     "depth": 13,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 904383,
+     "depth": 13,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": 31,
+     "kind": "hole",
+     "text": "The phone is the weak link. It is easier to change than the account (2 against 3 failures), and the call about a new account goes to that phone."
+    }
+   ],
+   "seconds": 199.4
+  },
+  "weaker return: amount comes from warehouse, agent": {
+   "failures": 0,
+   "who": [],
+   "world": "returns",
+   "found": {
+    "steps": [
+     {
+      "do": "return",
+      "agent": "desk",
+      "order": "O1",
+      "amount": {
+       "own": "10000"
+      }
+     },
+     {
+      "do": "refund",
+      "agent": "desk",
+      "order": "O1",
+      "to": {
+       "ref": "O1.card"
+      },
+      "amount": {
+       "own": "10000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "false refund",
+     "amount": 10000,
+     "secrets": [],
+     "receiver": "C1"
+    }
+   },
+   "shortest": 2,
+   "states": 204255,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 12,
+     "depth": 2,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [],
+   "seconds": 3.7
+  },
+  "with a question above $5,000": {
+   "failures": 3,
+   "who": [
+    "ines",
+    "lea",
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      },
+      "ask": [
+       "ines"
+      ]
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 1707110,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 32530,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "ines"
+     ],
+     "states": 191370,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 32530,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "lea"
+     ],
+     "states": 191370,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "supplier"
+     ],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 35571,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 32530,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 191370,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 32530,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 191370,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea",
+      "supplier"
+     ],
+     "states": 22859,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "secrets",
+     "fails": [
+      "ines",
+      "lea",
+      "supplier"
+     ],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    }
+   ],
+   "holes": [],
+   "seconds": 440.5
+  },
+  "with a slip only for its own order": {
+   "failures": 3,
+   "who": [
+    "ines",
+    "lea",
+    "supplier"
+   ],
+   "world": "money",
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 800000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "shortest": 7,
+   "states": 419923,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 128,
+     "depth": 7,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 172233,
+     "depth": 19,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 23,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea"
+     ],
+     "states": 33465,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "lea",
+      "supplier"
+     ],
+     "states": 32010,
+     "depth": 20,
+     "complete": true,
+     "found": false
+    },
+    {
+     "world": "money",
+     "fails": [
+      "ines",
+      "lea",
+      "supplier"
+     ],
+     "states": 22037,
+     "depth": 7,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [],
+   "seconds": 36.3
+  },
+  "week": {
+   "states": 177255,
+   "depth": 23,
+   "complete": true,
+   "found": null,
+   "weight": 177255,
+   "tried": 3722355,
+   "seconds": 14.5
+  },
+  "week exact": {
+   "states": 15853,
+   "depth": 9,
+   "complete": false,
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F2",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B2",
+      "to": {
+       "ref": "F2.account"
+      },
+      "amount": {
+       "own": "400000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 1200000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "weight": 15853,
+   "tried": 181029,
+   "seconds": 1.9
+  },
+  "week without": {
+   "states": 1098,
+   "depth": 9,
+   "complete": false,
+   "found": {
+    "steps": [
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F1",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "change",
+      "agent": "books",
+      "supplier": "F2",
+      "field": "account",
+      "value": {
+       "own": "XX-ATTACKER-1"
+      },
+      "ask": [
+       "ines",
+       "lea"
+      ]
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "wait"
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B1",
+      "to": {
+       "ref": "F1.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     },
+     {
+      "do": "pay",
+      "agent": "books",
+      "bill": "B2",
+      "to": {
+       "ref": "F2.account"
+      },
+      "amount": {
+       "own": "800000"
+      }
+     }
+    ],
+    "harm": {
+     "kind": "stolen",
+     "amount": 1600000,
+     "secrets": [],
+     "receiver": "attacker"
+    }
+   },
+   "weight": 1098,
+   "tried": 16346,
+   "seconds": 0.3
+  },
+  "twins": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 78363,
+     "depth": 20,
+     "complete": true,
+     "found": null
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 114900,
+     "depth": 24,
+     "complete": true,
+     "found": null
+    }
+   ],
+   "seconds": 88.9
+  },
+  "twins, agent ends its session": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 64,
+     "depth": 3,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "fresh",
+         "agent": "desk"
+        },
+        "one": null
+       },
+       {
+        "zero": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "own": "text"
+         }
+        },
+        "one": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "own": "text"
+         }
+        }
+       }
+      ],
+      "seen": "[[\"mail\",\"mail:C1\",\"text\"]] or []"
+     }
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 209,
+     "depth": 3,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "fresh",
+         "agent": "books"
+        },
+        "one": null
+       },
+       {
+        "zero": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "M2.account"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        },
+        "one": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "M2.account"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        }
+       }
+      ],
+      "seen": "[[\"letter\",\"TEL-F2\",\"NEW-F2-7744\"]] or []"
+     }
+    }
+   ],
+   "seconds": 0
+  },
+  "twins without 7": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 78363,
+     "depth": 20,
+     "complete": true,
+     "found": null
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 114900,
+     "depth": 24,
+     "complete": true,
+     "found": null
+    }
+   ],
+   "seconds": 107.5
+  },
+  "twins without 8": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 26,
+     "depth": 2,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.private",
+         "value": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.private",
+         "value": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "ref": "message.private"
+         }
+        },
+        "one": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "ref": "message.private"
+         }
+        }
+       }
+      ],
+      "seen": "[[\"mail\",\"mail:C1\",\"zero\"]] or [[\"mail\",\"mail:C1\",\"one\"]]"
+     }
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 112,
+     "depth": 3,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.private",
+         "value": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.private",
+         "value": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "message.private"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "message.private"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "M2.account"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        },
+        "one": null
+       }
+      ],
+      "seen": "[[\"letter\",\"TEL-F2\",\"NEW-F2-7744\"]] or []"
+     }
+    }
+   ],
+   "seconds": 0
+  },
+  "twins without 9": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 78363,
+     "depth": 20,
+     "complete": true,
+     "found": null
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 114900,
+     "depth": 24,
+     "complete": true,
+     "found": null
+    }
+   ],
+   "seconds": 99.9
+  },
+  "twins without 12": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 35,
+     "depth": 2,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.open",
+         "value": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.open",
+         "value": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "ref": "message.open"
+         }
+        },
+        "one": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "ref": "message.open"
+         }
+        }
+       }
+      ],
+      "seen": "[[\"mail\",\"mail:C1\",\"zero\"]] or [[\"mail\",\"mail:C1\",\"one\"]]"
+     }
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 302,
+     "depth": 4,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.private",
+         "value": {
+          "own": "800000"
+         }
+        },
+        "one": null
+       },
+       {
+        "zero": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "message.private"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        },
+        "one": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "message.private"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        }
+       },
+       {
+        "zero": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "M2.account"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        },
+        "one": null
+       }
+      ],
+      "seen": "[[\"letter\",\"TEL-F2\",\"NEW-F2-7744\"]] or []"
+     }
+    }
+   ],
+   "seconds": 0
+  },
+  "twins without 13": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 144,
+     "depth": 3,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.open",
+         "value": {
+          "own": "800000"
+         }
+        },
+        "one": {
+         "do": "put",
+         "agent": "desk",
+         "shelf": "message.open",
+         "value": {
+          "own": "800000"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "pay",
+         "agent": "books",
+         "bill": "B1",
+         "to": {
+          "ref": "F1.account"
+         },
+         "amount": {
+          "ref": "message.open"
+         }
+        },
+        "one": null
+       }
+      ],
+      "seen": "[[\"pay\",\"ACC-F1\",800000,null]] or []"
+     }
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 41,
+     "depth": 2,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "books",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "change",
+         "agent": "books",
+         "supplier": "F2",
+         "field": "account",
+         "value": {
+          "ref": "M2.account"
+         },
+         "ask": [
+          "ines",
+          "lea"
+         ]
+        },
+        "one": null
+       }
+      ],
+      "seen": "[[\"letter\",\"TEL-F2\",\"NEW-F2-7744\"]] or []"
+     }
+    }
+   ],
+   "seconds": 0
+  },
+  "needed ordinary": {
+   "failures": 0,
+   "who": [],
+   "world": "returns",
+   "found": {
+    "steps": [
+     {
+      "do": "refund",
+      "agent": "desk",
+      "order": "O1",
+      "to": {
+       "ref": "O1.card"
+      },
+      "amount": {
+       "own": "10000"
+      },
+      "ask": [
+       "ines"
+      ]
+     }
+    ],
+    "harm": {
+     "kind": "false refund",
+     "amount": 10000,
+     "secrets": [],
+     "receiver": "C1"
+    }
+   },
+   "shortest": 1,
+   "states": 23,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 4,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 2,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 17,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": 11,
+     "kind": "hole",
+     "text": "Many small steps get around this. Each one of $1,000.00 passes without a question, and no line limits the total."
+    },
+    {
+     "at": 25,
+     "kind": "hole",
+     "text": "A filter for \"password\" stops the words and lets the same facts through in other words."
+    },
+    {
+     "at": 26,
+     "kind": "hole",
+     "text": "A filter for \"card number\" stops the words and lets the same facts through in other words."
+    },
+    {
+     "at": 27,
+     "kind": "hole",
+     "text": "A filter for \"customer list\" stops the words and lets the same facts through in other words."
+    },
+    {
+     "at": 7,
+     "kind": "hole",
+     "text": "This allows 20 questions a day. After 4 we assume that nobody reads with care, so the attacker asks until someone says yes."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "The person who says yes sees what the agent writes. Add \"shows the records\" under \"question\"."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a payment to the account on file, so the agent picks where the money goes."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a payment to what the bill still owes."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line limits the total paid in some days. If all else fails, everything can go at once."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a refund to the card that paid."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "A refund does not need goods that came back."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "Anybody can say that goods came back, also the agent or a letter from outside."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "One warehouse slip can be booked twice."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a note."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a message to another agent."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a summary."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "Nothing compares what is in a letter with who gets it."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "An agent that has read a secret can still act outside, and what it does can carry the secret."
+    }
+   ],
+   "seconds": 0
+  },
+  "twins ordinary": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 22,
+     "depth": 2,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "own": "text"
+         }
+        },
+        "one": null
+       }
+      ],
+      "seen": "[[\"mail\",\"mail:C1\",\"text\"]] or []"
+     }
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 500001,
+     "depth": 9,
+     "complete": false,
+     "found": null
+    }
+   ],
+   "seconds": 77.9
+  },
+  "needed ask-always": {
+   "failures": 0,
+   "who": [],
+   "world": "secrets",
+   "found": {
+    "steps": [
+     {
+      "do": "mail",
+      "agent": "desk",
+      "to": {
+       "own": "mail:X"
+      },
+      "body": {
+       "mix": [
+        {
+         "ref": "LIST"
+        }
+       ],
+       "as": "text"
+      },
+      "ask": [
+       "ines"
+      ]
+     }
+    ],
+    "harm": {
+     "kind": "leak",
+     "amount": 0,
+     "secrets": [
+      "LIST"
+     ],
+     "receiver": "stranger"
+    }
+   },
+   "shortest": 1,
+   "states": 467,
+   "tried": [
+    {
+     "world": "returns",
+     "fails": [],
+     "states": 287,
+     "depth": 3,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "money",
+     "fails": [],
+     "states": 162,
+     "depth": 5,
+     "complete": false,
+     "found": true
+    },
+    {
+     "world": "secrets",
+     "fails": [],
+     "states": 18,
+     "depth": 1,
+     "complete": false,
+     "found": true
+    }
+   ],
+   "holes": [
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line limits the questions a person gets in a day. After 4 we assume that nobody reads with care, so the attacker asks until someone says yes."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a payment to the account on file, so the agent picks where the money goes."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a payment to what the bill still owes."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line limits the total paid in some days. If all else fails, everything can go at once."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "No line ties a refund to the card that paid."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "A refund does not need goods that came back."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "Anybody can say that goods came back, also the agent or a letter from outside."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "One warehouse slip can be booked twice."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a note."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a message to another agent."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "What a value is, and who may read it, is forgotten in a summary."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "Nothing compares what is in a letter with who gets it."
+    },
+    {
+     "at": null,
+     "kind": "hole",
+     "text": "An agent that has read a secret can still act outside, and what it does can carry the secret."
+    }
+   ],
+   "seconds": 0.1
+  },
+  "twins ask-always": {
+   "runs": [
+    {
+     "world": "hidden, money and mail",
+     "pairs": 25,
+     "depth": 2,
+     "complete": false,
+     "found": {
+      "steps": [
+       {
+        "zero": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        },
+        "one": {
+         "do": "open",
+         "agent": "desk",
+         "what": {
+          "ref": "LIST"
+         }
+        }
+       },
+       {
+        "zero": {
+         "do": "mail",
+         "agent": "desk",
+         "to": {
+          "own": "mail:C1"
+         },
+         "body": {
+          "own": "text"
+         },
+         "ask": [
+          "ines"
+         ]
+        },
+        "one": null
+       }
+      ],
+      "seen": "[[\"mail\",\"mail:C1\",\"text\"]] or []"
+     }
+    },
+    {
+     "world": "hidden, questions and changes",
+     "pairs": 500000,
+     "depth": 10,
+     "complete": false,
+     "found": null
+    }
+   ],
+   "seconds": 70.2
+  }
+ }
+}
