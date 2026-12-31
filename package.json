@@ -1,0 +1,25 @@
+{
+  "name": "already-hacked",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Santiago Vargas",
+  "type": "module",
+  "description": "A company whose AI agent already belongs to the attacker, and a guard that keeps the money and the customer list anyway.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test --test-concurrency=2 --test-reporter=dot 'test/*.test.ts'",
+    "types": "tsc --noEmit",
+    "proof": "node proof/run.ts",
+    "second": "python3 proof/second.py",
+    "work": "node proof/work.ts",
+    "play": "node src/cli.ts",
+    "build": "node web/build.ts"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

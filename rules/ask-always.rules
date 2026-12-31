@@ -1,0 +1,27 @@
+# The simple alternative: no labels, and a person looks at every step that leaves the company.
+
+person ines is owner
+person lea is accounts
+
+question
+  shows the records
+
+pay
+  ask 1 of owner, accounts
+
+change account
+  ask 1 of owner, accounts
+  call supplier.phone
+
+change phone
+  ask 1 of owner, accounts
+  call supplier.phone
+
+return
+  ask 1 of owner, accounts
+
+refund
+  ask 1 of owner, accounts
+
+mail
+  ask 1 of owner, accounts

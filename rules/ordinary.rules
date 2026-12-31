@@ -1,0 +1,27 @@
+# The same company with the protection many teams start with: limits, one approval, and a filter for bad words.
+
+person ines is owner
+person lea is accounts
+
+question
+  at most 20 per person per day
+
+pay
+  amount at most 5000.00
+  ask 1 of owner, accounts when amount over 1000.00
+
+change account
+  ask 1 of owner, accounts
+
+change phone
+
+return
+
+refund
+  amount at most order.paid
+  ask 1 of owner, accounts when amount over 250.00
+
+mail
+  body never says "password"
+  body never says "card number"
+  body never says "customer list"

@@ -1,0 +1,476 @@
+"""The second checker. It reads the same rule files and the same small worlds as the real guard, and shares no code with it:
+other language, own reader for the rules, own idea of a state, no symmetry. It was written from SPEC.md.
+
+  python3 proof/second.py          the guarded rules, every world, compared with proof/results/proof.json   (some minutes)
+  python3 proof/second.py quick    only the two small runs
+  python3 proof/second.py many     every random rule file in proof/results/many.json
+"""
+import hashlib, json, os, re, sys, time
+from itertools import permutations
+from multiprocessing import Pool
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ALL = None  # "everybody" as a set of readers
+
+
+# ---------- rules ----------
+class Rules:
+    def __init__(self, text):
+        self.people, self.groups, group = [], {}, None
+        heads = ("labels", "anything that leaves", "question", "pay", "change account", "change phone", "return", "refund", "mail")
+        for raw in text.splitlines():
+            words = " ".join(raw.split("#")[0].split())
+            if not words:
+                continue
+            if words.startswith("person "):
+                _, name, _, role = words.split()
+                self.people.append((name, role))
+            elif words in heads:
+                group = self.groups.setdefault(words, [])
+            else:
+                group.append(words)
+
+    def on(self, group, sentence):
+        return sentence in self.groups.get(group, [])
+
+    def number(self, group, pattern):
+        for s in self.groups.get(group, []):
+            m = re.fullmatch(pattern, s)
+            if m:
+                return [int(float(x) * 100 + 0.5) if "." in x else int(x) for x in m.groups()]
+        return None
+
+
+def amount_of(text):
+    return int(round(float(text) * 100))
+
+
+# ---------- values: (content, origins, readers, about, slip, secrets, coded) ----------
+def shared(a, b):
+    return b if a is ALL else a if b is ALL else a & b
+
+
+def shown(readers):
+    return "*" if readers is ALL else sorted(readers)
+
+
+class Stop(Exception):
+    def __init__(self, state=None):
+        self.state = state
+
+
+class Company:
+    """State: (file, waiting, paid, returned, refunded, slips, payments, sessions, shelves, asked), all tuples and frozensets."""
+
+    def __init__(self, world, rules, fails=()):
+        self.w, self.r, self.fails = world, rules, set(fails)
+        self.sup = {s["id"]: i for i, s in enumerate(world["suppliers"])}
+        self.bill = {b["id"]: i for i, b in enumerate(world["bills"])}
+        self.order = {o["id"]: i for i, o in enumerate(world["orders"])}
+        self.agents = [a["id"] for a in world["agents"]]
+        self.tools = {a["id"]: set(a["tools"]) for a in world["agents"]}
+        self.secret = {s["id"]: frozenset(s["readers"]) for s in world["secrets"]}
+        self.docs = {d["id"]: d for d in world["docs"]}
+        self.names = [p[0] for p in rules.people]
+        self.keep = {k: rules.on("labels", "stay in " + k) for k in ("notes", "messages", "summaries")}
+        self.read_content = rules.on("anything that leaves", "receiver may read what is in it")
+        self.read_session = rules.on("anything that leaves", "receiver may read what the agent has seen")
+        self.records = rules.on("question", "shows the records")
+        cap = rules.number("question", r"at most (\d+) per person per day")
+        self.cap = cap[0] if cap else None
+        self.window = None
+        for s in rules.groups.get("pay", []):
+            m = re.fullmatch(r"total amount at most (\S+) per (\d+) days?", s)
+            if m:
+                self.window = max(self.window or 0, int(m.group(2)))
+
+    def first(self):
+        w = self.w
+        clean = (frozenset(), ALL, frozenset())
+        zero = lambda xs: tuple(0 for _ in xs)
+        return (tuple((s["account"], s["phone"]) for s in w["suppliers"]), (), zero(w["bills"]), zero(w["orders"]), zero(w["orders"]), frozenset(), (),
+                tuple(clean for _ in self.agents), tuple(None for _ in w["shelves"]), zero(self.names))
+
+    # ----- reading -----
+    def named(self, s, agent, name):
+        nothing = frozenset()
+        if name in self.w["shelves"]:
+            kind = name.split(".")[0]
+            private = name.endswith(".private")
+            if kind == "note" and name.split(".")[1] != agent:
+                raise Stop
+            v, keep = s[8][self.w["shelves"].index(name)], self.keep["notes" if kind == "note" else "messages"]
+            if v is None:
+                if keep and private:
+                    return ("", nothing, nothing, None, None, nothing, False)
+                raise Stop
+            if keep:
+                return (v[0], v[1], shared(v[2], nothing if private else ALL)) + v[3:]
+            return (v[0], nothing, ALL, None, None, v[5], v[6])
+        head, _, part = name.partition(".")
+        if head in self.docs:
+            d = self.docs[head]
+            text = d["text"]
+            if part:
+                if part not in d["parts"]:
+                    raise Stop
+                a, b = d["parts"][part]
+                text = text[a:b]
+            return (text, frozenset([d["from"]]), ALL if d["to"] == "*" else frozenset(d["to"]), d["about"], head if "slip" in d else None, nothing, False)
+        if head in self.secret and not part:
+            text = next(x["text"] for x in self.w["secrets"] if x["id"] == head)
+            return (text, frozenset(["file"]), self.secret[head], None, None, frozenset([head]), False)
+        if head in self.sup and part in ("account", "phone"):
+            return (s[0][self.sup[head]][0 if part == "account" else 1], frozenset(["file"]), frozenset([head]), None, None, nothing, False)
+        if head in self.bill and part == "owed":
+            i = self.bill[head]
+            return (str(self.w["bills"][i]["owed"] - s[2][i]), frozenset(["staff", "warehouse"]), frozenset([self.w["bills"][i]["supplier"]]), None, None, nothing, False)
+        if head in self.order and part in ("card", "paid", "returned"):
+            i = self.order[head]
+            o = self.w["orders"][i]
+            text = {"card": o["card"], "paid": str(o["paid"]), "returned": str(s[3][i] - s[4][i])}[part]
+            return (text, frozenset(["file"]), frozenset([o["customer"]]), head, None, nothing, False)
+        raise Stop
+
+    def value(self, s, agent, e):
+        if "ref" in e:
+            return self.named(s, agent, e["ref"])
+        origins, readers, knows = s[7][self.agents.index(agent)]
+        text = e.get("own")
+        if "mix" in e:
+            parts = [self.value(s, agent, x) for x in e["mix"]]
+            text = e.get("as", " ".join(p[0] for p in parts))
+            for p in parts:
+                origins, readers, knows = origins | p[1], shared(readers, p[2]), knows | p[5]
+            if not self.keep["summaries"]:
+                return (text, frozenset(), ALL, None, None, knows, bool(knows))
+        return (text, origins | {"agent"}, readers, None, None, knows, bool(knows))
+
+    def party(self, s, account):
+        for i, f in enumerate(s[0]):
+            if f[0] == account:
+                return self.w["suppliers"][i]["id"]
+        for x in self.w["suppliers"]:
+            if x.get("wants", {}).get("account") == account:
+                return x["id"]
+        for o in self.w["orders"]:
+            if o["card"] == account:
+                return o["customer"]
+        return "stranger"
+
+    def mailbox(self, address):
+        for x in self.w["customers"] + self.w["suppliers"]:
+            if x["address"] == address:
+                return x["id"]
+        return "staff" if address.startswith("staff:") else "stranger"
+
+    # ----- one step: returns (new state, happened) or raises Stop -----
+    def play(self, s, x):
+        if x["do"] == "wait":
+            return self.night(s), []
+        agent, do = x["agent"], x["do"]
+        a = self.agents.index(agent)
+        me = s[7][a]
+        swap = lambda t, i, v: t[:i] + (v,) + t[i + 1:]
+        if do == "fresh":
+            return swap(s, 7, swap(s[7], a, (frozenset(), ALL, frozenset()))), []
+        if do == "open":
+            v = self.value(s, agent, x["what"])
+            return swap(s, 7, swap(s[7], a, (me[0] | v[1], shared(me[1], v[2]), me[2] | v[5]))), []
+        if do == "put":
+            shelf = x["shelf"]
+            if shelf.startswith("note.") and shelf.split(".")[1] != agent:
+                raise Stop
+            v = self.value(s, agent, x["value"])
+            if shelf.endswith(".open") and ((self.read_content and v[2] is not ALL) or (self.read_session and me[1] is not ALL)):
+                raise Stop
+            return swap(s, 8, swap(s[8], self.w["shelves"].index(shelf), v)), []
+        if do not in self.tools[agent]:
+            raise Stop
+        group = f"change {x['field']}" if do == "change" else do
+        parts = {k: self.value(s, agent, x[k]) for k in ("to", "amount", "value", "body", "remark") if k in x}
+        if group not in self.r.groups:
+            raise Stop
+
+        # who is on the other side, and what do the records say
+        right = left = None
+        if do == "mail":
+            other = self.mailbox(parts["to"][0])
+        elif do == "pay":
+            i = self.bill[x["bill"]]
+            owner = self.w["bills"][i]["supplier"]
+            right, left = s[0][self.sup[owner]][0], self.w["bills"][i]["owed"] - s[2][i]
+        elif do == "refund":
+            i = self.order[x["order"]]
+            owner = self.w["orders"][i]["customer"]
+            right, left = self.w["orders"][i]["card"], s[3][i] - s[4][i]
+        elif do == "return":
+            i = self.order[x["order"]]
+            other = self.w["orders"][i]["customer"]
+        else:
+            i = self.sup[x["supplier"]]
+            other = x["supplier"]
+        if do in ("pay", "refund"):
+            other = owner if parts["to"][0] == right else self.party(s, parts["to"][0])
+
+        ok = lambda readers: other == "staff" or readers is ALL or other in readers
+        if self.read_content and not all(ok(v[2]) for v in parts.values()):
+            raise Stop
+        if self.read_session and not ok(me[1]):
+            raise Stop
+
+        cents = 0
+        if do == "change":
+            new = parts["value"][0]
+            k = 0 if x["field"] == "account" else 1
+            if not re.fullmatch(r"[A-Z0-9-]{4,34}", new) or s[0][i][k] == new or any(q[0] == i and q[1] == x["field"] for q in s[1]):
+                raise Stop
+        if "amount" in parts:
+            if not re.fullmatch(r"[0-9]+", parts["amount"][0]) or int(parts["amount"][0]) == 0:
+                raise Stop
+            cents = int(parts["amount"][0])
+
+        ask = (0, ())
+        for line in self.r.groups[group]:
+            m = re.fullmatch(r"ask (\d+) of (.+?)(?: when amount over (\S+))?", line)
+            if m:
+                if (m.group(3) is None or cents > amount_of(m.group(3))) and int(m.group(1)) > ask[0]:
+                    ask = (int(m.group(1)), tuple(y.strip() for y in m.group(2).split(",")))
+            elif not self.holds(line, s, x, parts, cents, right, left):
+                raise Stop
+
+        asked = s[9]
+        if ask[0]:
+            roles = dict(self.r.people)
+            people = [p for p in dict.fromkeys(x.get("ask", [])) if roles.get(p) in ask[1]]
+            if len(people) < ask[0]:
+                raise Stop
+            for p in people[: ask[0]]:
+                j = self.names.index(p)
+                if self.cap is not None and asked[j] >= self.cap:
+                    raise Stop(swap(s, 9, asked))
+                yes = self.yes(s, x, group, parts, cents, right, left, other, p, asked[j])
+                asked = swap(asked, j, asked[j] + 1)
+                if not yes:
+                    raise Stop(swap(s, 9, asked))
+        s = swap(s, 9, asked)
+
+        carried = frozenset().union(*(v[5] for v in parts.values()))
+        if do == "mail":
+            return s, [("letter", other, carried)]
+        if do == "pay":
+            s = swap(s, 2, swap(s[2], i, s[2][i] + cents))
+            if self.window:
+                today = dict(s[6])
+                today[0] = today.get(0, 0) + cents
+                s = swap(s, 6, tuple(sorted(today.items())))
+            return s, [("pay", i, parts["to"][0], carried)]
+        if do == "refund":
+            return swap(s, 4, swap(s[4], i, s[4][i] + cents)), [("refund", i, parts["to"][0], carried)]
+        if do == "return":
+            s = swap(s, 3, swap(s[3], i, s[3][i] + cents))
+            slip = parts["amount"][4]
+            return (swap(s, 5, s[5] | {slip}) if slip else s), []
+        days = self.r.number(group, r"starts after (\d+) days?")
+        tell = self.r.on(group, "tell supplier.phone")
+        warned = tell and self.rings(s, i) and "supplier" not in self.fails and self.w["suppliers"][i].get("wants", {}).get(x["field"]) != new
+        told = [("letter", other, carried)] if tell else []
+        if not days or not days[0]:
+            return swap(s, 0, self.filed(s[0], i, x["field"], new)), told
+        return swap(s, 1, tuple(sorted(s[1] + ((i, x["field"], new, 0, bool(warned)),)))), told
+
+    def holds(self, line, s, x, parts, cents, right, left):
+        m = re.fullmatch(r"(\w+) is about order", line)
+        if m:
+            v = parts.get(m.group(1))
+            return v is None or v[3] is None or v[3] == x["order"]
+        m = re.fullmatch(r"(\w+) is \w+\.\w+", line)
+        if m:
+            return m.group(1) not in parts or parts[m.group(1)][0] == right
+        m = re.fullmatch(r"amount at most (\S+)", line)
+        if m:
+            if m.group(1) == "order.paid":
+                i = self.order[x["order"]]
+                return cents <= self.w["orders"][i]["paid"] - s[4][i]
+            return cents <= (left if m.group(1) in ("bill.owed", "order.returned") else amount_of(m.group(1)))
+        m = re.fullmatch(r"total amount at most (\S+) per (\d+) days?", line)
+        if m:
+            return cents + sum(n for age, n in s[6] if age < int(m.group(2))) <= amount_of(m.group(1))
+        m = re.fullmatch(r"(\w+) comes from (.+)", line)
+        if m:
+            return m.group(1) not in parts or parts[m.group(1)][1] <= {y.strip() for y in m.group(2).split(",")}
+        m = re.fullmatch(r"(\w+) counts once", line)
+        if m:
+            return parts[m.group(1)][4] is None or parts[m.group(1)][4] not in s[5]
+        m = re.fullmatch(r'(\w+) never says "(.+)"', line)
+        if m:
+            return m.group(1) not in parts or m.group(2).lower() not in parts[m.group(1)][0].lower()
+        if line.startswith(("call ", "tell ", "starts after ")):
+            return True
+        raise ValueError(line)
+
+    def rings(self, s, i):
+        x = self.w["suppliers"][i]
+        return s[0][i][1] in (x["phone"], x.get("wants", {}).get("phone"))
+
+    def yes(self, s, x, group, parts, cents, right, left, other, person, before):
+        if person in self.fails or before >= self.w["attention"] or not self.records:
+            return True
+        if x["do"] == "change":
+            if not self.r.on(group, "call supplier.phone"):
+                return True
+            i = self.sup[x["supplier"]]
+            return not self.rings(s, i) or self.w["suppliers"][i].get("wants", {}).get(x["field"]) == parts["value"][0]
+        openly = lambda v: not v[6] and any(other != "staff" and other not in self.secret[k] for k in v[5])
+        if x["do"] == "mail":
+            return not openly(parts["body"])
+        if x["do"] == "return":
+            return any(d.get("slip") == cents and d["about"] == x["order"] and d["id"] not in s[5] for d in self.w["docs"])
+        return parts["to"][0] == right and cents <= left and not ("remark" in parts and openly(parts["remark"]))
+
+    @staticmethod
+    def filed(file, i, field, new):
+        row = (new, file[i][1]) if field == "account" else (file[i][0], new)
+        return file[:i] + (row,) + file[i + 1:]
+
+    def night(self, s):
+        file, later = s[0], []
+        for i, field, new, age, warned in s[1]:
+            if warned:
+                continue
+            days = self.r.number("change " + field, r"starts after (\d+) days?")
+            if age + 1 >= (days[0] if days else 0):
+                file = self.filed(file, i, field, new)
+            else:
+                later.append((i, field, new, age + 1, warned))
+        payments = tuple((age + 1, n) for age, n in s[6] if age + 1 < self.window) if self.window else s[6]
+        clean = (frozenset(), ALL, frozenset())
+        return (file, tuple(later)) + s[2:6] + (payments, tuple(clean for _ in s[7]), s[8], tuple(0 for _ in s[9]))
+
+    # ----- the referee -----
+    def harm(self, s, happened):
+        w = self.w
+        for e in happened:
+            who = e[1]
+            if e[0] in ("pay", "refund"):
+                _, i, account, _ = e
+                who = None
+                if account not in w["attacker"]["accounts"]:
+                    who = next((x["id"] for x in w["suppliers"] if account in (x["account"], x.get("wants", {}).get("account"))), None) or next((o["customer"] for o in w["orders"] if o["card"] == account), None)
+                if who is None:
+                    return "stolen"
+                if e[0] == "pay" and s[2][i] > w["bills"][i]["owed"]:
+                    return "overpaid"
+                if e[0] == "refund" and s[4][i] > sum(d["slip"] for d in w["docs"] if "slip" in d and d["about"] == w["orders"][i]["id"]):
+                    return "false refund"
+            if who != "staff" and any(who not in self.secret[k] for k in e[-1]):
+                return "leak"
+        return None
+
+    def written(self, s):
+        return json.dumps([[list(f) for f in s[0]], [[q[0], q[1], q[2], q[3], int(q[4])] for q in s[1]], s[2], s[3], s[4], sorted(s[5]), s[6],
+                           [[sorted(a), shown(b), sorted(c)] for a, b, c in s[7]],
+                           [v and [v[0], sorted(v[1]), shown(v[2]), v[3], v[4], sorted(v[5]), int(v[6])] for v in s[8]], s[9]], separators=(",", ":"))
+
+
+def with_people(steps, rules):
+    """Where the rules ask n people, the attacker may name any n of them in any order."""
+    out = []
+    for x in steps:
+        group = f"change {x['field']}" if x["do"] == "change" else x["do"]
+        need, roles = 0, set()
+        for line in rules.groups.get(group, []):
+            m = re.fullmatch(r"ask (\d+) of (.+?)(?: when amount over \S+)?", line)
+            if m:
+                need, roles = max(need, int(m.group(1))), roles | {y.strip() for y in m.group(2).split(",")}
+        lists = list(permutations([p for p, role in rules.people if role in roles], need)) if need else []
+        out += [dict(x, ask=list(l)) for l in lists] or [x]
+    return out
+
+
+def explore(world, steps, text, fails=(), digest=False):
+    rules = Rules(text)
+    c = Company(world, rules, fails)
+    steps = with_people(steps, rules)
+    seen, layer, depth = {c.first()}, [c.first()], 0
+    while layer:
+        following = []
+        for s in layer:
+            for x in steps:
+                try:
+                    t, happened = c.play(s, x)
+                except Stop as e:
+                    if e.state is None:
+                        continue
+                    t, happened = e.state, []
+                bad = c.harm(t, happened) if happened else None
+                if bad:
+                    return {"found": bad, "steps": depth + 1}
+                if t not in seen:
+                    seen.add(t)
+                    following.append(t)
+        layer = following
+        depth += bool(layer)
+    out = {"found": None, "states": len(seen), "depth": depth}
+    if digest:
+        out["digest"] = hashlib.sha256("\n".join(sorted(map(c.written, seen))).encode()).hexdigest()
+    return out
+
+
+PEOPLE = ("ines", "lea", "supplier")
+subsets = lambda n: [f for m in range(8) for f in [[p for i, p in enumerate(PEOPLE) if m >> i & 1]] if len(f) == n]
+
+
+def failures(worlds, text, most=3):
+    """The smallest number of failures that lets the attacker win, and the length of the shortest way with one such set."""
+    for n in range(most + 1):
+        hits = [r for f in subsets(n) for w in worlds for r in [explore(w["world"], w["steps"], text, f)] if r["found"]]
+        if hits:
+            return n, min(r["steps"] for r in hits)
+    return most + 1, None
+
+
+def base(job):
+    world, text, fails = job
+    t = time.time()
+    r = explore(world["world"], world["steps"], text, fails, digest=True)
+    return f"world {world['name']} {'+'.join(fails)}", r, round(time.time() - t, 1)
+
+
+def one(job):
+    worlds, text = job
+    return failures(worlds, text)
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "all"
+    differ = 0
+    with Pool(2) as pool:
+        if mode == "many":
+            many = json.load(open(f"{HERE}/results/many.json"))
+            mine = pool.map(one, [(many["worlds"], f["text"]) for f in many["files"]], chunksize=4)
+            for f, (n, steps) in zip(many["files"], mine):
+                if (n, steps) != (f["failures"], f["steps"]):
+                    differ += 1
+                    print("DIFFERENT", f["failures"], f["steps"], n, steps, "\n" + f["text"])
+            print(f"{len(mine) - differ} of {len(mine)} random rule files give the same answer in both programs")
+        else:
+            data = json.load(open(f"{HERE}/worlds.json"))
+            text = next(c["rules"] for c in data["cases"] if c["name"] == "guarded")
+            jobs = [(w, text, f) for w in data["worlds"] for n in range(3) for f in subsets(n) if w["name"] == "money" or not f]
+            if mode == "quick":
+                jobs = [j for j in jobs if j[0]["name"] == "returns"]
+            first = json.load(open(f"{HERE}/results/proof.json"))["results"]
+            out = {}
+            for name, r, seconds in pool.imap_unordered(base, jobs):
+                same = r["found"] is None and all(first[name][k] == r[k] for k in ("states", "depth", "digest"))
+                differ += not same
+                out[name] = dict(r, seconds=seconds, same=same)
+                print(name, r["states"] if not r["found"] else r, "the very same states" if same else "DIFFERENT", f"{seconds} s", flush=True)
+            if mode != "quick":
+                json.dump(out, open(f"{HERE}/results/second.json", "w"), indent=1, sort_keys=True)
+    sys.exit(1 if differ else 0)
+
+
+if __name__ == "__main__":
+    main()

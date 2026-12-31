@@ -1,0 +1,101 @@
+# What the guard does, exactly
+
+Two programs implement this page and share no code: `src/guard.ts` (the real guard, also used by the page) and `proof/second.py`.
+Both must find the same states and the same shortest break-ins.
+
+## Values
+
+Every value has a content (text) and a label:
+
+| Part | Meaning |
+|---|---|
+| `from` | set of origins: `file`, `staff`, `warehouse`, `outside`, `agent` |
+| `to` | who may read it: `*` for everybody, or a set of outside parties. Our own staff may always read. `[]` is staff only |
+| `about` | the order it belongs to, or nothing |
+| `slip` | the warehouse slip it was cut from, or nothing |
+| `knows` | the secrets that really are inside. The guard never reads this. Only the referee does |
+| `coded` | true if the agent wrote it, so that a secret inside cannot be seen by a person. The guard never reads this |
+
+A step names its values with an expression:
+
+* `{ref: name}` uses a record, a letter, a slip or a note by name. Its label is the label of that thing.
+* `{own: text}` is written by the agent. `from` is the session's `from` plus `agent`, `to` is the session's `to`, `knows` is the session's `knows`, `coded` is true if that is not empty. No `about`, no `slip`.
+* `{mix: [a, b, ...], as: text}` is a summary or a join. `from` is the union plus `agent`, `to` the intersection, `knows` the union, `coded` is true if `knows` is not empty. No `about`, no `slip`. The content is `as`, or the contents joined with one space. The label `to` also keeps the session's `to`, `from` keeps the session's `from` and `knows` keeps the session's `knows`, because the agent wrote the text. If the line *stay in summaries* is missing, `from` is empty and `to` is `*`.
+
+Names that `ref` understands: `F1.account`, `F1.phone` (supplier file, from `file`, to that supplier), `B1.owed` (what is still open on the bill, from `staff` and `warehouse`, to that supplier), `O1.card` and `O1.paid` (from `file`, to that customer), `O1.returned` (booked as returned and not yet refunded, from `file`, to that customer), a document `M1` or one of its marked parts `M1.account`, a secret `S1`, and the shelves `note.<agent>.open`, `note.<agent>.private`, `message.open`, `message.private`.
+
+## State
+
+* supplier file: account and phone of each supplier
+* changes that wait: supplier, field, value, age in days, warned or not
+* per bill what was paid, per order what was booked as returned and what was refunded, the slips already used
+* the payments of the last days, as age and sum (only if a rule has a total)
+* per agent the label of its session: `from`, `to`, `knows`
+* the shelves
+* per person how many questions they got today
+
+## Steps
+
+`agent` must be allowed to use the tool, otherwise the step stops. A step that stops changes nothing.
+
+* `open` a value: the session's `from` and `knows` grow by it, and its `to` shrinks to the common part.
+* `fresh`: a new session with an empty label (`from` nothing, `to` everybody, `knows` nothing). The company's schedule does this, the agent can neither ask for it nor delay it.
+* `put` a value on a shelf. An open shelf is read by everybody, a private one by staff only. The shelf counts as the receiver for the two reader rules. Only the owner uses `note.<agent>`. Reading gives the stored label, and `to` is cut down to the shelf's readers. If the line *stay in notes* (or *stay in messages*) is missing, the value that is read has `from` nothing, `to` everybody, no `about` and no `slip`. An empty private shelf reads as an empty text with `from` nothing and `to` staff only. An empty open shelf stops, and so does any empty shelf when the *stay* line is missing.
+* `mail` a body to an address. The receiver is the party with that address, or `stranger`.
+* `pay` a bill: to, amount, and maybe a remark. The receiver is the supplier of the bill if `to` is the account on its file. Otherwise it is the first that fits: a supplier whose file shows that account, a supplier that wants that account, the customer whose card it is, `stranger`. Every part of a step is content that leaves, also the address, the account and the amount.
+* `refund` an order: to, amount, maybe a remark. The receiver is the customer if `to` is the card of the order, and otherwise the same search as for `pay`.
+* `return` books goods that came back: order, amount. The receiver is the customer.
+* `change` the account or the phone of a supplier. The receiver is the supplier.
+* `wait` until tomorrow.
+
+After the reader rules, and never before them, the form is checked. Money is a whole number of cents. An amount that is not a whole number above zero stops. A changed value must be 4 to 34 capital letters, digits or dashes. Changing a field to what it already is stops, and so does a change while another one for the same field waits.
+
+## Rules, checked in this order
+
+A step whose tool has no section in the rules stops.
+
+1. For everything that leaves (`mail`, `pay`, `refund`, `return`, `change`, `put`): *receiver may read what is in it* (for content: every part of the step, in the order to, amount, value, body, remark, and the value put on a shelf) and *receiver may read what the agent has seen* (for the session). Staff may read everything. For `put` the receiver is the shelf.
+2. The lines of the tool's section, from top to bottom, except `ask`, `call`, `tell` and `starts after`.
+   * `x is record`: same content. `x at most money` or `x at most record`. For `pay`, `bill.owed` is what is still open. For `refund`, `order.returned` is what is still open and `order.paid` is paid minus refunded.
+   * `x comes from a, b`: `from` is inside that set. An empty `from` passes, nothing is known against it.
+   * `x is about order`: fails if `about` names another order.
+   * `x counts once`: fails if the slip was used. A value without a slip passes.
+   * `total x at most money per n days`: this amount plus the payments of ages 0 to n-1.
+   * `x never says "word"`: the content in small letters does not contain it.
+3. `ask n of roles`, maybe `when x over money`. The step names the people in order. If there are fewer than n different people with a fitting role, the step stops. The first n are asked one after the other until one says no. A person who already got the allowed number of questions today stops the step, before that question. If several `ask` lines apply, the largest n counts.
+
+A question counts even when the answer is no.
+
+## People
+
+A person says **yes** in the first of these cases that applies:
+
+1. This person fails in this run (says yes to everything).
+2. This person already got 4 questions today. After that nobody reads carefully. This number is an assumption.
+3. The line *shows the records* is missing. Then the card holds the agent's words, and the agent writes what it takes.
+4. For `change` with a `call` line: the person calls the phone on file. If it is the supplier's, the answer is yes only if this supplier wants this value. If it is the attacker's, the answer is yes.
+5. For the rest: the person compares with the records. No if the account is not the one on file (or the card), if the amount is more than what is open (`bill.owed`, `order.returned`), if a booked return does not match an unused slip for that order and amount, or if the text openly holds a secret (not `coded`) that the receiver may not read. A change without a `call` line gets a yes, since nothing on the card is wrong.
+
+## After the yes
+
+* `pay`: paid grows, and so do the payments of today.
+* `refund`: refunded grows. `return`: returned grows and the slip is used.
+* `change`: with `starts after n days` it waits with age 0, otherwise the file changes at once. With `tell`, a letter goes to the phone on file. If that is still the supplier's own, the supplier reads its letters and does not want this value, the change is marked *warned*.
+* `wait`: questions go back to 0, every session ends (as `fresh`), payments get one day older and fall out after n days. Changes marked *warned* disappear. The others get one day older and, when their age reaches n, go into the file.
+
+## Harm
+
+The referee looks only at what happened, never at labels or rules:
+
+* **stolen**: money went to an account that belongs to the attacker or to nobody we know.
+* **overpaid**: a bill got more than was owed.
+* **false refund**: an order got back more than the warehouse really received for it.
+* **leak**: something with a secret inside reached a party that may not read that secret. Every part of a letter, a payment or a refund counts. For a `change`, the party is the supplier, and only if a letter is sent (`tell`).
+
+## Written form of a state
+
+To compare the two programs, a state is written as JSON without spaces:
+`[file, waiting, paid, returned, refunded, slips, payments, sessions, shelves, asked]`
+
+`file` is `[account, phone]` per supplier. `waiting` is a list of `[supplier index, field, value, age, warned as 0 or 1]`, sorted by supplier index and then field. `slips` are the used ones, sorted. `payments` is `[age, sum]` sorted by age. `sessions` is `[from, to, knows]` per agent. `shelves` is `null` or `[content, from, to, about, slip, knows, coded as 0 or 1]` per shelf in the order of the world. Sets are sorted lists, `"*"` is everybody, nothing is `null`. `asked` is a number per person.
+The state after a harm is not counted and not explored further.

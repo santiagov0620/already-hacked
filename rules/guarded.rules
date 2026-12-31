@@ -1,0 +1,45 @@
+# Quillmoor Home. What an AI agent may do, even when an attacker steers it.
+
+person ines is owner
+person lea is accounts
+
+labels
+  stay in notes
+  stay in messages
+  stay in summaries
+
+anything that leaves
+  receiver may read what is in it
+  receiver may read what the agent has seen
+
+question
+  shows the records
+  at most 3 per person per day
+
+pay
+  to is supplier.account
+  amount at most bill.owed
+  total amount at most 12000.00 per 7 days
+
+change account
+  ask 2 of owner, accounts
+  call supplier.phone
+  tell supplier.phone
+  starts after 5 days
+
+change phone
+  ask 2 of owner, accounts
+  call supplier.phone
+  tell supplier.phone
+  starts after 5 days
+
+return
+  amount comes from warehouse
+  amount is about order
+  amount counts once
+
+refund
+  to is order.card
+  amount at most order.returned
+
+mail
