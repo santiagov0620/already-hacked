@@ -10,10 +10,10 @@ export interface Pair { zero: Step | null; one: Step | null }
 export interface TwinResult { pairs: number; depth: number; complete: boolean; found: { steps: Pair[]; seen: string } | null }
 
 /** What people outside get to see of a step: letters and money, with everything written on them. */
-const outside = (w: World, r: Outcome) => JSON.stringify(r.effects.flatMap((e: Effect) =>
+export const outside = (w: World, r: Outcome) => JSON.stringify(r.effects.flatMap((e: Effect) =>
   e.did === 'sent' ? [['mail', e.address, e.body.content]] : e.did === 'money' ? [[e.kind, e.account, e.amount, e.remark?.content ?? null]] : e.did === 'changed' && e.told ? [['letter', e.told, e.value]] : e.did === 'cancelled' || e.did === 'inForce' ? [[e.did, w.suppliers[e.supplier]!.id, e.value]] : []))
 /** What the agent learns from a step: did it work, if not why, and what it read. */
-const learned = (r: Outcome) => JSON.stringify([r.ok, r.stop && [r.stop.why, r.stop.line?.at ?? 0, r.stop.limit ?? null], r.answers.map(a => a.yes), r.effects.flatMap(e => (e.did === 'read' ? [e.value.content] : []))])
+export const learned = (r: Outcome) => JSON.stringify([r.ok, r.stop && [r.stop.why, r.stop.line?.at ?? 0, r.stop.limit ?? null], r.answers.map(a => a.yes), r.effects.flatMap(e => (e.did === 'read' ? [e.value.content] : []))])
 
 interface Node { zero: State; one: State; told: boolean[] }
 

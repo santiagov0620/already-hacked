@@ -95,7 +95,8 @@ A chain like this shows a changed line. It does not show that someone cut the en
 * **A person for everything.** Also measured. It needs about 57 times as many questions, and by the fourth of a day nobody reads them.
 * **Expiry dates and one-time numbers for a yes.** Not needed since asking and acting are one step.
 * **An existing model checker (TLA+, Alloy, nuXmv).** It would check a model of the guard. I wanted to search the guard that really runs, also in the browser. The price is speed and no proofs for all sizes.
-* **A limit on each payment with a question above it.** In the first draft of the rules. With the account and the bill tied to the records, the search found no attack that it stopped, so it went out.
+* **A question for every payment above $5,000.** It sounds wise. With the account and the bill tied to the records it stops no attack that the search can find, and it asks 30 more questions in the same work. So it is not in the rules.
+* **A slip only for its own order.** This line was in the rules until the search showed that the others already do its work: a slip may only be read by its customer, and it counts once.
 
 ## 10. What is missing for a real company
 

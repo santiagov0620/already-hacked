@@ -23,19 +23,19 @@ const halt = (why: string, more: Partial<Stop> = {}): never => { throw new Halt(
 export interface Compiled {
   rules: Rules; has: Set<Section>; notes: boolean; messages: boolean; summaries: boolean
   content: Line | null; session: Line | null; shows: boolean; questions: (Line & { is: 'questions' }) | null
-  hard: Map<Section, Line[]>; asks: Map<Section, (Line & { is: 'ask' })[]>; call: Set<Section>; tell: Set<Section>; after: Map<Section, number>; total: (Line & { is: 'total' }) | null
+  hard: Map<Section, Line[]>; asks: Map<Section, (Line & { is: 'ask' })[]>; call: Map<Section, Line>; tell: Set<Section>; after: Map<Section, number>; total: (Line & { is: 'total' }) | null
 }
 export function compile(rules: Rules): Compiled {
   const find = <T extends Line>(f: (l: Line) => boolean) => (rules.lines.find(f) ?? null) as T | null, stay = (where: string) => rules.lines.some(l => l.is === 'stay' && l.where === where)
   const c: Compiled = {
     rules, has: new Set(rules.sections), notes: stay('notes'), messages: stay('messages'), summaries: stay('summaries'),
     content: find(l => l.is === 'receiver' && l.reads === 'content'), session: find(l => l.is === 'receiver' && l.reads === 'session'), shows: rules.lines.some(l => l.is === 'shows'), questions: find(l => l.is === 'questions'),
-    hard: new Map(), asks: new Map(), call: new Set(), tell: new Set(), after: new Map(), total: null,
+    hard: new Map(), asks: new Map(), call: new Map(), tell: new Set(), after: new Map(), total: null,
   }
   for (const s of rules.sections) { c.hard.set(s, []); c.asks.set(s, []) }
   for (const l of rules.lines) {
     if (l.is === 'ask') c.asks.get(l.section)!.push(l)
-    else if (l.is === 'call') c.call.add(l.section)
+    else if (l.is === 'call') c.call.set(l.section, l)
     else if (l.is === 'tell') c.tell.add(l.section)
     else if (l.is === 'after') c.after.set(l.section, l.days)
     else if (!['stay', 'receiver', 'shows', 'questions'].includes(l.is)) c.hard.get(l.section)!.push(l)
@@ -153,7 +153,7 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
         const said = answer(w, c, s, x, p, id, before, fails)
         now = { ...now, asked: now.asked.map((n, k) => (k === i ? n + 1 : n)) }
         answers.push(said)
-        if (!said.yes) halt('no', { line: why, receiver: id })
+        if (!said.yes) halt('no', { line: said.why === 'called' ? c.call.get(p.section)! : why, receiver: id })
       }
     }
     return done(act(w, c, now, x, used, amount, p, fails, effects))

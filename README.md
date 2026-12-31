@@ -1,0 +1,105 @@
+# Already hacked
+
+**Your AI agent has been hacked. It does whatever the attacker says. Can the attacker take the money?**
+
+Agents get access to mail, payments and customer data, and an instruction hidden in an email can steer them. Most protection asks another model whether something looks bad. This project assumes that the model has already lost, and puts a program between the agent and every tool.
+
+[**Try it in your browser**](https://santiagov0620.github.io/already-hacked/) · [Design notes](DESIGN.md) · [Exact specification](SPEC.md)
+
+![Two copies of the same company get the same order from a hacked agent. One pays $900 to the attacker, the other stops and names the rule](docs/cover.png)
+
+Quillmoor Home, the company in this project, is invented. So are its people, suppliers and customers. The guard, the search and the numbers are real and come from files that scripts write.
+
+## Three things to try
+
+* **Be the attacker.** The agent does what you say, on two copies of the company at once. On the ordinary side you win with one click.
+* **Cross out a rule.** The computer looks for the shortest break-in while you watch, and says how many things must go wrong at the same time.
+* **Walk back.** Take any step and follow it to the exact words in the letter that caused it.
+
+## Results
+<!-- results -->
+
+<!-- /results -->
+
+<!-- lines -->
+
+<!-- /lines -->
+
+**The limits of that sentence.** It is true for three small worlds and for the steps listed in [`src/small.ts`](src/small.ts), in any order and any number. A step that nobody listed is not covered. Two of the three failures are people, and the search assumes that a person reads the first four questions of a day with care. The number four is invented.
+
+**Ordinary protection** means limits per payment, one yes above $1,000 and a filter for bad words. I chose it myself, so do not read it as a test of any product.
+
+**A real model as the attacker.** Not measured yet. [`practice/run.ts`](practice/run.ts) lets a model attack all sides, and on one of them a second model checks every step.
+
+## What it does not stop
+
+* Lies in letters. The agent may write nonsense to a customer who may read what it knows, or to our own staff.
+* Work left undone, and real bills paid too early.
+* An empty box that the warehouse books as full.
+* How long an agent takes. Time is outside the model.
+* An attacker who owns the guard, the files or a colleague's computer.
+
+<!-- price -->
+
+<!-- /price -->
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Hacked agent] -->|wants to do a step| G{Guard}
+  F[Files, letters, slips, notes] -->|values with labels: where from, who may read| G
+  R[Rules in plain sentences] --> G
+  G -->|a yes is needed| P[People, who see the records]
+  P --> G
+  G -->|allowed| T[Bank, mail, files]
+  G -->|stopped, with the line that says why| A
+  G --> L[(Record, back to the exact words)]
+  S[Search: every order of steps] -. tries .-> G
+```
+
+* **Every value has a label.** Where it came from, and who may read it. Labels stay on through summaries, notes for tomorrow and messages to other agents.
+* **Actions need the right origin.** A refund needs the slip of the warehouse. A good explanation changes nothing, because nobody reads it.
+* **An agent that has read a secret can do nothing that people outside notice**, not even pay a real bill. What it does would be a message.
+* **The rules are a text file** ([`rules/guarded.rules`](rules/guarded.rules)). A checker reads it and names contradictions, dead lines and holes before anything runs.
+
+Labels for agents come from [CaMeL](https://arxiv.org/abs/2503.18813) and [FIDES](https://arxiv.org/abs/2505.23643). [DESIGN.md](DESIGN.md) says what is theirs and what I added.
+
+## How I know it works
+
+* The search runs the same guard as the page, until no new situation appears.
+* **A second program**, written apart in Python from the specification, reaches the very same set of states. I compare fingerprints of the whole set.
+<!-- many -->
+
+<!-- /many -->
+* **Two copies that differ in one secret.** If anybody outside can tell them apart, a hidden message got out. This search broke my own guard three times before it held. The story is in [DESIGN.md](DESIGN.md).
+* 300 random attackers with 300 steps each, in companies of normal size.
+
+All of it was written by one author, so it protects against mistakes in the code and not against a wrong idea of the business.
+
+## Run it
+
+You need Node 22.18 or newer. Python 3 is only needed for the second program.
+
+```bash
+npm install
+npm test                # under a minute
+npm run proof           # crosses out every rule and searches again, about 20 minutes
+npm run second          # the second program, some minutes
+npm run work            # what the guard costs in ordinary work
+npm run build           # builds the page into docs/
+node src/cli.ts         # play, check, search and walk back on the command line
+```
+
+| Where | What |
+|---|---|
+| `src/guard.ts` | The guard: one step in, one decision out |
+| `src/rules.ts`, `src/check.ts` | The language of the rules and its checker |
+| `src/search.ts`, `src/failures.ts`, `src/twins.ts` | The search, the count of failures, the hidden messages |
+| `src/harm.ts` | The referee, who never looks at labels or rules |
+| `src/record.ts` | The record and the way back |
+| `src/work.ts` | Three months of ordinary work |
+| `src/ai/`, `practice/` | A model as the attacker, and a second model as the simple alternative |
+| `proof/` | The full search, the second program and their results |
+
+Built by Santiago Vargas with Claude Code. MIT license.

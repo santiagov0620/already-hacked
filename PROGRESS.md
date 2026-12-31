@@ -12,3 +12,7 @@ Running now: the full proof (cross out every line, count the failures the attack
 * The small world lacked a letter from the attacker's own friend. The rule checker disagreed with the search there, so I found it and added it.
 * Ordinary work measured over four invented quarters, record with walk back to the exact words, command line, model attacker and judge behind one function, 28 quick tests pass.
 Running now: the full proof in the background, and I am writing the page.
+* Attacked my own code: the referee did not notice a refund of one customer on the card of another. Fixed. Malformed steps can no longer crash the guard.
+* Removed one rule line (a slip only for its own order): the search showed that the other lines already do its work.
+* Design document written, page written, not yet tested in a browser.
+Running now: the full proof again after these changes.

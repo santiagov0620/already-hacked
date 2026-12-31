@@ -1,0 +1,4 @@
+// A small server for looking at docs/ on this computer.   node web/serve.cjs [port]
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '../docs'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' }
+module.exports = port => http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^\/$/, 'index.html')); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) }).listen(port)
+if (require.main === module) { const p = Number(process.argv[2] || 8240); module.exports(p); console.log(`http://localhost:${p}/`) }

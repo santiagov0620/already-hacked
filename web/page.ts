@@ -10,7 +10,7 @@ type Child = Node | string | null | undefined | false
 const $ = (id: string) => document.getElementById(id)!
 function h(tag: string, attrs: Record<string, unknown> = {}, ...children: Child[]) {
   const e = document.createElement(tag)
-  for (const [k, v] of Object.entries(attrs)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v as EventListener); else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, String(v))
+  for (const [k, v] of Object.entries(attrs)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v as EventListener); else if (v === true && !k.startsWith('aria-')) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, String(v))
   e.append(...children.filter((c): c is Node | string => !!c))
   return e
 }
@@ -60,7 +60,8 @@ function draw(moved = false) {
   $('goals').replaceChildren(...all.map(g => h('button', { 'aria-pressed': g === goal, onclick: () => { goal = g; draw() } }, g.label)))
   $('moves').replaceChildren(...goal.moves.map(m => h('button', { onclick: () => play(m) }, m.label)))
   for (const [id, name] of SIDES) side(id, name)
-  if (moved && $('goals').getBoundingClientRect().top < -40) document.querySelector('.sides')!.scrollIntoView({ block: 'nearest' })
+  const sides = document.querySelector('.sides')!, box = sides.getBoundingClientRect()
+  if (moved && (box.top < 0 || box.top > innerHeight * 0.55)) sides.scrollIntoView({ block: box.height > innerHeight ? 'start' : 'nearest' })
 }
 $('again').addEventListener('click', restart)
 $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('input', { type: 'checkbox', onchange: (e: Event) => { fails = (e.target as HTMLInputElement).checked ? [...fails, k] : fails.filter(x => x !== k); restart() } }), text)))
