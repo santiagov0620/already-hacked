@@ -1,6 +1,6 @@
 # Progress
 Working title: The break-in. Proposed repository name: `already-hacked`.
-Now: writing the design. There is no Agent tool in this session, so there are no helpers: one author does every part, and the report says so.
+There is no Agent tool in this session, so there are no helpers: one author does every part, and the report says so.
 
 * Read the team rules, the brief, factory-to-profit, CaMeL and FIDES, and three later papers on checking agent policies.
 * Specification (SPEC.md), rule language, guard, referee, search and the two-copies search are written.
@@ -20,4 +20,9 @@ Now: writing the design. There is no Agent tool in this session, so there are no
 * The search for the loss in seven days finishes now, without changes of a phone. With them it does not finish, and the texts say so.
 * Every button and control tried in the browser at 390 and 1280 pixels. Two faults of the page fixed, and leaks counted in two ways.
 * All 46 tests pass. Frozen for the exam.
-Running now: nothing.
+* An independent reviewer broke two claims. Every finding became a failing test first.
+* Asking counts as reading, a referee with its own books, a list of staff, larger small worlds.
+* A mutation test puts old holes back, and the search finds them.
+* The page: phone view stacked, rules in columns with plain words, sessions per job. Looked at in the browser at 390 and 1280 pixels.
+* DESIGN.md, PRACTICE.md and README take their numbers from the result files through one script.
+Running now: the full proof on the repaired version (it goes on where it stopped: `npm run proof`), then the second program and random rule files with new seeds.

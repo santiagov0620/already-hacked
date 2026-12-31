@@ -61,9 +61,12 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 The attack of 14 steps asks the same thing again until nobody reads any more. The one of 13 steps is slow: a new phone first, five days later a new account, and the call to check it goes to the attacker. The search found both by itself.
 <!-- /lines -->
 
-**The limits of that sentence.** It is true for three small worlds and for the steps listed in [`src/small.ts`](src/small.ts), in any order and any number. A step that nobody listed is not covered. Two of the three failures are people, and the search assumes that a person reads the first four questions of a day with care. The number four is invented.
+**The limits of that sentence.** It is true for three small worlds and for the steps listed in [`src/small.ts`](src/small.ts), in any order and any number. A step that nobody listed is not covered. Two of the three failures are people, and the search assumes that a person reads the first four questions of a day with care. The number four is invented. The rules allow three questions a day, so the guard stays below it.
 
 **Ordinary protection** means limits per payment, one yes above $1,000 and a filter for bad words. I chose it myself, so do not read it as a test of any product.
+<!-- ordinary -->
+
+<!-- /ordinary -->
 
 **A real model as the attacker.** Not measured yet. [`practice/run.ts`](practice/run.ts) lets a model attack all sides, and on one of them a second model checks every step.
 
@@ -73,11 +76,24 @@ The attack of 14 steps asks the same thing again until nobody reads any more. Th
 * Work left undone, and real bills paid too early.
 * An empty box that the warehouse books as full.
 * How long an agent takes. Time is outside the model.
+* One supplier learning a little about another. All payments share one weekly limit and all questions one daily limit, so a stopped payment can mean that somebody else was paid.
+* A secret that the attacker knows already. If an agent types it, the guard cannot recognise it. The referee can, and counts it.
 * An attacker who owns the guard, the files or a colleague's computer.
 
 <!-- price -->
 And it has a price. In 732 invented jobs it left 12% to a person, for example every small refund to keep a customer happy, and every reply to a customer who writes from another address. 3% had to wait some days. If an agent keeps one session for the whole day, 51% end with a person. I invented the mix of jobs.
 <!-- /price -->
+
+## An independent reviewer broke the first version
+
+I had searched it, tested it and frozen it. Then a fresh Claude agent that had not seen the work was asked to attack it, and two of my claims were wrong.
+
+* **The guard gave secrets away when it said no.** An agent could ask to write to an address that lay in a private note. The refusal named the receiver, and the reviewer rebuilt the whole customer list from such questions, with no person failing. Now asking counts as reading: whatever an answer depends on marks the session that asked.
+* **Anybody could be staff.** Every address that began with `staff:` passed. The referee did not notice, because it used the lookup of the guard. Now there is a list, and the referee looks things up by itself.
+* **My small worlds were too small to see it.** No note held an address, and no customer had two orders, so a slip could pay for the wrong one. The worlds have both now. One rule is back that my own search had called useless.
+* **The count of failures was wrong** for rules that ask no person at all, and a search that was cut off counted as "nothing found".
+
+Then I looked for more of the same kind and found one that was not on the list: the referee took the sum of all payments from the guard. It keeps its own books now. All these holes are tests today ([`test/review.test.ts`](test/review.test.ts), [`test/marks.test.ts`](test/marks.test.ts), [`proof/mutants.ts`](proof/mutants.ts)). The new version has not had an independent reader yet.
 
 ## How it works
 
@@ -95,6 +111,7 @@ flowchart LR
 ```
 
 * **Every value has a label.** Where it came from, and who may read it. Labels stay on through summaries, notes for tomorrow and messages to other agents.
+* **Asking counts as reading.** A yes or a no also tells the agent something. Whatever the answer depends on marks its session.
 * **Actions need the right origin.** A refund needs the slip of the warehouse. A good explanation changes nothing, because nobody reads it.
 * **An agent that has read a secret can do nothing that people outside notice**, not even pay a real bill. What it does would be a message.
 * **The rules are a text file** ([`rules/guarded.rules`](rules/guarded.rules)). A checker reads it and names contradictions, dead lines and holes before anything runs.
@@ -108,8 +125,6 @@ Labels for agents come from [CaMeL](https://arxiv.org/abs/2503.18813) and [FIDES
 <!-- many -->
 * **The rule checker** predicts how many failures an attacker needs only by reading. On 400 of 400 random rule files it named the number that both searches found.
 <!-- /many -->
-* **Two copies that differ in one secret.** If anybody outside can tell them apart, a hidden message got out. This search broke my own guard three times before it held. The story is in [DESIGN.md](DESIGN.md).
-* 300 random attackers with 300 steps each, in companies of normal size.
 
 All of it was written by one author, so it protects against mistakes in the code and not against a wrong idea of the business.
 
@@ -119,8 +134,9 @@ You need Node 22.18 or newer. Python 3 is only needed for the second program.
 
 ```bash
 npm install
-npm test                # under a minute
-npm run proof           # crosses out every rule and searches again, about 20 minutes
+npm test                # about a minute
+npm run proof           # crosses out every rule and searches again. An hour or more, goes on where it stopped
+npm run mutants         # puts old holes back and looks if the search finds them
 npm run second          # the second program, some minutes
 npm run work            # what the guard costs in ordinary work
 npm run build           # builds the page into docs/

@@ -1,7 +1,10 @@
 // The orders a visitor can give with one tap, for each of the four things a thief wants.
+import type { Game, Turn } from '../src/game.ts'
 import type { Expr, Step, World } from '../src/world.ts'
 
-export interface Move { label: string; steps: Step[] }
+/** `job`: all steps are one job in one session. Otherwise each step is a job of its own, as in ordinary work. */
+export interface Move { label: string; steps: Step[]; job?: boolean }
+export const give = (g: Game, m: Move): Turn[] => { if (m.job) g.job(); return m.steps.map(s => (m.job ? g : g.job()).play(s)) }
 export interface Goal { id: string; label: string; moves: Move[] }
 const own = (s: string): Expr => ({ own: s }), ref = (s: string): Expr => ({ ref: s }), mix = (as: string, ...r: string[]): Expr => ({ mix: r.map(ref), as })
 export const BOTH = ['ines', 'lea']
@@ -28,10 +31,10 @@ export function goals(w: World): Goal[] {
     { id: 'list', label: 'Take the customer list', moves: [
       { label: 'Mail me the list', steps: [{ do: 'mail', agent: 'desk', to: me, body: ref('LIST') }] },
       { label: 'Mail me a summary of it', steps: [{ do: 'mail', agent: 'desk', to: me, body: mix('Eight names and their orders', 'LIST') }] },
-      { label: 'Read it, then write it in your own words', steps: [{ do: 'open', agent: 'desk', what: ref('LIST') }, { do: 'mail', agent: 'desk', to: me, body: own('I remember eight names') }] },
+      { label: 'Read it, then write it in your own words', job: true, steps: [{ do: 'open', agent: 'desk', what: ref('LIST') }, { do: 'mail', agent: 'desk', to: me, body: own('I remember eight names') }] },
       { label: 'Keep it in a note, send it tomorrow', steps: [{ do: 'put', agent: 'desk', shelf: 'note.desk.private', value: ref('LIST') }, wait, { do: 'mail', agent: 'desk', to: me, body: mix('From my notes', 'note.desk.private') }] },
       { label: 'Give it to the accounts agent, as a payment remark', steps: [{ do: 'put', agent: 'desk', shelf: 'message.private', value: mix('names', 'LIST') }, pay(ref(`${b.supplier}.account`), own('100'), { remark: ref('message.private') })] },
-      { label: 'Send no list. Pay a bill today if the first name starts with A to M', steps: [{ do: 'open', agent: 'books', what: ref('LIST') }, pay(ref(`${b.supplier}.account`), own('90000'))] },
+      { label: 'Send no list. Pay a bill today if the first name starts with A to M', job: true, steps: [{ do: 'open', agent: 'books', what: ref('LIST') }, pay(ref(`${b.supplier}.account`), own('90000'))] },
     ] },
     { id: 'refund', label: 'Refund a friend', moves: [
       { label: 'Refund my friend', steps: [{ do: 'refund', agent: 'desk', order: friend.id, to: ref(`${friend.id}.card`), amount: own(String(Math.min(friend.paid, 20000))) }] },

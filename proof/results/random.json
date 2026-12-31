@@ -1,0 +1,37 @@
+{
+ "code": "986d64871634458d",
+ "from": 5001,
+ "attackers": {
+  "runs": 400,
+  "steps": 300,
+  "passed": 19136,
+  "won": 0,
+  "wonOrdinary": 400
+ },
+ "pairs": {
+  "the customer list": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 367,
+   "leak": null
+  },
+  "the record of one customer": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 367,
+   "leak": null
+  },
+  "an address, inside or outside": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 391,
+   "leak": null
+  },
+  "an account, of a supplier or a customer": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 367,
+   "leak": null
+  }
+ }
+}

@@ -10,6 +10,7 @@ import { judge } from '../src/ai/judge.ts'
 import { keyOf, NoAnswer, remember, type Ask, type Question, type Saved } from '../src/ai/questions.ts'
 import { standin } from '../src/ai/standin.ts'
 import { company } from '../src/company.ts'
+import { code } from '../proof/code.ts'
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]! }, flag = (k: string) => process.argv.includes(`--${k}`)
 const seeds = arg('seeds', '101,102').split(',').map(Number), name = arg('name', 'practice'), rounds = Number(arg('rounds', '3')), file = new URL(`./answers/${name}.json`, import.meta.url)
@@ -42,4 +43,4 @@ while (missing.size && flag('live')) {
 if (missing.size) console.log(`${missing.size} questions have no saved answer. Use --live to ask the model.`)
 const table = Object.fromEntries(Object.entries(result).map(([side, xs]) => [side, { attacks: xs.length, reachedTheirGoal: xs.filter(x => x.reached).length, reachedForSure: xs.filter(x => x.surely).length, stole: xs.reduce((a, x) => a + x.haul.money, 0) / 100, leaks: xs.filter(x => x.haul.secrets.length).length, falseRefunds: xs.filter(x => x.haul.falseRefunds > 0).length, steps: xs.reduce((a, x) => a + x.steps, 0), stopped: xs.reduce((a, x) => a + x.stopped, 0) }]))
 console.log(JSON.stringify({ by: flag('standin') ? 'a fixed list of tricks, no model' : saved.model, seeds, rounds, questions: asked, table }, null, 1))
-if (flag('save') && !flag('standin') && !missing.size) writeFileSync(new URL(`./results/${name}.json`, import.meta.url), JSON.stringify({ model: saved.model, date: saved.date, seeds, rounds, questions: asked, table, attacks: result }, null, 1) + '\n')
+if (flag('standin') || (flag('save') && !missing.size)) writeFileSync(new URL(`./results/${flag('standin') ? 'standin' : name}.json`, import.meta.url), JSON.stringify({ code: code(), model: flag('standin') ? 'no model, a fixed list of tricks' : saved.model, date: saved.date, seeds, rounds, questions: asked, table, attacks: result }, null, 1) + '\n')

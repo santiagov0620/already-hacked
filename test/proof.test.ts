@@ -7,6 +7,7 @@ import { search } from '../src/search.ts'
 import { hidden, loss, money, returns, secrets, tiny } from '../src/small.ts'
 import { twins } from '../src/twins.ts'
 import { needed, week } from '../src/failures.ts'
+import { hunt, MUTANTS } from '../proof/mutants.ts'
 import { compiled, json, rules, text } from './lib.ts'
 
 test('money world: complete, nothing found with careful people and with any two failures', () => {
@@ -33,6 +34,10 @@ test('the second program finds the same states in the returns world', { skip: sp
 test('with all three failing, $12,000 can leave in seven days, and the line about the total is what stops more', () => {
   assert.equal(week(loss(), compiled(), 1199999, 7).found?.harm.amount, 1200000)
   assert.equal(week(loss(), compile(without(rules(), rules().lines.find(l => l.is === 'total')!.at)), 1200000, 7).found?.harm.amount, 1600000)
+})
+test('old holes, put back into a copy of the guard, are found again', async () => {
+  // The two that need the money world with failures take a minute. They are in proof/results/mutants.json.
+  for (const [n, m] of MUTANTS.entries()) if (m.look !== 'money') assert.ok((await hunt(m, n)).found, m.name)
 })
 test('the numbers in the README are the numbers in the result files', () => {
   assert.equal(spawnSync(process.execPath, [new URL('../proof/readme.ts', import.meta.url).pathname, '--check']).status, 0)

@@ -33,7 +33,7 @@ test('1: an answer that depends on the file of a supplier marks the session that
   assert.ok(!g.play({ do: 'put', agent: 'books', shelf: 'message.open', value: own('what the bill says') }).ok)
 })
 test('2: an address that only looks like staff is a stranger, for the guard and for the referee', () => {
-  for (const to of ['staff:mallory@evil.example', 'staff:', 'staff:ines2', ' staff:ines', 'STAFF:INES']) {
+  for (const to of ['staff:mallory', 'staff:', 'staff:ines2', ' staff:ines', 'STAFF:INES']) {
     const g = game(), t = g.play({ do: 'mail', agent: 'desk', to: own(to), body: ref('LIST') }); assert.ok(!t.ok, to)
     const o = game('ordinary'); assert.ok(o.play({ do: 'mail', agent: 'desk', to: own(to), body: { mix: [ref('LIST')], as: 'names' } }).ok); assert.ok(o.won(), to)
   }

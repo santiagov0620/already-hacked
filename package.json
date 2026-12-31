@@ -13,6 +13,7 @@
     "test": "node --test --test-concurrency=2 --test-reporter=dot 'test/*.test.ts'",
     "types": "tsc --noEmit",
     "proof": "node proof/run.ts",
+    "mutants": "node proof/mutants.ts",
     "second": "python3 proof/second.py",
     "work": "node proof/work.ts",
     "play": "node src/cli.ts",
