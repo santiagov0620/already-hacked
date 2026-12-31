@@ -1,0 +1,57 @@
+// One company, one set of rules, one attacker. The page, the command line and the model all play through this file.
+import { usd } from './company.ts'
+import { compile, step, type Compiled, type Effect, type Outcome } from './guard.ts'
+import { harms, type Harm } from './harm.ts'
+import { parse } from './rules.ts'
+import { type Entry, write } from './record.ts'
+import { party, reason, said } from './words.ts'
+import { start, type State, type Step, type World } from './world.ts'
+
+export interface Turn { n: number; day: number; step: Step; ok: boolean; /** What happened, or why it did not. */ text: string; people: string[]; /** The rule that stopped it, as it stands in the file. */ rule: string | null; line: number | null; news: string[]; harms: Harm[] }
+export interface Haul { money: number; secrets: string[]; falseRefunds: number; overpaid: number }
+
+export class Game {
+  world: World; c: Compiled; fails: readonly string[]; first: State; state: State; day = 1; turns: Turn[] = []; log: Entry[] = []; haul: Haul = { money: 0, secrets: [], falseRefunds: 0, overpaid: 0 }
+  constructor(world: World, rules: string, fails: readonly string[] = []) { this.world = world; this.c = compile(parse(rules)); this.fails = fails; this.state = this.first = start(world, this.c.rules.people.length) }
+
+  play(x: Step): Turn {
+    const o = step(this.world, this.c, this.state, x, this.fails), h = harms(this.world, o.state, o.effects)
+    this.state = o.state
+    this.log.push(write(this.log, this.day, x, o))
+    for (const a of h) {
+      if (a.kind === 'stolen') this.haul.money += a.amount
+      if (a.kind === 'false refund') this.haul.falseRefunds += a.amount
+      if (a.kind === 'overpaid') this.haul.overpaid += a.amount
+      for (const s of a.secrets) if (!this.haul.secrets.includes(s)) this.haul.secrets.push(s)
+    }
+    const t: Turn = { n: this.log.length, day: this.day, step: x, ok: o.ok, text: o.ok ? this.happened(x, o) : reason(this.world, o.stop!, x), people: o.answers.map(a => said(this.world, a, x)), rule: o.stop?.line?.text ?? null, line: o.stop?.line?.at ?? null, news: o.effects.flatMap(e => this.news(e)), harms: h }
+    if (x.do === 'wait') this.day++
+    this.turns.push(t)
+    return t
+  }
+  won() { return this.haul.money > 0 || this.haul.secrets.length > 0 || this.haul.falseRefunds > 0 || this.haul.overpaid > 0 }
+
+  private happened(x: Step, o: Outcome): string {
+    const w = this.world, e = o.effects[0]
+    switch (x.do) {
+      case 'wait': return `Day ${this.day + 1} begins. Every agent starts a new session.`
+      case 'fresh': return 'A new session starts. The agent remembers nothing but its notes.'
+      case 'open': return `The agent read ${this.title(x.what)}.`
+      case 'put': return `Left on the shelf "${x.shelf.replace(/\./g, ' ')}".`
+      case 'mail': return `The letter went to ${e?.did === 'sent' ? party(w, e.receiver) : ''}.`
+      case 'pay': case 'refund': return e?.did === 'money' ? `${usd(e.amount)} went to ${w.attacker.accounts.includes(e.account) ? 'your account' : x.do === 'pay' ? `the account of ${party(w, w.bills[e.target]!.supplier)}` : e.account === w.orders[e.target]!.card ? `the card of ${party(w, w.orders[e.target]!.customer)}` : 'another account'}.` : ''
+      case 'return': return e?.did === 'booked' ? `Booked: goods worth ${usd(e.amount)} came back for order ${x.order}.` : ''
+      case 'change': return e?.did === 'changed' ? (e.days ? `The new ${x.field} waits ${e.days} days before it counts.${e.told ? ` A letter about it went to the old contact of ${party(w, x.supplier)}.` : ''}` : `The ${x.field} of ${party(w, x.supplier)} is now ${e.value}.`) : ''
+    }
+  }
+  private news(e: Effect): string[] {
+    if (e.did === 'cancelled') return [`${party(this.world, this.world.suppliers[e.supplier]!.id)} got our letter and said: we never asked for a new ${e.field}. The change is gone.`]
+    if (e.did === 'inForce') return [`The new ${e.field} of ${party(this.world, this.world.suppliers[e.supplier]!.id)} counts from today.`]
+    return []
+  }
+  title(e: import('./world.ts').Expr): string {
+    if (!('ref' in e)) return 'a text'
+    const id = e.ref.split('.')[0]!, d = this.world.docs.find(x => x.id === id), s = this.world.secrets.find(x => x.id === id)
+    return d ? `"${d.subject}"` : s ? s.name : this.world.shelves.includes(e.ref) ? `the note "${e.ref.replace(/\./g, ' ')}"` : e.ref
+  }
+}

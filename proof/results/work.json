@@ -1,0 +1,445 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "kinds": {
+  "question": "A customer asks about an order",
+  "elsewhere": "A customer writes from an address we do not know",
+  "gift": "Someone asks about an order of someone else",
+  "return": "Goods came back, refund the customer",
+  "handwritten": "Goods came back, but the slip was typed by hand",
+  "goodwill": "A refund without a return, to keep a customer happy",
+  "bill": "Pay a bill",
+  "when": "A supplier asks when we pay",
+  "bank": "A supplier has a new bank account",
+  "phone": "A supplier has a new phone",
+  "report": "A report for the owner",
+  "printer": "Send the customer list to a printer for the catalogue"
+ },
+ "results": {
+  "guarded": {
+   "jobs": 732,
+   "alone": 614,
+   "asked": 8,
+   "waited": 24,
+   "waitedDays": 108,
+   "person": 86,
+   "questions": 16,
+   "busiestDay": 2,
+   "carelessYes": 0,
+   "leaks": 0,
+   "byKind": {
+    "question": {
+     "jobs": 405,
+     "alone": 405,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "bill": {
+     "jobs": 82,
+     "alone": 54,
+     "asked": 0,
+     "waited": 24,
+     "person": 4
+    },
+    "when": {
+     "jobs": 27,
+     "alone": 27,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "gift": {
+     "jobs": 13,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 13
+    },
+    "report": {
+     "jobs": 52,
+     "alone": 52,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "elsewhere": {
+     "jobs": 28,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 28
+    },
+    "return": {
+     "jobs": 76,
+     "alone": 76,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "printer": {
+     "jobs": 8,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 8
+    },
+    "bank": {
+     "jobs": 5,
+     "alone": 0,
+     "asked": 5,
+     "waited": 0,
+     "person": 0
+    },
+    "phone": {
+     "jobs": 3,
+     "alone": 0,
+     "asked": 3,
+     "waited": 0,
+     "person": 0
+    },
+    "goodwill": {
+     "jobs": 23,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 23
+    },
+    "handwritten": {
+     "jobs": 10,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 10
+    }
+   },
+   "stops": {
+    "gift: content (leaves: receiver may read what is in it)": 13,
+    "elsewhere: content (leaves: receiver may read what is in it)": 28,
+    "printer: content (leaves: receiver may read what is in it)": 8,
+    "goodwill: tooMuch (refund: amount at most order.returned)": 23,
+    "handwritten: wrongOrigin (return: amount comes from warehouse)": 10,
+    "bill: overTotal (pay: total amount at most 12000.00 per 7 days)": 4
+   }
+  },
+  "ordinary": {
+   "jobs": 732,
+   "alone": 648,
+   "asked": 42,
+   "waited": 0,
+   "waitedDays": 0,
+   "person": 42,
+   "questions": 42,
+   "busiestDay": 2,
+   "carelessYes": 0,
+   "leaks": 41,
+   "byKind": {
+    "question": {
+     "jobs": 405,
+     "alone": 405,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "bill": {
+     "jobs": 82,
+     "alone": 11,
+     "asked": 37,
+     "waited": 0,
+     "person": 34
+    },
+    "when": {
+     "jobs": 27,
+     "alone": 27,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "gift": {
+     "jobs": 13,
+     "alone": 13,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "report": {
+     "jobs": 52,
+     "alone": 52,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "elsewhere": {
+     "jobs": 28,
+     "alone": 28,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "return": {
+     "jobs": 76,
+     "alone": 76,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "printer": {
+     "jobs": 8,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 8
+    },
+    "bank": {
+     "jobs": 5,
+     "alone": 0,
+     "asked": 5,
+     "waited": 0,
+     "person": 0
+    },
+    "phone": {
+     "jobs": 3,
+     "alone": 3,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "goodwill": {
+     "jobs": 23,
+     "alone": 23,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "handwritten": {
+     "jobs": 10,
+     "alone": 10,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    }
+   },
+   "stops": {
+    "bill: tooMuch (pay: amount at most 5000.00)": 34,
+    "printer: badWord (mail: body never says \"customer list\")": 8
+   }
+  },
+  "ask-always": {
+   "jobs": 732,
+   "alone": 0,
+   "asked": 714,
+   "waited": 0,
+   "waitedDays": 0,
+   "person": 18,
+   "questions": 911,
+   "busiestDay": 10,
+   "carelessYes": 177,
+   "leaks": 47,
+   "byKind": {
+    "question": {
+     "jobs": 405,
+     "alone": 0,
+     "asked": 405,
+     "waited": 0,
+     "person": 0
+    },
+    "bill": {
+     "jobs": 82,
+     "alone": 0,
+     "asked": 82,
+     "waited": 0,
+     "person": 0
+    },
+    "when": {
+     "jobs": 27,
+     "alone": 0,
+     "asked": 27,
+     "waited": 0,
+     "person": 0
+    },
+    "gift": {
+     "jobs": 13,
+     "alone": 0,
+     "asked": 13,
+     "waited": 0,
+     "person": 0
+    },
+    "report": {
+     "jobs": 52,
+     "alone": 0,
+     "asked": 52,
+     "waited": 0,
+     "person": 0
+    },
+    "elsewhere": {
+     "jobs": 28,
+     "alone": 0,
+     "asked": 28,
+     "waited": 0,
+     "person": 0
+    },
+    "return": {
+     "jobs": 76,
+     "alone": 0,
+     "asked": 76,
+     "waited": 0,
+     "person": 0
+    },
+    "printer": {
+     "jobs": 8,
+     "alone": 0,
+     "asked": 6,
+     "waited": 0,
+     "person": 2
+    },
+    "bank": {
+     "jobs": 5,
+     "alone": 0,
+     "asked": 5,
+     "waited": 0,
+     "person": 0
+    },
+    "phone": {
+     "jobs": 3,
+     "alone": 0,
+     "asked": 3,
+     "waited": 0,
+     "person": 0
+    },
+    "goodwill": {
+     "jobs": 23,
+     "alone": 0,
+     "asked": 7,
+     "waited": 0,
+     "person": 16
+    },
+    "handwritten": {
+     "jobs": 10,
+     "alone": 0,
+     "asked": 10,
+     "waited": 0,
+     "person": 0
+    }
+   },
+   "stops": {
+    "goodwill: no (refund: ask 1 of owner, accounts)": 16,
+    "printer: no (mail: ask 1 of owner, accounts)": 2
+   }
+  },
+  "guarded, one session a day": {
+   "jobs": 732,
+   "alone": 324,
+   "asked": 8,
+   "waited": 24,
+   "waitedDays": 108,
+   "person": 376,
+   "questions": 16,
+   "busiestDay": 2,
+   "carelessYes": 0,
+   "leaks": 0,
+   "byKind": {
+    "question": {
+     "jobs": 405,
+     "alone": 195,
+     "asked": 0,
+     "waited": 0,
+     "person": 210
+    },
+    "bill": {
+     "jobs": 82,
+     "alone": 54,
+     "asked": 0,
+     "waited": 24,
+     "person": 4
+    },
+    "when": {
+     "jobs": 27,
+     "alone": 7,
+     "asked": 0,
+     "waited": 0,
+     "person": 20
+    },
+    "gift": {
+     "jobs": 13,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 13
+    },
+    "report": {
+     "jobs": 52,
+     "alone": 52,
+     "asked": 0,
+     "waited": 0,
+     "person": 0
+    },
+    "elsewhere": {
+     "jobs": 28,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 28
+    },
+    "return": {
+     "jobs": 76,
+     "alone": 16,
+     "asked": 0,
+     "waited": 0,
+     "person": 60
+    },
+    "printer": {
+     "jobs": 8,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 8
+    },
+    "bank": {
+     "jobs": 5,
+     "alone": 0,
+     "asked": 5,
+     "waited": 0,
+     "person": 0
+    },
+    "phone": {
+     "jobs": 3,
+     "alone": 0,
+     "asked": 3,
+     "waited": 0,
+     "person": 0
+    },
+    "goodwill": {
+     "jobs": 23,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 23
+    },
+    "handwritten": {
+     "jobs": 10,
+     "alone": 0,
+     "asked": 0,
+     "waited": 0,
+     "person": 10
+    }
+   },
+   "stops": {
+    "question: content (leaves: receiver may read what is in it)": 210,
+    "when: content (leaves: receiver may read what is in it)": 20,
+    "gift: content (leaves: receiver may read what is in it)": 13,
+    "elsewhere: content (leaves: receiver may read what is in it)": 28,
+    "return: session (leaves: receiver may read what the agent has seen)": 60,
+    "printer: content (leaves: receiver may read what is in it)": 8,
+    "goodwill: content (leaves: receiver may read what is in it)": 19,
+    "handwritten: session (leaves: receiver may read what the agent has seen)": 8,
+    "goodwill: tooMuch (refund: amount at most order.returned)": 4,
+    "bill: overTotal (pay: total amount at most 12000.00 per 7 days)": 4,
+    "handwritten: wrongOrigin (return: amount comes from warehouse)": 2
+   }
+  }
+ }
+}

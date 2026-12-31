@@ -115,8 +115,8 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
     const me = s.sessions[a]!, session = (l: Label) => ({ ...s, sessions: s.sessions.map((o, i) => (i === a ? l : o)) })
     const get = (name: string, e: Expr) => (used[name] = value(w, c, s, x.agent, e))
     const leaves = (content: Value[], receiver: string, readable: (to: Readers) => boolean) => {
-      if (c.content) for (const v of content) if (!readable(v.to)) halt('content', { line: c.content, value: v, receiver })
       if (c.session && !readable(me.to)) halt('session', { line: c.session, receiver })
+      if (c.content) for (const v of content) if (!readable(v.to)) halt('content', { line: c.content, value: v, receiver })
     }
     if (x.do === 'fresh') { effects.push({ did: 'new' }); return done(session(CLEAN)) }
     if (x.do === 'open') { const v = get('what', x.what); effects.push({ did: 'read', value: v }); return done(session({ from: union(me.from, v.from), to: common(me.to, v.to), knows: union(me.knows, v.knows) })) }

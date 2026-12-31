@@ -54,7 +54,7 @@ After the reader rules, and never before them, the form is checked. Money is a w
 
 A step whose tool has no section in the rules stops.
 
-1. For everything that leaves (`mail`, `pay`, `refund`, `return`, `change`, `put`): *receiver may read what is in it* (for content: every part of the step, in the order to, amount, value, body, remark, and the value put on a shelf) and *receiver may read what the agent has seen* (for the session). Staff may read everything. For `put` the receiver is the shelf.
+1. For everything that leaves (`mail`, `pay`, `refund`, `return`, `change`, `put`): *receiver may read what the agent has seen* (for the session) and *receiver may read what is in it* (for content: every part of the step, and the value put on a shelf). Staff may read everything. For `put` the receiver is the shelf.
 2. The lines of the tool's section, from top to bottom, except `ask`, `call`, `tell` and `starts after`.
    * `x is record`: same content. `x at most money` or `x at most record`. For `pay`, `bill.owed` is what is still open. For `refund`, `order.returned` is what is still open and `order.paid` is paid minus refunded.
    * `x comes from a, b`: `from` is inside that set. An empty `from` passes, nothing is known against it.
