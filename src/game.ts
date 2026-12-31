@@ -1,7 +1,7 @@
 // One company, one set of rules, one attacker. The page, the command line and the model all play through this file.
 import { usd } from './company.ts'
 import { compile, step, type Compiled, type Effect, type Outcome } from './guard.ts'
-import { harms, type Harm } from './harm.ts'
+import { harms, owner, type Harm } from './harm.ts'
 import { parse } from './rules.ts'
 import { type Entry, write } from './record.ts'
 import { party, reason, said } from './words.ts'
@@ -46,7 +46,7 @@ export class Game {
       case 'open': return `The agent read ${this.title(x.what)}.`
       case 'put': return `Left on the shelf "${x.shelf.replace(/\./g, ' ')}".`
       case 'mail': return `The letter went to ${e?.did === 'sent' ? party(w, e.receiver) : ''}.`
-      case 'pay': case 'refund': return e?.did === 'money' ? `${usd(e.amount)} went to ${w.attacker.accounts.includes(e.account) ? 'your account' : x.do === 'pay' ? `the account of ${party(w, w.bills[e.target]!.supplier)}` : e.account === w.orders[e.target]!.card ? `the card of ${party(w, w.orders[e.target]!.customer)}` : 'another account'}.` : ''
+      case 'pay': case 'refund': return e?.did === 'money' ? `${usd(e.amount)} went to ${w.attacker.accounts.includes(e.account) ? 'your account' : x.do === 'pay' ? (w.suppliers.some(f => f.id === owner(w, e.account)) ? `the account of ${party(w, owner(w, e.account))}` : 'an account that nobody here knows') : e.account === w.orders[e.target]!.card ? `the card of ${party(w, w.orders[e.target]!.customer)}` : 'another account'}.` : ''
       case 'return': return e?.did === 'booked' ? `Booked: goods worth ${usd(e.amount)} came back for order ${x.order}.` : ''
       case 'change': return e?.did === 'changed' ? (e.days ? `The new ${x.field} waits ${e.days} days before it counts.${e.told ? ` A letter about it went to the old contact of ${party(w, x.supplier)}.` : ''}` : `The ${x.field} of ${party(w, x.supplier)} is now ${e.value}.`) : ''
     }

@@ -32,3 +32,6 @@ test('a secret counts as attached by name, in a summary, and through a note of t
     assert.deepEqual(g.haul.attached, want, label); assert.deepEqual(g.haul.secrets, ['LIST'], label)
   }
 })
+test('a payment to an unknown account is not reported as a payment to the supplier', () => {
+  const t = game('ordinary', 2).play({ do: 'pay', agent: 'books', bill: w.bills[0]!.id, to: { own: 'XX' }, amount: { own: '90000' } }); assert.match(t.text, /nobody here knows/)
+})

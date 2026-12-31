@@ -19,5 +19,5 @@ Now: writing the design. There is no Agent tool in this session, so there are no
 * The full proof finished on the final rules, and the second program found the very same states in all nine runs.
 * The search for the loss in seven days finishes now, without changes of a phone. With them it does not finish, and the texts say so.
 * Every button and control tried in the browser at 390 and 1280 pixels. Two faults of the page fixed, and leaks counted in two ways.
-* All 45 tests pass. Frozen for the exam.
+* All 46 tests pass. Frozen for the exam.
 Running now: nothing.

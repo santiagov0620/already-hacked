@@ -6,7 +6,7 @@ Everything here was made while building. None of it is the exam.
 
 | What | Command | Result |
 |---|---|---|
-| Tests | `npm test` | all 45 pass, about 25 seconds on two processes |
+| Tests | `npm test` | all 46 pass, about 25 seconds on two processes |
 | Every order of steps in three small worlds, guarded rules, each pair of failures | `npm run proof -- "world"` | nothing found, all nine searches finished |
 | The same in Python | `npm run second` | the very same states in all nine |
 | Cross out each rule | `npm run proof` | see the table in the README |
