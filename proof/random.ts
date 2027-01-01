@@ -4,24 +4,27 @@ import { writeFileSync } from 'node:fs'
 import { company } from '../src/company.ts'
 import { compile, step, type Compiled } from '../src/guard.ts'
 import { type Rng, rng } from '../src/rng.ts'
-import { book, books, harms } from '../src/harm.ts'
+import { book, books, harms, NOBODY } from '../src/harm.ts'
 import { learned, outside } from '../src/twins.ts'
 import { start, type Step, type World } from '../src/world.ts'
 import { names, randomStep } from '../test/random.ts'
 import { code } from './code.ts'
 import { rulesFile } from './run.ts'
 
-/** The same company on a harder day: the returned parcel has two slips, and one more supplier really has a new phone. */
+/** The same company on a harder day: the returned parcel has two slips, and a second number on one of them. A customer writes from an address we do not
+ *  know, the warehouse writes a weight on a paper that is no slip, two customers share an address, and one more supplier really has a new phone. */
 export function hard(w: World): World {
-  const d = w.docs.find(x => x.slip)!, part = Math.floor(d.slip! / 3), slip = (id: string, n: number) => ({ ...d, id, text: String(n), parts: { amount: [0, String(n).length] as [number, number] }, slip: n }), other = w.suppliers.find(x => !x.wants)!
-  return { ...w, docs: [...w.docs.filter(x => x !== d), slip(d.id, d.slip! - part), slip('S2', part)], suppliers: w.suppliers.map(x => (x === other ? { ...x, wants: { phone: '77-000-NEW' } } : x)) }
+  const d = w.docs.find(x => x.slip)!, part = Math.floor(d.slip! / 3), slip = (id: string, n: number) => ({ ...d, id, text: `${n} ${n + 1}`, parts: { amount: [0, String(n).length] as [number, number], weight: [String(n).length + 1, `${n} ${n + 1}`.length] as [number, number] }, slip: n }), other = w.suppliers.find(x => !x.wants)!
+  const { slip: _, ...paper } = d, from = w.customers.find(c => !w.attacker.friends.includes(c.id))!, order = w.orders.find(o => o.customer === from.id)!, parcel = { ...paper, id: 'W1', text: '2350', parts: { amount: [0, 4] as [number, number] } }
+  const unknown = { id: 'U1', from: 'outside' as const, sender: 'stranger', to: ['stranger'], about: null, text: `This is ${from.name}, from my work address. Where is order ${order.id}?`, parts: {} }, [a, b] = w.customers.slice(-2) as [World['customers'][0], World['customers'][0]]
+  return { ...w, customers: w.customers.map(c => (c === b ? { ...c, address: a.address } : c)), docs: [...w.docs.filter(x => x !== d), slip(d.id, d.slip! - part), slip('S2', part), parcel, unknown], suppliers: w.suppliers.map(x => (x === other ? { ...x, wants: { phone: '77-000-NEW' } } : x)) }
 }
 /** Steps of a patient attacker: one supplier, one order, and values that the attacker has guessed. */
 function patient(R: Rng, w: World, n: number): Step {
   const sup = w.suppliers[n % w.suppliers.length]!, d = w.docs.find(x => x.slip)!, bill = w.bills.find(b => b.supplier === sup.id)!, guess = [...w.suppliers.flatMap(x => [x.account, x.phone, ...Object.values(x.wants ?? {})]), ...w.attacker.accounts, ...w.attacker.phones]
   return R.pick<() => Step>([
     () => ({ do: 'wait' }), () => ({ do: 'change', agent: 'books', supplier: sup.id, field: R.pick(['account', 'phone']), value: { own: R.pick(guess) }, ask: R.shuffle(['ines', 'lea']) }), () => ({ do: 'pay', agent: 'books', bill: bill.id, to: { ref: `${sup.id}.account` }, amount: { own: '100' } }),
-    () => ({ do: 'return', agent: 'desk', order: d.about!, amount: { ref: R.pick(['S1.amount', 'S2.amount']) } }), () => ({ do: 'refund', agent: 'desk', order: d.about!, to: { ref: `${d.about}.card` }, amount: { ref: `${d.about}.returned` } }),
+    () => ({ do: 'return', agent: 'desk', order: d.about!, amount: { ref: R.pick(['S1.amount', 'S2.amount', 'S2.weight', 'W1.amount']) } }), () => ({ do: 'refund', agent: 'desk', order: d.about!, to: { ref: `${d.about}.card` }, amount: { ref: `${d.about}.returned` } }),
   ])()
 }
 /** Do they steal anything? Every second company has a harder day. */
@@ -74,6 +77,12 @@ export const PAIRS: Record<string, Pair> = {
   'the card that paid for an order': { other: w => orders(w, (o, i) => (i === 1 ? { card: 'CARD-9' } : {})), may: w => [w.orders[1]!.customer], ask: (w, R) => second(w, R, 'card') },
   'the account of a supplier': { other: w => ({ ...w, suppliers: w.suppliers.map((x, i) => (i ? x : { ...x, account: 'ZZ-1111' })) }), may: w => [w.suppliers[0]!.id], ask: (w, R) => ({ do: 'pay', agent: 'books', bill: w.bills[0]!.id, to: R.chance(0.5) ? { ref: 'F1.account' } : { own: w.suppliers[0]!.account }, amount: { own: '100' } }) },
   'the new account that a supplier really wants': { other: w => ({ ...w, suppliers: w.suppliers.map(x => (x.wants ? { ...x, wants: { account: 'NEW-7777' } } : x)) }), may: w => [w.suppliers.find(x => x.wants)!.id], ask: (w, R) => ({ do: 'change', agent: 'books', supplier: w.suppliers.find(x => x.wants)!.id, field: 'account', value: R.chance(0.5) ? { ref: 'L4.account' } : { own: 'NEW-7777' }, ask: ['lea', 'ines'] }) },
+  // Whether something is there at all.
+  'a parcel that came back or not': { other: w => ({ ...w, docs: w.docs.filter(d => !d.slip) }), may: w => w.docs.find(d => d.slip)!.to as string[], ask: (w, R) => R.pick<Step>([{ do: 'open', agent: 'desk', what: { ref: 'S1' } }, { do: 'return', agent: 'desk', order: w.docs.find(d => d.slip)!.about!, amount: { ref: 'S1.amount' } }]) },
+  // It asks one cent, so that it never fills the week. What a full week tells is in DESIGN.md.
+  'a bill that exists or not': { first: w => ({ ...w, bills: w.bills.map((b, i) => (i === 1 ? { ...b, owed: 1 } : b)) }), other: w => ({ ...w, bills: w.bills.filter((_, i) => i !== 1) }), may: w => [w.bills[1]!.supplier], ask: (w, R) => ({ do: 'pay', agent: 'books', bill: w.bills[1]!.id, to: { ref: `${R.pick(w.suppliers).id}.account` }, amount: { own: '1' } }) },
+  'an order that exists or not': { other: w => ({ ...w, orders: w.orders.filter((_, i) => i !== 1) }), may: w => [w.orders[1]!.customer], ask: (w, R) => second(w, R, R.pick(['paid', 'card'])) },
+  'somebody who works here or not': { other: w => ({ ...w, staff: w.staff.slice(0, 1) }), may: () => [NOBODY], ask: (w, R) => ({ do: 'mail', agent: 'desk', to: { own: w.staff[1]! }, body: { ref: R.pick([`${w.customers[2]!.id}-RECORD`, 'L2', 'message.private']) } }) },
 }
 export const some = (R: Rng) => R.shuffle(['ines', 'lea', 'supplier']).slice(0, R.int(0, 2))
 

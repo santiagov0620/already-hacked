@@ -11,12 +11,12 @@ import { compile } from '../src/guard.ts'
 import { parse, without, type Rules } from '../src/rules.ts'
 import { search } from '../src/search.ts'
 import { code } from './code.ts'
-import { asking, hidden, loss, money, returns, secrets, tiny, type Small } from '../src/small.ts'
+import { asking, hidden, letters, loss, money, returns, secrets, tiny, type Small } from '../src/small.ts'
 import { twins } from '../src/twins.ts'
 
 const here = (p: string) => new URL(p, import.meta.url)
 export const rulesFile = (name: string) => parse(readFileSync(here(`../rules/${name}.rules`), 'utf8'))
-const worlds = (): Small[] => [returns(), money(), secrets()]
+const worlds = (): Small[] => [returns(), letters(), money(), secrets()]
 
 /** Lines that are weakened and not crossed out. */
 export const WEAKER: [string, string, string][] = [
@@ -43,7 +43,7 @@ function work(j: Job): unknown {
       return done({ states: r.states, depth: r.depth, complete: r.complete, found: r.found, steps: asking(s.steps, c).length, digest: createHash('sha256').update(keys.sort().join('\n')).digest('hex'), withSymmetry: small.states, weight: small.weight })
     }
     case 'needed': return done({ ...needed(worlds(), c), holes: check(rulesOf(j)).map(h => ({ at: h.at, kind: h.kind, text: h.text })) })
-    case 'week': return done(week(j.phones ? money() : loss(), c, j.most ?? 1200000, 7, j.phones ? 1_500_000 : 1_000_000))
+    case 'week': return done(week(loss(j.phones), c, j.most ?? 1200000, 7, j.phones ? 1_500_000 : 1_000_000))
     case 'twins': {
       // One world, or all of them until one lets a message out.
       const runs: ({ world: string } & ReturnType<typeof twins>)[] = []

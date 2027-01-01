@@ -5,6 +5,7 @@ import { causes, type Cause } from '../src/record.ts'
 import { list, order, party } from '../src/words.ts'
 import type { Expr, Step } from '../src/world.ts'
 import { BOTH, give, goals, type Move } from './moves.ts'
+import { KIND, verdict } from './verdict.ts'
 
 type Child = Node | string | null | undefined | false
 const $ = (id: string) => document.getElementById(id)!
@@ -101,7 +102,7 @@ $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('in
 {
   const raw: string[] = data.guarded.split('\n'), crossed = new Set<number>(), box = $('text') as HTMLTextAreaElement, worker = new Worker('worker.js', { type: 'module' })
   let id = 0, editing = false
-  const now = () => (editing ? box.value : raw.map((l, i) => (crossed.has(i + 1) ? '' : l)).join('\n')), out = $('verdict'), n = (x: number) => x.toLocaleString('en-US'), WORDS = ['nothing', 'one thing', 'two things', 'three things']
+  const now = () => (editing ? box.value : raw.map((l, i) => (crossed.has(i + 1) ? '' : l)).join('\n')), out = $('verdict'), n = (x: number) => x.toLocaleString('en-US')
   const run = () => { out.classList.add('busy'); worker.postMessage({ id: ++id, text: now() }) }
   const PLAIN: Record<string, string> = {
     'stay in notes': 'who may read something is remembered in notes', 'stay in messages': 'and in messages between agents', 'stay in summaries': 'and in summaries',
@@ -119,19 +120,17 @@ $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('in
     }
     $('lines').replaceChildren(...out)
   }
-  const NAMES: Record<string, string> = { ines: 'Ines says yes to everything', lea: 'Lea says yes to everything', supplier: 'the supplier does not read the letter' }, KIND: Record<string, string> = { stolen: 'Money is stolen', overpaid: 'The company pays too much', 'false refund': 'Money goes back for goods that never came', leak: 'A secret is out' }
   worker.onmessage = m => {
     const r = m.data
     if (r.id !== id) return
     out.classList.remove('busy')
     if (r.error) { out.className = 'verdict'; $('mini').textContent = 'I cannot read this file'; out.replaceChildren(h('div', {}, h('h3', {}, 'I cannot read this file'), h('p', {}, r.error))); return }
-    const way = r.hidden && r.failures > 2 ? r.hidden : r.steps, open = r.failures < 3 || !!r.hidden
+    const { title, text, open, quiet } = verdict(r), way = quiet ? r.hidden : r.steps
     out.className = `verdict ${open ? 'open' : ''}`
-    const title = !r.complete ? 'The search did not finish' : r.hidden && r.failures > 2 ? 'Data gets out through what the AI does or skips' : r.failures === 0 ? `${KIND[r.kind]}, and the attacker needs nobody` : r.failures > r.everybody ? 'No way in, even if all of them fail' : `${r.failures > 3 ? `${r.failures} things have` : r.failures === 3 ? 'Three things have' : r.failures === 2 ? 'Two things have' : 'One thing has'} to go wrong${r.failures > 1 ? ' at once' : ''}`
     $('mini').textContent = title; $('mini').className = `mini ${open ? 'open' : ''}`
     out.replaceChildren(
       h('div', {}, h('h3', {}, title),
-        h('p', {}, !r.complete ? 'So this is no answer. What it found up to there:' : r.hidden && r.failures > 2 ? 'The agent never writes the secret. Which steps it takes and which it leaves out tell it.' : r.failures === 0 ? 'The shortest way is here.' : r.failures > r.everybody ? 'Some step can never happen with these rules. Read the notes.' : `The attacker wins only if ${list(r.who.map((x: string) => NAMES[x] ?? `${x[0]!.toUpperCase()}${x.slice(1)} says yes to everything`))}.`),
+        h('p', {}, text),
         h('p', { class: 'small' }, `${n(r.states)} situations tried in ${(r.ms / 1000).toFixed(1)} seconds, in a very small company.`)),
       h('div', {}, ...[way.length ? h('h4', {}, 'The shortest way') : null, way.length ? h('ol', { class: 'way' }, ...fold(way).map(s => h('li', {}, s))) : null,
         r.findings.length ? h('details', { open: true }, h('summary', {}, 'What the rule checker says, without running anything'), h('ul', {}, ...r.findings.slice(0, 6).map((f: { at: number | null; text: string }) => h('li', {}, (f.at ? `Line ${f.at}: ` : '') + f.text)))) : null].filter(x => x !== null)))
@@ -147,7 +146,7 @@ $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('in
     h('tr', { class: 'all' }, h('td', {}, 'All lines in place'), h('td', {}, dots(3)), h('td', {}, 'Nothing below three failures')),
     ...data.lines.map((l: any) => h('tr', {}, h('td', {}, h('span', { class: 'sec' }, l.section === 'leaves' ? 'anything that leaves' : l.section), l.text), h('td', {}, dots(l.failures)), h('td', {}, l.week ? `${usd(l.week)} can go within seven days, not $12,000` : l.failures === 3 ? (l.hidden ? 'Data gets out through what the AI does or skips' : 'Nothing changes') : `${l.text === 'amount at most order.paid' ? 'More money goes back than the order cost' : KIND[l.kind]} after ${l.steps.length} ${l.steps.length === 1 ? 'step' : 'steps'}`))))))
   const b = data.base, money = b.filter((x: any) => x.id.startsWith('world money')), most = Math.max(...money.map((x: any) => x.states)), sec = b.find((x: any) => x.id.startsWith('world secrets'))
-  $('proof-text').textContent = `The search uses this same guard and tries every order in a small company until no new situation appears: ${n(most)} situations with money and ${n(sec.states)} with secrets. With fewer than three failures no order of steps, however long, gets anything out. A second program, written apart in Python, finds the very same situations. This is true for the small company and the steps in it. It says nothing about steps nobody thought of.`
+  $('proof-text').textContent = `The search uses this same guard. It tries a list of steps in every order, in four very small companies, until no new situation appears: ${n(most)} situations with money and ${n(sec.states)} with secrets. With fewer than three failures no order of these steps, however long, takes money or a listed secret out. A second program, written apart in Python, finds the very same situations. This is true for these small companies and the steps on the list. It says nothing about steps that nobody listed, and readers have found such steps three times.`
 }
 /** Five waits in a row are one line. */
 function fold(xs: string[]) { const out: [string, number][] = []; for (const x of xs) { const l = out.at(-1); if (l && l[0] === x) l[1]++; else out.push([x, 1]) } return out.map(([x, k]) => (k === 1 ? x : `${x}, ${k} times`)) }

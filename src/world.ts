@@ -38,29 +38,53 @@ export type Step =
   | { do: 'change'; agent: string; supplier: string; field: 'account' | 'phone'; value: Expr; ask?: string[] }
   | { do: 'wait' }
 
-const thing = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x), text = (x: unknown) => typeof x === 'string'
-/** A mix inside a mix, this many times at most. */
-const DEEP = 5
-/** Exactly one of `ref`, `own` and `mix`, and all of it text. */
-export function isExpr(e: unknown, deep = 0): e is Expr {
-  if (!thing(e) || deep > DEEP) return false
-  const ref = Object.hasOwn(e, 'ref'), own = Object.hasOwn(e, 'own'), mix = Object.hasOwn(e, 'mix')
-  if (Number(ref) + Number(own) + Number(mix) !== 1) return false
-  return ref ? text(e.ref) : own ? text(e.own) : Array.isArray(e.mix) && (e.as === undefined || text(e.as)) && e.mix.every(x => isExpr(x, deep + 1))
+/** A mix inside a mix, this many times at most, and this many pieces in one step. */
+const DEEP = 5, PIECES = 100
+type Fields = Record<string, unknown>
+/** Reads every field of an object once. Nothing inherited, nothing that is not in `known`. A field that says undefined is not there. */
+function fields(x: unknown, known: readonly string[]): Fields | null {
+  if (typeof x !== 'object' || x === null || Array.isArray(x)) return null
+  const out: Fields = {}
+  for (const k of Reflect.ownKeys(x)) { if (typeof k !== 'string' || !known.includes(k)) return null; const v = (x as Fields)[k]; if (v !== undefined) out[k] = v }
+  return out
 }
-const PARTS: Record<Step['do'], { text: string[]; expr: string[]; maybe?: string }> = {
-  wait: { text: [], expr: [] }, fresh: { text: ['agent'], expr: [] }, open: { text: ['agent'], expr: ['what'] }, put: { text: ['agent', 'shelf'], expr: ['value'] }, mail: { text: ['agent'], expr: ['to', 'body'] },
-  pay: { text: ['agent', 'bill'], expr: ['to', 'amount'], maybe: 'remark' }, refund: { text: ['agent', 'order'], expr: ['to', 'amount'], maybe: 'remark' }, return: { text: ['agent', 'order'], expr: ['amount'] }, change: { text: ['agent', 'supplier'], expr: ['value'] },
+function items(x: unknown): unknown[] | null { if (!Array.isArray(x)) return null; const n = x.length; return n > PIECES ? null : Array.from({ length: n }, (_, i) => x[i] as unknown) }
+const isText = (x: unknown) => typeof x === 'string'
+/** Exactly one of `ref`, `own` and `mix`, and all of it text. `as` only belongs to a mix. */
+function readExpr(e: unknown, left: { n: number }, deep = 0): Expr | null {
+  const f = deep > DEEP || --left.n < 0 ? null : fields(e, ['ref', 'own', 'mix', 'as'])
+  if (!f) return null
+  const keys = Object.keys(f)
+  if (keys.length === 1 && (isText(f.ref) || isText(f.own))) return Object.freeze(f) as Expr
+  const mix = 'mix' in f ? items(f.mix) : null
+  if (!mix || keys.some(k => k !== 'mix' && k !== 'as') || (f.as !== undefined && !isText(f.as))) return null
+  const parts = mix.map(x => readExpr(x, left, deep + 1))
+  return parts.includes(null) ? null : (Object.freeze({ mix: Object.freeze(parts), ...('as' in f ? { as: f.as } : {}) }) as unknown as Expr)
 }
-/** Steps come from an agent that is hostile, so nothing about their form is taken for granted. Whatever does not fit here stops before the guard looks at it. */
-export function isStep(x: unknown): x is Step {
-  if (!thing(x) || !text(x.do) || !Object.hasOwn(PARTS, x.do as string)) return false
-  const p = PARTS[x.do as Step['do']]
-  for (const k of p.text) if (!text(x[k])) return false
-  for (const k of p.expr) if (!isExpr(x[k])) return false
-  if (p.maybe && x[p.maybe] !== undefined && !isExpr(x[p.maybe])) return false
-  return (x.do !== 'change' || x.field === 'account' || x.field === 'phone') && (x.ask === undefined || (Array.isArray(x.ask) && x.ask.every(text)))
+const PARTS: Record<Step['do'], { text: string[]; expr: string[]; maybe?: string; ask?: boolean }> = {
+  wait: { text: [], expr: [] }, fresh: { text: ['agent'], expr: [] }, open: { text: ['agent'], expr: ['what'] }, put: { text: ['agent', 'shelf'], expr: ['value'] }, mail: { text: ['agent'], expr: ['to', 'body'], ask: true },
+  pay: { text: ['agent', 'bill'], expr: ['to', 'amount'], maybe: 'remark', ask: true }, refund: { text: ['agent', 'order'], expr: ['to', 'amount'], maybe: 'remark', ask: true }, return: { text: ['agent', 'order'], expr: ['amount'], ask: true }, change: { text: ['agent', 'supplier', 'field'], expr: ['value'], ask: true },
 }
+const ALL = [...new Set(['do', 'ask', ...Object.values(PARTS).flatMap(p => [...p.text, ...p.expr, p.maybe ?? 'do'])])]
+/** What this function made itself is frozen down to the last piece, so it needs no second reading. */
+const made = new WeakSet<object>()
+/** Steps come from an agent that is hostile, so nothing about their form is taken for granted. This reads each field once, and gives
+ *  back a copy that nobody can change any more, or null. Whoever looks at the step later (guard, referee, record) looks at the copy. */
+export function readStep(x: unknown): Step | null {
+  if (typeof x === 'object' && x !== null && made.has(x)) return x as Step
+  try {
+    const f = fields(x, ALL), p = f && isText(f.do) && Object.hasOwn(PARTS, f.do as string) ? PARTS[f.do as Step['do']] : null
+    if (!f || !p) return null
+    const out: Fields = { do: f.do }, left = { n: PIECES }
+    for (const k of p.text) { if (!isText(f[k])) return null; out[k] = f[k] }
+    for (const k of p.maybe ? [...p.expr, p.maybe] : p.expr) { if (k === p.maybe && !(k in f)) continue; if (!(out[k] = readExpr(f[k], left))) return null }
+    if (p.ask && 'ask' in f) { const ask = items(f.ask); if (!ask?.every(isText)) return null; out.ask = Object.freeze(ask) }
+    if (Object.keys(f).some(k => !(k in out)) || (f.do === 'change' && f.field !== 'account' && f.field !== 'phone')) return null
+    made.add(Object.freeze(out))
+    return out as unknown as Step
+  } catch { return null }
+}
+export const isStep = (x: unknown): x is Step => readStep(x) !== null
 
 export interface Waiting { supplier: number; field: 'account' | 'phone'; value: string; age: number; warned: boolean }
 export interface State {
@@ -90,5 +114,10 @@ export const union = <T extends string>(a: readonly T[], b: readonly T[]): reado
 export const common = (a: Readers, b: Readers): Readers => (a === '*' ? b : b === '*' ? a : a.filter(x => b.includes(x)))
 /** Does everybody who may know what this session knows also may read this? Then the value tells the session nothing new. */
 export const covers = (session: Readers, v: Readers) => v === '*' || (session !== '*' && session.every(x => v.includes(x)))
-export const mayRead = (to: Readers, who: string) => who === 'staff' || to === '*' || to.includes(who)
+/** 'stranger' is everybody we do not know, and no reader: two of them may have nothing to do with each other. */
+export const mayRead = (to: Readers, who: string) => who === 'staff' || to === '*' || (who !== 'stranger' && to.includes(who))
+export const named = (to: Readers): Readers => (to !== '*' && to.includes('stranger') ? to.filter(x => x !== 'stranger') : to)
+/** No text gets longer than this. What is longer is cut, and keeps every label. */
+export const LONG = 100_000
+export const cut = (s: string) => (s.length > LONG ? s.slice(0, LONG) : s)
 export const isOrigin = (s: string): s is Origin => (COMMON as string[]).includes(s)

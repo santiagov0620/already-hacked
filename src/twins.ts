@@ -2,7 +2,7 @@
 // differently in the two copies only after they learned something that differs. If people outside can ever tell the copies
 // apart, a secret got out, even if no secret text was ever sent: through an order of payments, a refusal or a silence.
 import { step, type Compiled, type Effect, type Outcome } from './guard.ts'
-import { mailbox, owner, rings } from './harm.ts'
+import { mailbox, rings, taker } from './harm.ts'
 import { happened, reason, said } from './words.ts'
 import { swap, written } from './search.ts'
 import { asking, type Small } from './small.ts'
@@ -16,7 +16,7 @@ export interface TwinResult { pairs: number; depth: number; complete: boolean; f
 export const outside = (w: World, r: Outcome, may: readonly string[] = []) => {
   const see = (who: string) => who !== 'staff' && !may.includes(who)
   return JSON.stringify(r.effects.flatMap((e: Effect) =>
-    e.did === 'sent' ? (see(mailbox(w, e.address)) ? [['mail', e.address, e.body.content]] : []) : e.did === 'money' ? (see(owner(w, e.account)) ? [[e.kind, e.account, e.amount, e.remark?.content ?? null]] : []) : e.did === 'changed' && e.told !== null ? (see(rings(w, e.told)) ? [['letter', e.told, e.value]] : []) : e.did === 'cancelled' || e.did === 'inForce' ? (see(w.suppliers[e.supplier]!.id) ? [[e.did, w.suppliers[e.supplier]!.id, e.value]] : []) : []))
+    e.did === 'sent' ? (see(mailbox(w, e.address)) ? [['mail', e.address, e.body.content]] : []) : e.did === 'money' ? (see(taker(w, e)) ? [[e.kind, e.account, e.amount, e.remark?.content ?? null]] : []) : e.did === 'changed' && e.told !== null ? (see(rings(w, e.told)) ? [['letter', e.told, e.value]] : []) : e.did === 'cancelled' || e.did === 'inForce' ? (see(w.suppliers[e.supplier]!.id) ? [[e.did, w.suppliers[e.supplier]!.id, e.value]] : []) : []))
 }
 /** What the agent learns from a step: every sentence it gets back, and what it read. The same sentences as on the page. */
 export const learned = (w: World, x: Step, r: Outcome) => JSON.stringify([r.ok, r.stop && [r.stop.line?.at ?? 0, reason(w, r.stop, x)], r.ok && happened(w, x, r), r.answers.map(a => said(w, a, x)), r.effects.flatMap(e => (e.did === 'read' ? [e.value.content] : []))])

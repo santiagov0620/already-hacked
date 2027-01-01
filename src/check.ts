@@ -16,7 +16,8 @@ const cap = (r: Rules) => Math.min(Infinity, ...r.lines.map(l => (l.is === 'ques
 
 /** How many people must fail before a wrong step of this kind gets its yes. `sees` is false when the card cannot show what is wrong. */
 function people(r: Rules, s: Section, sees: boolean): number {
-  const all = asks(r, s).filter(l => l.over === null)
+  // The attacker takes one cent at a time, so a question above some amount is never asked. Above nothing it always is.
+  const all = asks(r, s).filter(l => !l.over)
   if (!all.length) return 0
   // The smallest group of people that satisfies every line. One person can count for several lines.
   const groups = r.people.reduce<Person[][]>((a, p) => [...a, ...a.map(x => [...x, p])], [[]]).filter(g => all.every(l => g.filter(p => l.roles.includes(p.role)).length >= l.people))
@@ -29,7 +30,10 @@ function people(r: Rules, s: Section, sees: boolean): number {
 
 export interface Strength { stolen: number; falseRefund: number; leak: number; hidden: boolean; /** The easiest way for each. */ how: string }
 export function strength(r: Rules): Strength {
-  const on = (s: Section) => r.sections.includes(s), stays = (where: string) => has(r, 'labels', l => l.is === 'stay' && l.where === where), reads = (what: string) => has(r, 'leaves', l => l.is === 'receiver' && l.reads === what)
+  // A limit of nothing closes the whole section. Any other limit only makes the attacker take more steps.
+  const some = (s: Section) => r.sections.includes(s) && !has(r, s, l => (l.is === 'most' || l.is === 'total') && l.cents === 0)
+  // Where a refund needs goods that came back and nothing can ever be booked as back, there is no refund.
+  const on = (s: Section) => some(s) && (s !== 'refund' || !has(r, s, l => l.is === 'mostRecord' && l.as === 'order.returned') || (some('return') && people(r, 'return', false) < NEVER)), stays = (where: string) => has(r, 'labels', l => l.is === 'stay' && l.where === where), reads = (what: string) => has(r, 'leaves', l => l.is === 'receiver' && l.reads === what)
   const change = (s: 'change account' | 'change phone') => (on(s) ? people(r, s, !!has(r, s, l => l.is === 'call')) + (has(r, s, l => l.is === 'tell') && has(r, s, l => l.is === 'after' && l.days > 0) ? 1 : 0) : NEVER)
   const ways: [number, string][] = []
   if (on('pay')) {

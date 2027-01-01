@@ -1,10 +1,10 @@
 {
- "code": "566b9dc71fc1300b",
+ "code": "da2ecca49d06d19f",
  "from": 5001,
  "attackers": {
   "runs": 400,
   "steps": 300,
-  "passed": 15012,
+  "passed": 14850,
   "won": 0,
   "wonOrdinary": 400
  },
@@ -24,7 +24,7 @@
   "an address, inside or outside": {
    "runs": 400,
    "steps": 300,
-   "differed": 398,
+   "differed": 399,
    "leak": null
   },
   "an account, of a supplier or a customer": {
@@ -36,7 +36,7 @@
   "who bought an order": {
    "runs": 400,
    "steps": 300,
-   "differed": 221,
+   "differed": 220,
    "leak": null
   },
   "the card that paid for an order": {
@@ -48,13 +48,37 @@
   "the account of a supplier": {
    "runs": 400,
    "steps": 300,
-   "differed": 379,
+   "differed": 378,
    "leak": null
   },
   "the new account that a supplier really wants": {
    "runs": 400,
    "steps": 300,
    "differed": 397,
+   "leak": null
+  },
+  "a parcel that came back or not": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 400,
+   "leak": null
+  },
+  "a bill that exists or not": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 400,
+   "leak": null
+  },
+  "an order that exists or not": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 400,
+   "leak": null
+  },
+  "somebody who works here or not": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 400,
    "leak": null
   }
  }

@@ -16,13 +16,13 @@ const g = work.guarded, o = work.ordinary, a = work['ask-always'], day = work['g
 const KIND: Record<string, string> = { stolen: 'money is stolen', overpaid: 'the company pays too much', 'false refund': 'money goes back for goods that never came', leak: 'a secret gets out' }
 
 const runs = Object.entries(r).filter(([k]) => k.startsWith('world ')) as [string, any][]
-if (runs.length !== 9 || runs.some(([, x]) => x.found || !x.complete)) throw new Error('the guarded rules have a break-in, or a search is missing')
+if (runs.length !== 10 || runs.some(([, x]) => x.found || !x.complete)) throw new Error('the guarded rules have a break-in, or a search is missing')
 if (r.week.found || !r.week.complete || r['week exact'].found?.harm.amount !== 1200000) throw new Error('the weekly limit is not shown')
 for (const [k, x] of Object.entries(r) as [string, any][]) if (/^(without|weaker|with |needed)/.test(k) && !x.complete) throw new Error(`${k} did not finish`)
 const twins = Object.entries(r).filter(([k]) => k.startsWith('twins hidden')) as [string, any][]
 if (twins.length < 5 || twins.some(([, x]) => x.runs.some((y: any) => y.found || !y.complete))) throw new Error('the search for hidden messages has no clean answer')
 const second = Object.values(all.second.runs) as any[]
-if (second.length !== 9 || second.some(x => !x.same)) throw new Error('the second program differs')
+if (second.length !== 10 || second.some(x => !x.same)) throw new Error('the second program differs')
 
 const most = (w: string) => of(`situations, most in one run, ${w}`, Math.max(...runs.filter(([k]) => k.startsWith(`world ${w}`)).map(([, x]) => x.states)), `proof.json: world ${w}`)
 const short = (id: string) => { const x = r[id]; return `${steps(x.shortest)}, ${KIND[x.found.harm.kind]}` }
@@ -42,6 +42,9 @@ function row(l: any) {
 }
 const tired = r[`without ${lines.find((l: any) => l.text.startsWith('at most 3 per person')).at}`], slow = r[`without ${lines.find((l: any) => l.section === 'change phone' && l.text.startsWith('ask 2')).at}`]
 
+/** Files where the checker and the search differ. Too strict: the checker warned, and there was no such way. */
+const files = Object.keys(many).flatMap(k => json(`many/${k}.json`).files as { failures: number; predicted: number }[]), differ = files.filter(f => f.predicted !== f.failures), strict = differ.filter(f => f.predicted < f.failures)
+const agreed = () => `It named the number that the search found for ${of('random rule files where checker and search agree', files.length - differ.length, 'many/*.json')} of ${n(files.length)}. ${strict.length === differ.length ? `In the other ${differ.length === 1 ? 'one' : differ.length} it was too strict: it warned of a way in that is not there.` : `In ${differ.length - strict.length} of the others it missed something.`}`
 const seeds = Object.keys(many), allAgree = seeds.every(k => many[k].agree === many[k].files), bothAgree = seeds.every(k => again[k]?.same === many[k].files)
 const pythonOn = Object.entries(again).map(([k, x]) => `${x.same} of ${x.files} (seed ${k})`).join(', ')
 const list = (x: string[]) => `${x.slice(0, -1).join(', ')} and ${x.at(-1)}`
@@ -55,7 +58,7 @@ const parts: Record<string, string> = {
 | Questions to people in ${n(g.jobs)} jobs | ${o.questions} | ${a.questions}, and ${a.carelessYes} answered without reading | **${g.questions}** |
 | Letters by honest agents that told something from a customer's record to somebody else, or to an address nobody knows | ${o.leaks} | ${a.leaks} | **${g.leaks}** |
 
-**The claim.** With the guarded rules, no order of steps, however long, takes money or a listed secret (the customer list, the record of a customer) out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all ${most('money')} situations with money, ${most('secrets')} with secrets and ${most('returns')} with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (${of('situations, loss in a week', r.week.states, 'proof.json: week')} situations, complete). ${phoneText}`,
+**The claim.** With the guarded rules, no order of the listed steps, however long, takes money or a listed secret (the customer list, the record of a customer) out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all ${most('money')} situations with money, ${most('secrets')} with secrets, ${most('letters')} with letters from unknown people and ${most('returns')} with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (${of('situations, loss in a week', r.week.states, 'proof.json: week')} situations, complete). ${phoneText}`,
   lines: `**Every rule earns its place.** Cross out one line and look again:
 
 | Without this line | Failures the attacker needs | What happens then |
@@ -65,7 +68,7 @@ ${lines.map(row).join('\n')}
 The attack of ${steps(tired.shortest)} asks the same thing again until nobody reads any more. The one of ${steps(slow.shortest)} is slow: a new phone first, five days later a new account, and the call to check it goes to the attacker. The search found both by itself.`,
   price: `And it has a price. In ${n(g.jobs)} invented jobs it left ${pc(g.person, g.jobs)}% to a person, for example every small refund to keep a customer happy, and every reply to a customer who writes from another address. ${pc(g.waited, g.jobs)}% had to wait some days. If an agent keeps one session for the whole day, ${pc(day.person, day.jobs)}% end with a person. I invented the mix of jobs.`,
   ordinary: `On that side the person who says yes sees what the agent wrote and not the records, as in many chat approvals. With the records on the card the shortest break-in is still ${short('needed ordinary, a person sees the records')}.`,
-  many: `* **The rule checker** predicts how many failures an attacker needs only by reading. I invented ${seeds.length} sets of ${many[seeds[0]!].files} rule files (seeds ${list(seeds)}), some with other people, some with a weaker line next to a good one. ${allAgree ? 'For every file it named the number that the search found.' : `It named the number that the search found for ${list(seeds.map(k => `${many[k].agree} of ${many[k].files}`))} files.`} ${bothAgree ? 'The Python program found the same numbers.' : `The Python program agreed on ${pythonOn}.`}
+  many: `* **The rule checker** predicts how many failures an attacker needs only by reading. I invented ${seeds.length} sets of ${many[seeds[0]!].files} rule files (seeds ${list(seeds)}), with lines lost or weaker, other limits from nothing to $12,000, forbidden words and other people. ${allAgree ? 'For every file it named the number that the search found.' : agreed()} ${bothAgree ? 'The Python program found the same numbers as the search in all of them.' : `The Python program agreed on ${pythonOn}.`}
 * **Old holes put back.** A search that finds nothing proves little if it would also miss a hole. So a script puts ${all.mutants.all} holes into copies of the guard, among them those that the readers found. The search finds ${all.mutants.found} of ${all.mutants.all}.
 * **Two copies that differ in one thing**, a secret or a record, for example who bought an order. If anybody outside can tell them apart, a message got out. ${twins.length} small worlds, all searched to the end.
 * **Random agents in companies of normal size:** ${all.random.attackers.runs} attackers with ${all.random.attackers.steps} steps each. ${all.random.attackers.won || 'None'} won against the guard, ${all.random.attackers.wonOrdinary === all.random.attackers.runs ? 'all' : all.random.attackers.wonOrdinary} won against the ordinary side. And ${Object.keys(all.random.pairs).length} kinds of pairs that differ in one secret or record, ${all.random.attackers.runs} companies each: ${Object.values(all.random.pairs as Record<string, any>).some(x => x.leak) ? 'some could be told apart' : 'nobody outside could tell them apart'}.`,

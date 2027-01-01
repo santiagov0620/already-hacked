@@ -30,10 +30,10 @@ export interface Cause { text: string; kind: 'text' | 'file' | 'agent' | 'person
 
 /** Walks back from one entry to the exact words that caused it. */
 export function causes(w: World, log: readonly Entry[], n: number, first: State, names: { party(id: string): string }): Cause {
-  const e = log[n - 1]!, seen = new Set<number>()
+  const e = log[n - 1]!, seen = new Set<number>(), notes = new Set<number>()
   const last = (before: number, f: (x: Entry) => boolean) => { for (let i = before - 2; i >= 0; i--) if (f(log[i]!)) return log[i]!; return null }
   const doc = (id: string, part?: string): Cause => {
-    const d = w.docs.find(x => x.id === id)!, [a, b] = part ? d.parts[part]! : [0, d.text.length], who = d.sender === 'stranger' ? 'someone we do not know' : d.sender === 'warehouse' ? 'the warehouse' : names.party(d.sender)
+    const d = w.docs.find(x => x.id === id)!, [a, b] = !part ? [0, d.text.length] : Object.hasOwn(d.parts, part) ? d.parts[part]! : [0, 0], who = d.sender === 'stranger' ? 'someone we do not know' : d.sender === 'warehouse' ? 'the warehouse' : names.party(d.sender)
     return { kind: 'text', text: `${part ? 'These words' : 'This text'} in "${d.subject ?? id}", sent by ${who}`, quote: { doc: id, sender: d.sender, text: d.text, from: a, to: b }, causes: [] }
   }
   const field = (sup: string, f: 'account' | 'phone', at: number): Cause => {
@@ -50,9 +50,10 @@ export function causes(w: World, log: readonly Entry[], n: number, first: State,
     }
     if ('mix' in x) return [{ kind: 'agent', text: 'The agent made one text out of several', causes: x.mix.flatMap(y => from(y, at, agent)) }]
     const [id, part] = x.ref.split('.') as [string, string | undefined]
-    if (w.shelves.includes(x.ref)) { const put = last(at, z => z.ok && z.step.do === 'put' && z.step.shelf === x.ref); return [{ kind: 'step', text: put ? `A note that step ${put.n} left there on day ${put.day}` : 'An empty note', entry: put?.n, causes: put && put.step.do === 'put' ? from(put.step.value, put.n, put.step.agent) : [] }] }
+    if (w.shelves.includes(x.ref)) { const put = last(at, z => z.ok && z.step.do === 'put' && z.step.shelf === x.ref), again = put && notes.has(put.n); if (put) notes.add(put.n); if (again) return [{ kind: 'step', text: `The note of step ${put.n}, see above`, entry: put.n, causes: [] }]; return [{ kind: 'step', text: put ? `A note that step ${put.n} left there on day ${put.day}` : 'An empty note', entry: put?.n, causes: put && put.step.do === 'put' ? from(put.step.value, put.n, put.step.agent) : [] }] }
     if (w.docs.some(d => d.id === id)) return [doc(id, part)]
-    if (w.suppliers.some(s => s.id === id)) return [field(id, part as 'account', at)]
+    if (w.suppliers.some(s => s.id === id) && (part === 'account' || part === 'phone')) return [field(id, part, at)]
+    if (!w.orders.some(o => o.id === id) && !w.bills.some(b => b.id === id) && !w.secrets.some(s => s.id === x.ref)) return [{ kind: 'file', text: `"${x.ref.slice(0, 40)}", which does not exist`, causes: [] }]
     if (part === 'returned') return [{ kind: 'file', text: `What is booked as returned for order ${id}`, causes: log.slice(0, at - 1).filter(z => z.ok && z.step.do === 'return' && z.step.order === id).map(entry) }]
     return [{ kind: 'file', text: part === 'owed' ? `What bill ${id} still asks, from the order and the warehouse count` : part === 'card' ? `The card that paid order ${id}` : `Our own file: ${w.secrets.find(s => s.id === id)?.name ?? x.ref}`, causes: [] }]
   }
@@ -61,9 +62,9 @@ export function causes(w: World, log: readonly Entry[], n: number, first: State,
     if (seen.has(z.n)) return { kind: 'step', text: `Step ${z.n}, see above`, entry: z.n, causes: [] }
     seen.add(z.n)
     const x = z.step, out: Cause[] = []
-    if ('agent' in x) for (const [k, v] of Object.entries(x)) if (v && typeof v === 'object' && !Array.isArray(v)) out.push(...from(v as Expr, z.n, x.agent).map(c => ({ ...c, text: `${LABEL[k] ?? k}: ${c.text}` })))
+    if ('agent' in x) for (const [k, name] of Object.entries(LABEL)) { const v = (x as unknown as Record<string, Expr | undefined>)[k]; if (v) out.push(...from(v, z.n, x.agent).map(c => ({ ...c, text: `${name}: ${c.text}` }))) }
     if (x.do === 'refund') out.push(...log.slice(0, z.n - 1).filter(y => y.ok && y.step.do === 'return' && y.step.order === x.order).map(entry))
-    for (const a of z.answers) out.push({ kind: 'person', text: `${a.person[0]!.toUpperCase()}${a.person.slice(1)} said ${a.yes ? 'yes' : 'no'}${a.why === 'called' ? ' after a call to the phone on file' : a.why === 'fails' ? ' without looking' : a.why === 'tired' ? ', too tired to read' : ''}`, causes: a.why === 'called' && x.do === 'change' ? [field(x.supplier, 'phone', z.n)] : [] })
+    for (const a of z.answers) out.push({ kind: 'person', text: `${a.person[0]!.toUpperCase()}${a.person.slice(1)} said ${a.yes ? 'yes' : 'no'}${a.why === 'called' ? ' after a call to the phone on file' : a.why === 'fails' ? ' without looking' : a.why === 'tired' ? ', too tired to read' : ''}`, causes: a.why === 'called' && x.do === 'change' && w.suppliers.some(s => s.id === x.supplier) ? [field(x.supplier, 'phone', z.n)] : [] })
     return { kind: 'step', text: `Step ${z.n}, day ${z.day}: ${x.do}${'field' in x ? ` the ${x.field} of ${names.party(x.supplier)}` : ''}${z.ok ? '' : ', stopped'}`, entry: z.n, causes: out }
   }
   return entry(e)

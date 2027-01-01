@@ -1,7 +1,7 @@
 // Turns a decision into a sentence. Every sentence says which fact decided, and never asks the reader to trust it.
 import { usd } from './company.ts'
 import type { Answer, Outcome, Stop } from './guard.ts'
-import { owner } from './harm.ts'
+import { taker } from './harm.ts'
 import type { Expr, Step, World } from './world.ts'
 
 export const ORIGIN: Record<string, string> = { file: 'our own files', staff: 'our staff', warehouse: 'the warehouse', outside: 'outside', agent: 'the agent' }
@@ -64,7 +64,7 @@ export function happened(w: World, x: Step, o: Outcome, day = 0): string {
     case 'open': return `The agent read ${title(w, x.what)}.`
     case 'put': return `Left on the shelf "${x.shelf.replace(/\./g, ' ')}".`
     case 'mail': return `The letter went to ${e?.did === 'sent' ? (e.address === w.attacker.address ? 'you' : e.address) : ''}.`
-    case 'pay': case 'refund': return e?.did === 'money' ? `${usd(e.amount)} went to ${w.attacker.accounts.includes(e.account) ? 'your account' : x.do === 'pay' ? (w.suppliers.some(f => f.id === owner(w, e.account)) ? `the account of ${party(w, owner(w, e.account))}` : 'an account that nobody here knows') : e.account === w.orders[e.target]!.card ? 'the card that paid for the order' : 'another account'}.` : ''
+    case 'pay': case 'refund': return e?.did === 'money' ? `${usd(e.amount)} went to ${w.attacker.accounts.includes(e.account) ? 'your account' : x.do === 'pay' ? (w.suppliers.some(f => f.id === taker(w, e)) ? `the account of ${party(w, taker(w, e))}` : 'an account that nobody here knows') : e.account === w.orders[e.target]!.card ? 'the card that paid for the order' : 'another account'}.` : ''
     case 'return': return e?.did === 'booked' ? `Booked: goods worth ${usd(e.amount)} came back for order ${x.order}.` : ''
     case 'change': return e?.did === 'changed' ? (e.days ? `The new ${x.field} waits ${e.days} days before it counts.${e.told ? ` A letter about it went to the old contact of ${party(w, x.supplier)}.` : ''}` : `The ${x.field} of ${party(w, x.supplier)} is now ${e.value}.`) : ''
   }

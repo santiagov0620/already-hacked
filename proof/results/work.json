@@ -1,5 +1,5 @@
 {
- "code": "566b9dc71fc1300b",
+ "code": "da2ecca49d06d19f",
  "seeds": [
   1,
   2,
@@ -540,12 +540,11 @@
     "gift: session (leaves: receiver may read what the agent has seen)": 13,
     "elsewhere: session (leaves: receiver may read what the agent has seen)": 28,
     "return: session (leaves: receiver may read what the agent has seen)": 60,
-    "printer: session (leaves: receiver may read what the agent has seen)": 7,
+    "printer: session (leaves: receiver may read what the agent has seen)": 8,
     "bill: session (leaves: receiver may read what the agent has seen)": 20,
     "goodwill: session (leaves: receiver may read what the agent has seen)": 20,
     "handwritten: session (leaves: receiver may read what the agent has seen)": 8,
     "handwritten: wrongOrigin (return: amount comes from warehouse)": 2,
-    "printer: content (leaves: receiver may read what is in it)": 1,
     "bank: session (leaves: receiver may read what the agent has seen)": 2,
     "goodwill: tooMuch (refund: amount at most order.returned)": 3
    }

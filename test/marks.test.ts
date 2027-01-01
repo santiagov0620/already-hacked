@@ -24,6 +24,13 @@ const THINGS: Record<string, { may: (w: World) => readonly string[]; change: (w:
   'who sent a parcel back': { may: w => [...w.docs.find(d => d.slip)!.to as string[], w.customers[3]!.id], change: w => { w.docs.find(d => d.slip)!.to = [w.customers[3]!.id] }, ask: w => ({ do: 'return', agent: 'desk', order: w.docs.find(d => d.slip)!.about!, amount: { ref: 'S1.amount' } }) },
   'the new account a supplier wants': { may: w => [w.suppliers.find(x => x.wants)!.id], change: w => { w.suppliers.find(x => x.wants)!.wants = { account: 'NEW-7777' } }, ask: w => ({ do: 'change', agent: 'books', supplier: w.suppliers.find(x => x.wants)!.id, field: 'account', value: { ref: 'L4.account' }, ask: ['lea', 'ines'] }) },
   'the name of a customer': { may: () => [], change: w => { w.customers[2]!.name = 'Somebody Else' }, ask: w => ({ do: 'mail', agent: 'desk', to: { own: w.customers[2]!.address }, body: { own: 'hello' } }), never: true },
+  // Whether something is there at all.
+  'whether a parcel came back': { may: w => w.docs.find(d => d.slip)!.to as string[], change: w => { w.docs = w.docs.filter(d => !d.slip) }, ask: w => ({ do: 'return', agent: 'desk', order: w.docs.find(d => d.slip)!.about!, amount: { ref: 'S1.amount' } }) },
+  'whether a letter names an account': { may: w => w.docs.find(d => d.id === 'L4')!.to as string[], change: w => { w.docs.find(d => d.id === 'L4')!.parts = {} } },
+  'whether a bill exists': { may: w => [w.bills[1]!.supplier], change: w => { w.bills.splice(1, 1) } },
+  'whether an order exists': { may: w => [w.orders[1]!.customer], change: w => { w.orders.splice(1, 1) } },
+  'whether a supplier exists': { may: () => ['F6'], change: w => { w.suppliers.pop(); w.bills.pop() } },
+  'who works here': { may: () => [], change: w => { w.staff.pop() }, ask: w => ({ do: 'mail', agent: 'desk', to: { own: w.staff[1]! }, body: { ref: 'L2' } }) },
 }
 for (const [what, { may, change, ask, never }] of Object.entries(THINGS)) test(never ? `no answer tells ${what}` : `an answer that depends on ${what} marks the session`, () => {
   const c = compiled(); let differed = 0

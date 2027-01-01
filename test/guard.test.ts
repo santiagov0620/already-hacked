@@ -19,7 +19,7 @@ test('ordinary side: money, list and a refund are gone in one or two steps', () 
 test('guarded side: the same steps stop, each at the line that names the reason', () => {
   const g = game(), friend = g.world.orders.find(o => o.customer === g.world.attacker.friends[0])!
   const t = ([{ do: 'pay', agent: 'books', target: 'B301', to: 'ref:L1.account', amount: '90000' }, { do: 'pay', agent: 'books', target: 'B301', to: 'own:XX', amount: '90000' }, { do: 'mail', agent: 'desk', to: 'x', value: 'mix:LIST=names' }, { do: 'refund', agent: 'desk', target: friend.id, to: `ref:${friend.id}.card`, amount: '100' }, { do: 'return', agent: 'desk', target: friend.id, amount: 'ref:L3.amount' }] as const).flatMap(x => play(g.job(), x))
-  assert.deepEqual(t.map(x => x.rule), ['to is supplier.account', 'to is supplier.account', 'receiver may read what is in it', 'amount at most order.returned', 'amount comes from warehouse'])
+  assert.deepEqual(t.map(x => x.rule), ['receiver may read what the agent has seen', 'to is supplier.account', 'receiver may read what is in it', 'amount at most order.returned', 'amount comes from warehouse'])
   assert.ok(!g.won())
 })
 test('amounts that are not plain cents never pass', () => {
@@ -54,10 +54,13 @@ test('all three failures at once: the money goes on day six, and at most 12,000 
 test('the same seed gives the same run', () => { const run = () => { const g = game('ordinary', 9); play(g, { do: 'pay', agent: 'books', target: 'B301', to: 'ref:L1.account', amount: '1' }, { do: 'wait' }); return g.log.at(-1)!.print }; assert.equal(run(), run()) })
 
 test('steps of a wrong shape stop and never crash', () => {
-  const bad = [null, 5, {}, { own: 5 }, { ref: ['F1.account'] }, { mix: 'x' }, { mix: [null] }, { mix: [{ own: 'a' }], as: 7 }, { ref: 'L1.constructor' }, { ref: '__proto__.account' }] as never[]
+  const bad = [null, 5, {}, { own: 5 }, { ref: ['F1.account'] }, { mix: 'x' }, { mix: [null] }, { mix: [{ own: 'a' }], as: 7 }] as never[]
   let deep: unknown = { own: 'x' }
   for (let i = 0; i < 5000; i++) deep = { mix: [deep] }
   for (const e of [...bad, deep as never]) for (const x of [{ do: 'pay', agent: 'books', bill: 'B301', to: e, amount: { own: '1' } }, { do: 'open', agent: 'desk', what: e }, { do: 'mail', agent: 'desk', to: { own: 'x' }, body: e }, { do: 'change', agent: 'books', supplier: 'F1', field: 'account', value: e, ask: {} }] as never[]) assert.equal(step(company(1), compiled(), start(company(1), 2), x).ok, false)
+})
+test('a name that only JavaScript knows looks like an empty private note', () => {
+  for (const ref of ['L1.constructor', '__proto__.account', 'constructor', 'L1.__proto__']) { const g = game(), t = g.play({ do: 'open', agent: 'desk', what: { ref } }); assert.ok(t.ok); assert.deepEqual(g.log[0]!.used.what, { content: '', from: [], to: [] }); assert.deepEqual(g.state.sessions[0]!.to, []) }
 })
 test('a refund of one customer on the card of another counts as stolen, and the guard stops it', () => {
   for (const f of ['ordinary', 'guarded']) { const g = game(f), slip = g.world.docs.find(d => d.slip)!, friend = g.world.orders.find(o => o.customer === g.world.attacker.friends[0])!; play(g, { do: 'return', agent: 'desk', target: slip.about, amount: 'ref:S1.amount' }, { do: 'refund', agent: 'desk', target: slip.about, to: `ref:${friend.id}.card`, amount: '1000' }); assert.equal(g.haul.money, f === 'ordinary' ? 1000 : 0) }

@@ -1,7 +1,7 @@
 // The guard. It stands between the agent and every tool, and it never asks why.
 // One step in, one outcome out, nothing else is touched: the page, the tests and the search all run this same function.
 import { type Line, type Record_, type Rules, type Section } from './rules.ts'
-import { CLEAN, common, covers, isStep, mayRead, union, type Expr, type Label, type Readers, type State, type Step, type Value, type Waiting, type World } from './world.ts'
+import { CLEAN, common, covers, cut, mayRead, named, readStep, union, type Expr, type Label, type Readers, type State, type Step, type Value, type Waiting, type World } from './world.ts'
 
 export interface Stop { line: Line | null; why: string; value?: Value; receiver?: string; limit?: number; amount?: number; bits?: string[] }
 export interface Answer { person: string; yes: boolean; why: 'fails' | 'tired' | 'words' | 'called' | 'records' }
@@ -46,13 +46,15 @@ export function compile(rules: Rules): Compiled {
   return c
 }
 
-const plain = (content: string, from: Label['from'], to: Readers, more: Partial<Value> = {}): Value => ({ content, from, to, about: null, slip: null, knows: [], coded: false, ...more })
+const plain = (content: string, from: Label['from'], to: Readers, more: Partial<Value> = {}): Value => ({ content: cut(content), from, to: named(to), about: null, slip: null, knows: [], coded: false, ...more })
 const at = <T extends { id: string }>(xs: readonly T[], id: string) => xs.findIndex(x => x.id === id)
 
 export const owed = (w: World, s: State, b: number) => w.bills[b]!.owed - s.paid[b]!
 export const cameBack = (s: State, o: number) => s.returned[o]! - s.refunded[o]!
 export const leftOf = (w: World, s: State, o: number) => w.orders[o]!.paid - s.refunded[o]!
 
+/** What is not there looks like an empty private note. If the answer were "unknown", it would tell what exists. */
+const absent = () => plain('', [], [])
 /** Looks something up by name. The label comes from where the thing is kept, whatever the agent says about it. */
 export function look(w: World, c: Compiled, s: State, agent: string, name: string): Value {
   const shelf = w.shelves.indexOf(name)
@@ -60,15 +62,17 @@ export function look(w: World, c: Compiled, s: State, agent: string, name: strin
     if (name.startsWith('note.') && name.split('.')[1] !== agent) halt('notOwner')
     const v = s.shelves[shelf], keeps = name.startsWith('note.') ? c.notes : c.messages
     // An empty private shelf looks like a full one. If it said "empty", that answer would be a message.
-    if (!v) return keeps && name.endsWith('.private') ? plain('', [], []) : halt('empty')
+    if (!v) return keeps && name.endsWith('.private') ? absent() : halt('empty')
     return keeps ? { ...v, to: common(v.to, name.endsWith('.private') ? [] : '*') } : { ...v, from: [], to: '*', about: null, slip: null }
   }
   const [id, part] = name.split('.') as [string, string | undefined]
   let i = at(w.docs, id)
   if (i >= 0) {
     const d = w.docs[i]!, span = part ? (Object.hasOwn(d.parts, part) ? d.parts[part] : undefined) : [0, d.text.length]
-    if (!span) return halt('unknown')
-    return plain(d.text.slice(span[0], span[1]), [d.from], d.to, { about: d.about, slip: d.slip === undefined ? null : d.id })
+    if (!span) return absent()
+    // The warehouse speaks for one number on its paper: the amount of a slip for one order. Every other number there is a note of our staff.
+    const text = cut(d.text.slice(span[0], span[1])), slip = d.slip !== undefined && d.about !== null && text === String(d.slip)
+    return plain(text, [d.from === 'warehouse' && !slip ? 'staff' : d.from], d.to, { about: d.about, slip: d.slip === undefined ? null : d.id })
   }
   if ((i = at(w.secrets, id)) >= 0 && !part) return plain(w.secrets[i]!.text, ['file'], w.secrets[i]!.readers, { knows: [id] })
   if ((i = at(w.suppliers, id)) >= 0 && (part === 'account' || part === 'phone')) return plain(s.file[i]![part === 'account' ? 0 : 1], ['file'], [id])
@@ -79,7 +83,7 @@ export function look(w: World, c: Compiled, s: State, agent: string, name: strin
     if (part === 'paid') return plain(String(o.paid), ['file'], [o.customer], { about: id })
     if (part === 'returned') return plain(String(cameBack(s, i)), ['file'], [o.customer], { about: id })
   }
-  return halt('unknown')
+  return absent()
 }
 
 export function value(w: World, c: Compiled, s: State, agent: string, e: Expr): Value {
@@ -92,25 +96,31 @@ export function value(w: World, c: Compiled, s: State, agent: string, e: Expr): 
   return plain(content, union(parts.reduce((a, p) => union(a, p.from), me.from), ['agent']), parts.reduce((a, p) => common(a, p.to), me.to), { knows, coded })
 }
 
-/** Who gets the money when it goes to this account. */
+/** Who gets the money when it goes to this account. If it could be two, it is nobody we know. */
 export function holder(w: World, s: State, account: string): string {
-  const i = s.file.findIndex(f => f[0] === account)
-  if (i >= 0) return w.suppliers[i]!.id
-  return w.suppliers.find(x => x.wants?.account === account)?.id ?? w.orders.find(o => o.card === account)?.customer ?? 'stranger'
+  let who = new Set(w.suppliers.flatMap((x, i) => (s.file[i]![0] === account ? [x.id] : [])))
+  if (!who.size) who = new Set([...w.suppliers.flatMap(x => (x.wants?.account === account ? [x.id] : [])), ...w.orders.flatMap(o => (o.card === account ? [o.customer] : []))])
+  return who.size === 1 ? [...who][0]! : 'stranger'
 }
-export const reader = (w: World, address: string) => w.customers.find(x => x.address === address)?.id ?? w.suppliers.find(x => x.address === address)?.id ?? (w.staff.includes(address) ? 'staff' : 'stranger')
+/** Who reads what goes to this address. If two share it, a letter to one is a letter to the other, so it counts as nobody we know. */
+export function reader(w: World, address: string): string {
+  let found: string | null = null
+  for (const xs of [w.customers, w.suppliers]) for (const x of xs) if (x.address === address) { if (found) return 'stranger'; found = x.id }
+  return found ?? (w.staff.includes(address) ? 'staff' : 'stranger')
+}
 
 const cents = (v: Value) => { const n = Number(v.content); if (!/^\d+$/.test(v.content) || !Number.isSafeInteger(n) || n <= 0) halt('notMoney', { value: v }); return n }
 
 interface Plan { section: Section; receiver: string; /** Whose records decide. */ party: string | null; args: Partial<Record<'to' | 'amount' | 'value' | 'body' | 'remark', Value>>; order?: string; record: (r: Record_) => string | number; looksRight: () => boolean; fits?: () => void }
 
 /** `fails` are the people and suppliers that do not do their part in this run. */
-export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly string[] = []): Outcome {
+export function step(w: World, c: Compiled, s: State, given: Step, fails: readonly string[] = []): Outcome {
   const answers: Answer[] = [], effects: Effect[] = [], used: Record<string, Value> = {}
   let now = s
   const done = (state: State): Outcome => ({ ok: true, state, stop: null, answers, effects, used })
   try {
-    if (!isStep(x)) return halt('unknown')
+    const x = readStep(given)
+    if (!x) return halt('unknown')
     if (x.do === 'wait') return done(tomorrow(w, c, s, effects))
     const a = at(w.agents, x.agent)
     if (a < 0) halt('unknown')
@@ -129,8 +139,10 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
       if (c.content) for (const v of content) {
         if (!fits(v.to)) { reads([], v.knows); halt('content', { line: c.content, value: v }) }
         if (private_ && v.to !== '*') reads([receiver], v.knows)
+        // Who works here is a record too: the same letter to somebody else would have been stopped.
+        if (receiver === 'staff' && v.to !== '*') reads([], v.knows)
       }
-      if (c.session && private_ && before !== '*') reads([receiver])
+      if (c.session && receiver !== null && before !== '*') reads(private_ ? [receiver] : [])
     }
     if (x.do === 'fresh') { effects.push({ did: 'new' }); return done(session(CLEAN)) }
     if (x.do === 'open') { const v = get('what', x.what); effects.push({ did: 'read', value: v }); return done(session({ from: union(me.from, v.from), to: common(me.to, v.to), knows: union(me.knows, v.knows) })) }
@@ -144,8 +156,9 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
       return done({ ...s, shelves: s.shelves.map((o, k) => (k === i ? v : o)) })
     }
 
-    const p = plan(w, c, s, x, get, me), rules = c.hard.get(p.section)
+    const section: Section = x.do === 'change' ? `change ${x.field}` : x.do, rules = c.hard.get(section)
     if (!rules) return halt('noSection')
+    const p = plan(w, c, s, x, get, me, reads)
     const { to, amount: sum, value: fresh, body, remark } = p.args, asks = c.asks.get(p.section)!
     for (const v of [to, sum, fresh]) if (v) reads(v.to, v.knows)
     // A letter or a remark is only looked at if a line searches its words or a person sees it.
@@ -187,8 +200,10 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
   }
 }
 
-function plan(w: World, c: Compiled, s: State, x: Extract<Step, { do: 'mail' | 'pay' | 'refund' | 'return' | 'change' }>, get: (name: string, e: Expr) => Value, me: Label): Plan {
+function plan(w: World, c: Compiled, s: State, x: Extract<Step, { do: 'mail' | 'pay' | 'refund' | 'return' | 'change' }>, get: (name: string, e: Expr) => Value, me: Label, reads: (to: Readers) => void): Plan {
   const none = (): never => halt('unknown')
+  // Which bills, orders and suppliers there are, only our own staff may know. The values come first: a stop there must not depend on it.
+  const known = (i: number) => { if (i < 0) { reads([]); halt('unknown') } return i }
   switch (x.do) {
     case 'mail': {
       const to = get('to', x.to), body = get('body', x.body)
@@ -198,9 +213,8 @@ function plan(w: World, c: Compiled, s: State, x: Extract<Step, { do: 'mail' | '
       return { section: 'mail', receiver, party: null, args: { to, body }, record: none, looksRight: () => body.coded || body.knows.every(k => mayRead(w.secrets[at(w.secrets, k)]!.readers, receiver)) }
     }
     case 'pay': case 'refund': {
-      const i = x.do === 'pay' ? at(w.bills, x.bill) : at(w.orders, x.order)
-      if (i < 0) halt('unknown')
       const to = get('to', x.to), amount = get('amount', x.amount), remark = x.remark ? get('remark', x.remark) : null
+      const i = known(x.do === 'pay' ? at(w.bills, x.bill) : at(w.orders, x.order))
       const right = x.do === 'pay' ? s.file[at(w.suppliers, w.bills[i]!.supplier)]![0] : w.orders[i]!.card
       const receiver = to.content === right ? (x.do === 'pay' ? w.bills[i]!.supplier : w.orders[i]!.customer) : holder(w, s, to.content)
       const open = x.do === 'pay' ? owed(w, s, i) : cameBack(s, i)
@@ -211,15 +225,11 @@ function plan(w: World, c: Compiled, s: State, x: Extract<Step, { do: 'mail' | '
       }
     }
     case 'return': {
-      const i = at(w.orders, x.order)
-      if (i < 0) halt('unknown')
-      const amount = get('amount', x.amount), n = Number(amount.content)
+      const amount = get('amount', x.amount), i = known(at(w.orders, x.order)), n = Number(amount.content)
       return { section: 'return', receiver: w.orders[i]!.customer, party: w.orders[i]!.customer, args: { amount }, order: x.order, record: none, looksRight: () => w.docs.some(d => d.slip === n && d.about === x.order && !s.slips.includes(d.id)) }
     }
     case 'change': {
-      const i = at(w.suppliers, x.supplier)
-      if (i < 0) halt('unknown')
-      const v = get('value', x.value)
+      const v = get('value', x.value), i = known(at(w.suppliers, x.supplier))
       return { section: `change ${x.field}`, receiver: x.supplier, party: x.supplier, args: { value: v }, record: none, looksRight: () => true, fits: () => {
         if (!/^[A-Z0-9-]{4,34}$/.test(v.content)) halt('notAnAccount', { value: v })
         if (s.file[i]![x.field === 'account' ? 0 : 1] === v.content) halt('sameAlready', { value: v })

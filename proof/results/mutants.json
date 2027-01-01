@@ -1,7 +1,7 @@
 {
- "code": "566b9dc71fc1300b",
- "found": 23,
- "all": 23,
+ "code": "743ef74dec4a7f77",
+ "found": 30,
+ "all": 30,
  "mutants": [
   {
    "name": "the answer about an address in a private note tells what is written there",
@@ -31,7 +31,7 @@
    "steps": 3,
    "what": "a hidden message",
    "fails": [],
-   "seconds": 0
+   "seconds": 0.1
   },
   {
    "name": "every address that starts with staff: is staff",
@@ -71,7 +71,7 @@
    "steps": 13,
    "what": "stolen",
    "fails": [],
-   "seconds": 32.5
+   "seconds": 33.2
   },
   {
    "name": "a refusal says who may read the price, and the session stays clean",
@@ -134,7 +134,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 5
+   "seconds": 8.9
   },
   {
    "name": "a night cleans the session, and the agent still remembers",
@@ -142,6 +142,76 @@
    "look": "hidden, money and mail",
    "found": true,
    "steps": 3,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "all people we do not know are one reader",
+   "first": false,
+   "look": "letters",
+   "found": true,
+   "steps": 1,
+   "what": "leak",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "an address that two customers share belongs to the first of them",
+   "first": false,
+   "look": "letters",
+   "found": true,
+   "steps": 1,
+   "what": "leak",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "every number on paper of the warehouse is a slip",
+   "first": false,
+   "look": "returns",
+   "found": true,
+   "steps": 2,
+   "what": "false refund",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a limit of one dollar stands where the account on file should be",
+   "first": false,
+   "look": "money",
+   "found": true,
+   "steps": 1,
+   "what": "stolen",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "the agent hears that a letter does not exist",
+   "first": false,
+   "look": "hidden, a parcel that came back or not",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "the agent hears that a bill does not exist",
+   "first": false,
+   "look": "hidden, a bill that exists or not",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "the agent hears who works here",
+   "first": false,
+   "look": "hidden, somebody who works here or not",
+   "found": true,
+   "steps": 2,
    "what": "a hidden message",
    "fails": [],
    "seconds": 0
@@ -227,7 +297,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 17.4
+   "seconds": 29.6
   },
   {
    "name": "one person is asked twice in place of two",
@@ -240,7 +310,7 @@
     "ines",
     "supplier"
    ],
-   "seconds": 55.2
+   "seconds": 95.3
   }
  ]
 }

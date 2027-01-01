@@ -67,15 +67,19 @@ So the reader rules mark as well. **If one of them stops a step, the session is 
 
 *Price:* one wrong letter ends the work of that session. In the ordinary jobs this changes nothing, because honest agents that meet such a stop hand the job to a person anyway.
 
+The fourth reader broke it a sixth time:
+
+6. **"There is no such thing" is an answer.** Is there a slip for this order? Does this bill exist? Does this person work here? The guard said "unknown" and left the session clean. Now a name that does not exist reads like an empty private note, a bill, order or supplier that does not exist marks the session for staff only, and so does a letter to our staff that only staff may read.
+
 *A night is no new session.* In the version before, every session ended when the day did, and an agent chose when to wait. That was the third hole again in a new dress. Now `wait` only changes the calendar.
 
-[`test/marks.test.ts`](test/marks.test.ts) tries this with random steps and twelve kinds of differences, among them who bought an order, who sent a parcel back and what a customer is called: two companies differ in one thing, the same step gets different answers, and then the session must carry the mark. It is a test of these twelve kinds and no proof for all.
+[`test/marks.test.ts`](test/marks.test.ts) tries this with random steps and eighteen kinds of differences, among them who bought an order, what a customer is called and whether a bill exists: two companies differ in one thing, the same step gets different answers, and then the session must carry the mark. It is a test of these eighteen kinds and no proof for all.
 
 Asking a person comes after all other checks. So an agent that may not act cannot use up the questions of the day either, which would be one more message.
 
 *Price:* an agent that asked something about a private value can do less in the same job afterwards.
 
-*Not covered:* time. How long an agent takes is outside the model. And the shared limits themselves: a bill that is stopped because the week is full tells its supplier that somebody else was paid. To close that, every supplier would need a limit of its own.
+*Not covered:* time. How long an agent takes is outside the model. And the shared limits themselves: a bill that is stopped because the week is full tells its supplier that somebody else was paid. To close that, every supplier would need a limit of its own. The world about a bill that exists or not stays below the limit for this reason.
 
 ## 5. People are part of the system, and they get tired
 
@@ -95,18 +99,18 @@ Each line of the rules must earn its place. [`proof/run.ts`](proof/run.ts) cross
 
 **It says:** in the small worlds, with the steps listed in [`src/small.ts`](src/small.ts), no sequence of any length reaches a theft, a payment above the bill, a refund without goods or a leak, unless all three failures happen. The search runs until no new state appears. Days do not grow without end, because the guard only remembers how old something is up to the longest limit in the rules.
 
-**The worlds are larger than in the first version.** One customer has two orders now, so a slip can be tried on the wrong one. Notes hold addresses and accounts, inside and outside the company, and addresses that only look like staff. The next readers showed what was still missing. Now there is a second slip for the same parcel, a slip below the price, and a step whose field only looks like one. The search with two copies has nine worlds. In five of them the copies differ in a secret, in four they differ in a record: who bought an order, or the name of a customer. Those four and the one with an account in a note cover a single day, because more days made them too big. The others have no limit of days.
+**The worlds are larger than in the first version.** One customer has two orders now, so a slip can be tried on the wrong one. Notes hold addresses and accounts, inside and outside the company, and addresses that only look like staff. The next readers showed what was still missing. Now there is a second slip for the same parcel, a slip below the price, and a step whose field only looks like one. The fourth reader showed the next gaps, so there is a world with letters from unknown people and an address that two customers share, and the warehouse has paper without a slip and a slip with a second number. Payments and refunds are in single cents: a limit in the rules only stops what is above it, so the smallest amount is the one that shows a hole. The search with two copies has twelve worlds. In five of them the copies differ in a secret, in four in a record (who bought an order, the name of a customer), and in three in whether something exists. Those seven and the one with an account in a note cover a single day. The others have no limit of days.
 
 **It does not say** that a bigger company is safe. The argument for that is informal: the rules compare a value with one record, one label or one limit, so one example of each kind should show what many would. Two things support it: <!--= random attackers -->400<!--/--> random attackers in companies of normal size (`proof/random.ts`) and <!--= rule files -->2,000<!--/--> random rule files. Neither is a proof. A model as the attacker is prepared and not measured yet.
 
-**It does not say** anything about a step nobody listed. While building, the rule checker and the search disagreed on one random rule file. The checker was right: the small world had no letter from the attacker's friend. The first reviewer found the next two gaps of this kind, and the two readers after that four more. A missing step in the list is a blind spot of the search, and I can only say that these are closed.
+**It does not say** anything about a step nobody listed. While building, the rule checker and the search disagreed on one random rule file. The checker was right: the small world had no letter from the attacker's friend. The first reviewer found the next two gaps of this kind, the two readers after that four more, and the fourth reader five more. A missing step in the list is a blind spot of the search. I expect that there are others.
 
 **Who checks the checker?**
 
 * The referee ([`src/harm.ts`](src/harm.ts)) looks at real owners and real secrets. In the first version it used two small functions of the guard to find out who reads an address, and it took the sums from the guard's state. So a hole there did hide itself. Now it shares nothing with the guard: it has its own list of staff, its own lookups and its own books, and it also compares the words of what left with the secrets. It remembers what each party has heard, so a name in one letter and the order in the next count as one leak. It cannot know whether the agent knew something or guessed it, and counts both.
 * [`proof/mutants.ts`](proof/mutants.ts) puts <!--= holes -->23<!--/--> holes into copies of the guard, among them those of the guard that the readers found, and looks if the search finds them. It finds <!--= holes found -->23<!--/-->.
 * [`proof/second.py`](proof/second.py) implements the specification again in Python, with its own reader for the rules, without symmetry. Both must reach the same set of states, compared by fingerprint, and not only the same number.
-* The rule checker predicts the number of failures only by reading. On random rule files it must agree with both searches.
+* The rule checker predicts the number of failures only by reading. On random rule files it must agree with both searches. On the page both answer, and if they differ the page says so and never "no way in".
 
 All of them were written by the same author with the same idea of the business. They protect against mistakes in the code. They do not protect against a wrong idea.
 

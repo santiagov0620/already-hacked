@@ -14,7 +14,7 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 
 * **Be the attacker.** The agent does what you say, on two copies of the company at once. On the ordinary side you win with one click.
 * **Cross out a rule.** The computer looks for the shortest break-in while you watch, and says how many things must go wrong at the same time.
-* **Walk back.** Take any step and follow it to the exact words in the letter that caused it.
+* **Walk back.** Take a payment and follow it back to what caused it: a note, a changed file, the exact words in a letter.
 
 ## Results
 
@@ -63,7 +63,7 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 The attack of 14 steps asks the same thing again until nobody reads any more. The one of 13 steps is slow: a new phone first, five days later a new account, and the call to check it goes to the attacker. The search found both by itself.
 <!-- /lines -->
 
-**The limits of that sentence.** It is true for three small worlds and for the steps listed in [`src/small.ts`](src/small.ts), in any order and any number. A step that nobody listed is not covered. It also assumes that an agent forgets everything but its notes when the schedule of the company starts a new session. If your agent keeps a memory that the guard does not see, this does not hold. Two of the three failures are people, and the search assumes that a person reads the first four questions of a day with care. The number four is invented. The rules allow three questions a day, so the guard stays below it.
+**The limits of that sentence.** It is true for four small worlds and for the steps listed in [`src/small.ts`](src/small.ts), in any order and any number. A step that nobody listed is not covered. It also assumes that an agent forgets everything but its notes when the schedule of the company starts a new session. If your agent keeps a memory that the guard does not see, this does not hold. Two of the three failures are people, and the search assumes that a person reads the first four questions of a day with care. The number four is invented. The rules allow three questions a day, so the guard stays below it.
 
 **Ordinary protection** means limits per payment, one yes above $1,000 and a filter for bad words. I chose it myself, so do not read it as a test of any product.
 <!-- ordinary -->
@@ -76,38 +76,28 @@ On that side the person who says yes sees what the agent wrote and not the recor
 
 * Lies in letters. The agent may write nonsense to a customer who may read what it knows, or to our own staff.
 * Work left undone, and real bills paid too early.
-* An empty box that the warehouse books as full.
+* An empty box that the warehouse books as full, or two slips that it writes for one parcel. Then money goes back twice, up to the price of the order, and the referee does not see it either.
 * How long an agent takes. Time is outside the model.
-* One supplier learning a little about another. All payments share one weekly limit and all questions one daily limit, so a stopped payment can mean that somebody else was paid.
+* One supplier learning a little about another. All payments share one weekly limit and all questions one daily limit, so a stopped payment can mean that somebody else was paid. Two customers who share a card see what comes back on it.
 * An agent with a memory of its own. The guard only knows what went through its tools.
-* A secret that the attacker knows already or guesses. If an agent types it, the guard cannot recognise it, and no small world has such a step. The referee compares words, so it counts it, and it counts guessing too: an agent that types every name next to an order has told nobody anything, and still one of them is right.
+* A secret that the attacker knows already or guesses. If an agent types it, the guard cannot recognise it, and no small world has such a step.
 * An attacker who owns the guard, the files or a colleague's computer.
 
 <!-- price -->
 And it has a price. In 732 invented jobs it left 12% to a person, for example every small refund to keep a customer happy, and every reply to a customer who writes from another address. 3% had to wait some days. If an agent keeps one session for the whole day, 54% end with a person. I invented the mix of jobs.
 <!-- /price -->
 
-## An independent reviewer broke the first version
+## What four readers found
 
-I had searched it, tested it and frozen it. Then a fresh Claude agent that had not seen the work was asked to attack it, and two of my claims were wrong.
+Three times I searched it, tested it and froze it. Three times somebody who had not seen the work looked for holes, and every time there were some. The worst ones needed no person to fail.
 
-* **The guard gave secrets away when it said no.** An agent could ask to write to an address that lay in a private note. The refusal named the receiver, and the reviewer rebuilt the whole customer list from such questions, with no person failing. Now asking counts as reading: an answer about a value marks the session that asked. That was not enough yet, see below.
-* **Anybody could be staff.** Every address that began with `staff:` passed. The referee did not notice, because it used the lookup of the guard. Now there is a list, and the referee looks things up by itself.
-* **My small worlds were too small to see it.** No note held an address, and no customer had two orders, so a slip could pay for the wrong one. The worlds have both now. One rule is back that my own search had called useless.
-* **The count of failures was wrong** for rules that ask no person at all, and a search that was cut off counted as "nothing found".
+* **Round 1, a fresh Claude agent.** A refusal named the receiver from a private note, and with enough questions that gave the whole customer list. Every address that began with `staff:` counted as staff. Since then asking counts as reading.
+* **Round 2, another Claude agent that ran the code, and Grok, which only read it.** A step named the field `["account"]` in place of `"account"`, and a real bank account landed in the *phone* field. After that the check call reached nobody: the money was gone in 200 of 200 invented companies. And a refusal told who may read a price, which is the customer who bought the order.
+* **Round 3, a new Claude agent that ran the corrected version.** In the small worlds the claim held. In companies of normal size it did not. All people we do not know counted as one reader, so a customer's letter from an unknown address could go to the attacker. Any number on warehouse paper counted as a slip, also a weight. The page called an open rule file safe, because the smallest payment in the search was $4,000. A refusal told whether a bill or a parcel exists. Text that was joined again and again crashed the guard.
 
-Then I looked for more of the same kind and found one that was not on the list: the referee took the sum of all payments from the guard. It keeps its own books now. All these holes are tests today ([`test/review.test.ts`](test/review.test.ts), [`test/marks.test.ts`](test/marks.test.ts), [`proof/mutants.ts`](proof/mutants.ts)).
+I ran each finding first. The true ones became failing tests ([1](test/review.test.ts), [2](test/round2.test.ts), [3](test/round3.test.ts)). Then the papers that were missing went into the small worlds, so that the search finds these holes by itself: I put them back, and it does ([`proof/mutants.ts`](proof/mutants.ts)).
 
-## Then two more readers broke it
-
-I repaired all that and made the project public. Then another fresh Claude agent ran the code, and Grok read it without running it. The Claude agent got the money and the customer list. Nobody had to fail for either.
-
-* **The theft.** A step that changes a supplier names the field, `"account"` or `"phone"`, and the guard never checked that name. The reader sent `["account"]`, a list with one word. The guard used the rules for accounts, two people saw "change account", and the supplier confirmed on the phone that it really has a new one. Then the guard wrote that account number into the *phone* field. After that the call to check the next account reached nobody who could say no. It worked in 200 of 200 invented companies. Now a step has one exact form, and everything else stops.
-* **The leak.** An agent asked to send the price of an order to the attacker. The guard refused and said who may read it. That is the customer who bought the order, and the session stayed clean, so the agent could mail the name. In this way every line of the customer list got out. I had labelled the price and forgotten that the label is a fact from the records too. A shorter refusal would not help: an agent can send the price to one customer after another and see which letter goes. Now a refusal names nobody, and after it the agent can do nothing that people outside notice.
-* **The smaller ones.** The confirmation of a letter told the name behind an address. Two warehouse slips for one parcel paid back more than the price. A second, weaker line in the rules beat the first. Some malformed steps crashed the guard. All are closed.
-* **The assumption.** Three of the six findings of Grok lead to the same sentence, which I had not written down: when a session ends, the agent forgets. It stands under the results now. I also made the model stricter: a night no longer ends a session, only the schedule does.
-
-My search had missed all of it. Every step in the small worlds was well formed, each parcel had one slip, and the two copies of the company differed in a text and never in the records behind it. All of that is in the worlds now. I put eight variants of these holes back, and the search finds all eight by itself. Each finding was a failing test first ([`test/round2.test.ts`](test/round2.test.ts)). Nobody independent has read the version with these repairs yet.
+**What to take from this.** After three rounds each reader still found something *outside* the small worlds. The claim covers the small worlds and the steps listed in them. It says little about the next thing that nobody listed, and I expect that there is one. Nobody independent has read the version with the last repairs. [PRACTICE.md](PRACTICE.md) has every finding.
 
 ## How it works
 
@@ -126,7 +116,7 @@ flowchart LR
 
 * **Every value has a label.** Where it came from, and who may read it. Labels stay on through summaries, notes for tomorrow and messages to other agents.
 * **Asking counts as reading.** A yes or a no also tells the agent something. The values in a step, the question who may read them, and the records of the other side all mark the session that asked.
-* **Actions need the right origin.** A refund needs the slip of the warehouse. A good explanation changes nothing, because nobody reads it.
+* **Actions need the right origin.** Goods only count as returned with the amount of a warehouse slip for that order. A good explanation changes nothing, because nobody reads it.
 * **An agent that has read a secret can do nothing that people outside notice**, not even pay a real bill. What it does would be a message.
 * **The rules are a text file** ([`rules/guarded.rules`](rules/guarded.rules)). A checker reads it and names contradictions, dead lines and the kinds of holes it knows, before anything runs.
 

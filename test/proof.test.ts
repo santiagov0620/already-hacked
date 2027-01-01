@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { compile } from '../src/guard.ts'
 import { without } from '../src/rules.ts'
 import { search } from '../src/search.ts'
-import { hidden, loss, money, returns, secrets, tiny } from '../src/small.ts'
+import { hidden, letters, loss, money, returns, secrets, tiny } from '../src/small.ts'
 import { twins } from '../src/twins.ts'
 import { needed, week } from '../src/failures.ts'
 import { hunt, MUTANTS } from '../proof/mutants.ts'
@@ -26,7 +26,7 @@ test('a secret that only steers what an agent does is found by the two copies an
 })
 test('the saved proof belongs to the rules in this folder', () => {
   const p = json('proof/results/proof.json'); assert.deepEqual(p.lines, rules().lines.map(l => ({ at: l.at, section: l.section, text: l.text })))
-  const w = json('proof/worlds.json'); assert.deepEqual(w.worlds, JSON.parse(JSON.stringify([returns(), money(), secrets()]))); assert.equal(w.cases[0].rules, text('guarded'))
+  const w = json('proof/worlds.json'); assert.deepEqual(w.worlds, JSON.parse(JSON.stringify([returns(), letters(), money(), secrets()]))); assert.equal(w.cases[0].rules, text('guarded'))
 })
 test('the second program finds the same states in the returns world', { skip: spawnSync('python3', ['--version']).status !== 0 && 'no Python here' }, () => {
   assert.match(execFileSync('python3', [new URL('../proof/second.py', import.meta.url).pathname, 'quick'], { encoding: 'utf8' }), /the very same states/)

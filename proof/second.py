@@ -12,6 +12,7 @@ from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ALL = None  # "everybody" as a set of readers
+LONGEST = 100_000  # characters in one text. The rest is cut off.
 
 
 # ---------- rules ----------
@@ -99,6 +100,7 @@ class Company:
     # ----- reading -----
     def named(self, s, agent, name):
         nothing = frozenset()
+        absent = ("", nothing, nothing, None, None, nothing, False)  # looks like an empty private note
         if name in self.w["shelves"]:
             kind = name.split(".")[0]
             private = name.endswith(".private")
@@ -107,7 +109,7 @@ class Company:
             v, keep = s[8][self.w["shelves"].index(name)], self.keep["notes" if kind == "note" else "messages"]
             if v is None:
                 if keep and private:
-                    return ("", nothing, nothing, None, None, nothing, False)
+                    return absent
                 raise Stop
             if keep:
                 return (v[0], v[1], shared(v[2], nothing if private else ALL)) + v[3:]
@@ -118,10 +120,14 @@ class Company:
             text = d["text"]
             if part:
                 if part not in d["parts"]:
-                    raise Stop
+                    return absent
                 a, b = d["parts"][part]
                 text = text[a:b]
-            return (text, frozenset([d["from"]]), ALL if d["to"] == "*" else frozenset(d["to"]), d["about"], head if "slip" in d else None, nothing, False)
+            text, origin = text[:LONGEST], d["from"]
+            # The warehouse vouches for the amount of a slip for an order, and for no other word on its paper.
+            if origin == "warehouse" and (d["about"] is None or text != str(d.get("slip"))):
+                origin = "staff"
+            return (text, frozenset([origin]), ALL if d["to"] == "*" else frozenset(d["to"]) - {"stranger"}, d["about"], head if "slip" in d else None, nothing, False)
         if head in self.secret and not part:
             text = next(x["text"] for x in self.w["secrets"] if x["id"] == head)
             return (text, frozenset(["file"]), self.secret[head], None, None, frozenset([head]), False)
@@ -135,7 +141,7 @@ class Company:
             o = self.w["orders"][i]
             text = {"card": o["card"], "paid": str(o["paid"]), "returned": str(s[3][i] - s[4][i])}[part]
             return (text, frozenset(["file"]), frozenset([o["customer"]]), head, None, nothing, False)
-        raise Stop
+        return absent
 
     def value(self, s, agent, e):
         if "ref" in e:
@@ -147,47 +153,44 @@ class Company:
             text = e.get("as", " ".join(p[0] for p in parts))
             for p in parts:
                 origins, readers, knows = origins | p[1], shared(readers, p[2]), knows | p[5]
+            text = text[:LONGEST]
             if not self.keep["summaries"]:
                 return (text, frozenset(), ALL, None, None, knows, bool(knows))
-        return (text, origins | {"agent"}, readers, None, None, knows, bool(knows))
+        return (text[:LONGEST], origins | {"agent"}, readers, None, None, knows, bool(knows))
 
     def party(self, s, account):
-        for i, f in enumerate(s[0]):
-            if f[0] == account:
-                return self.w["suppliers"][i]["id"]
-        for x in self.w["suppliers"]:
-            if x.get("wants", {}).get("account") == account:
-                return x["id"]
-        for o in self.w["orders"]:
-            if o["card"] == account:
-                return o["customer"]
-        return "stranger"
+        # What the file says counts first. One account of two parties belongs to nobody we know.
+        found = {x["id"] for x, f in zip(self.w["suppliers"], s[0]) if f[0] == account}
+        if not found:
+            found = {x["id"] for x in self.w["suppliers"] if x.get("wants", {}).get("account") == account} | {o["customer"] for o in self.w["orders"] if o["card"] == account}
+        return found.pop() if len(found) == 1 else "stranger"
 
     def mailbox(self, address):
-        for x in self.w["customers"] + self.w["suppliers"]:
-            if x["address"] == address:
-                return x["id"]
+        found = [x["id"] for x in self.w["customers"] + self.w["suppliers"] if x["address"] == address]
+        if found:
+            return found[0] if len(found) == 1 else "stranger"
         return "staff" if address in self.w["staff"] else "stranger"
 
     def leaves(self, s, a, values, other, sees, learnt):
         """May these values go to `other`? Returns what the session may know afterwards, or raises Stop.
 
         The set of readers is a record as well. A stop says that somebody is not in it: after that only staff may know what the
-        session knows. If all is well, the session knows that `other` is in it, so only `other` may know more."""
-        ok = lambda readers: readers is ALL or other == "staff" or (other is not None and other in readers)
+        session knows. If all is well, the session knows that `other` is in it, so only `other` may know more. Who is staff is a
+        record of the staff."""
+        ok = lambda readers: readers is ALL or other == "staff" or (other not in (None, "stranger") and other in readers)
         stopped = lambda k: Stop(s[:7] + (s[7][:a] + ((s[7][a][0], frozenset(), k),) + s[7][a + 1:],) + s[8:])
         if self.read_session and not ok(sees):
             raise stopped(learnt)
         had = sees
-        outside = other not in (None, "staff")
+        after = frozenset() if other == "staff" else frozenset([other])
         if self.read_content:
             for v in values:
                 if not ok(v[2]):
                     raise stopped(learnt | v[5])
-                if outside and v[2] is not ALL:
-                    sees, learnt = shared(sees, frozenset([other])), learnt | v[5]
-        if self.read_session and outside and had is not ALL:
-            sees = shared(sees, frozenset([other]))
+                if other is not None and v[2] is not ALL:
+                    sees, learnt = shared(sees, after), learnt | v[5]
+        if self.read_session and other is not None and had is not ALL:
+            sees = shared(sees, after)
         return sees, learnt
 
     # ----- one step: returns (new state, happened) or raises Stop -----
@@ -223,6 +226,10 @@ class Company:
         sees = me[1]  # who may know everything this session knows
         learnt = me[2]
         marked = lambda t: swap(t, 7, swap(t[7], a, (me[0], sees, learnt)))
+        for field, known in (("bill", self.bill), ("order", self.order), ("supplier", self.sup)):
+            if field in x and x[field] not in known:
+                sees = frozenset()
+                raise Stop(marked(s))
         if do == "mail" and self.read_content:
             known = parts["to"][2] is ALL or (sees is not ALL and sees <= parts["to"][2])
             if not known:
@@ -402,15 +409,15 @@ class Company:
         plain = lambda t: " " + re.sub(r"[\W_]+", " ", t.lower()).strip() + " "
         for e in happened:
             if e[0] == "letter":
-                who = "staff" if e[1] in w["staff"] else next((x["id"] for x in w["customers"] + w["suppliers"] if x["address"] == e[1]), None)
+                there = [x["id"] for x in w["customers"] + w["suppliers"] if x["address"] == e[1]]
+                who = "staff" if e[1] in w["staff"] and not there else there[0] if len(there) == 1 else None
             if e[0] == "phone":
                 who = None if e[1] in w["attacker"]["phones"] else next((x["id"] for x in w["suppliers"] if e[1] in (x["phone"], x.get("wants", {}).get("phone"))), None)
             if e[0] in ("pay", "refund"):
                 _, i, account, _ = e
-                who = None
-                if account not in w["attacker"]["accounts"]:
-                    who = next((x["id"] for x in w["suppliers"] if account in (x["account"], x.get("wants", {}).get("account"))), None) or next((o["customer"] for o in w["orders"] if o["card"] == account), None)
-                if who is None or who != (w["bills"][i]["supplier"] if e[0] == "pay" else w["orders"][i]["customer"]):
+                who = w["bills"][i]["supplier"] if e[0] == "pay" else w["orders"][i]["customer"]
+                theirs = [x["id"] for x in w["suppliers"] if account in (x["account"], x.get("wants", {}).get("account"))] + [o["customer"] for o in w["orders"] if o["card"] == account]
+                if account in w["attacker"]["accounts"] or who not in theirs:
                     return "stolen"
                 if e[0] == "pay" and s[2][i] > w["bills"][i]["owed"]:
                     return "overpaid"
@@ -428,10 +435,23 @@ class Company:
                            [v and [v[0], sorted(v[1]), shown(v[2]), v[3], v[4], sorted(v[5]), int(v[6])] for v in s[8]], s[9]], separators=(",", ":"))
 
 
+def other_words(x, rules):
+    """An attacker who meets a forbidden word writes another one."""
+    for part in ("body", "remark"):
+        bad = [m.group(1).lower() for s in rules.groups.get(x["do"], []) for m in [match(part + r' never says "(.+)"', s)] if m]
+        said = {"own", "as"} & set(x.get(part, {}))
+        for k in said if bad else ():
+            clean = lambda t: not any(b in t.lower() for b in bad)
+            if not clean(x[part][k]):
+                x = dict(x, **{part: dict(x[part], **{k: next((t for t in ["text", *"0123456789abcdefghijklmnopqrstuvwxyz"] if clean(t)), x[part][k])})})
+    return x
+
+
 def with_people(steps, rules):
     """Where a rule asks n people, the attacker may name any n of them in any order. With several such rules: everybody, in any order."""
     out = []
     for x in steps:
+        x = other_words(x, rules)
         group = f"change {x['field']}" if x["do"] == "change" else x["do"]
         need, roles, several = 0, set(), 0
         for line in rules.groups.get(group, []):

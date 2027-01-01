@@ -4,7 +4,7 @@ import { book, books, type Books, harms, type Harm } from './harm.ts'
 import { parse } from './rules.ts'
 import { type Entry, write } from './record.ts'
 import { happened, party, reason, said } from './words.ts'
-import { start, type Expr, type State, type Step, type World } from './world.ts'
+import { readStep, start, type Expr, type State, type Step, type World } from './world.ts'
 
 export interface Turn { n: number; day: number; step: Step; ok: boolean; /** What happened, or why it did not. */ text: string; people: string[]; /** The rule that stopped it, as it stands in the file. */ rule: string | null; line: number | null; news: string[]; harms: Harm[] }
 /** `secrets` is the strict count: whatever an agent writes after it read a secret may carry it. `attached` are those that really were in what left, by name, in a summary, through a note, or typed out. */
@@ -15,8 +15,8 @@ export class Game {
   constructor(world: World, rules: string, fails: readonly string[] = []) { this.world = world; this.books = books(world); this.c = compile(parse(rules)); this.fails = fails; this.state = this.first = start(world, this.c.rules.people.length) }
 
   play(given: Step): Turn {
-    // What is no step at all is kept in the record as an empty one.
-    const x = (given && typeof given === 'object' ? given : {}) as Step
+    // From here on everybody looks at the same copy. What is no step at all is kept in the record as an empty one.
+    const x = readStep(given) ?? ({} as Step)
     const o: Outcome = x.do === 'fresh' ? { ok: false, state: this.state, stop: { line: null, why: 'schedule' }, answers: [], effects: [], used: {} } : step(this.world, this.c, this.state, x, this.fails), h = harms(this.world, (this.books = book(this.world, this.books, o.effects)), o.effects)
     this.state = o.state
     this.log.push(write(this.log, this.day, x, o))

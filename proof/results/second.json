@@ -1,77 +1,85 @@
 {
- "code": "566b9dc71fc1300b",
+ "code": "da2ecca49d06d19f",
  "runs": {
-  "world money ": {
-   "depth": 23,
-   "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
+  "world letters ": {
+   "depth": 19,
+   "digest": "fec2d4465cb2d63c30286d817d89596db7a6841c16478979acbc4d64c26430e8",
    "found": null,
    "same": true,
-   "seconds": 19.3,
-   "states": 50925
+   "seconds": 21.5,
+   "states": 43892
+  },
+  "world money ": {
+   "depth": 25,
+   "digest": "f5a53ce87bbeaaed0a961d36e60de30889f1dc5a7be79c7d2d786f751cd77212",
+   "found": null,
+   "same": true,
+   "seconds": 35.5,
+   "states": 80325
   },
   "world money ines": {
-   "depth": 20,
-   "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
+   "depth": 22,
+   "digest": "2dce44a30a203eaee992bbc7e6eb6bb0e4551929a9c0d84d7723f558eadda417",
    "found": null,
    "same": true,
-   "seconds": 12.2,
-   "states": 32010
+   "seconds": 21.4,
+   "states": 50490
   },
   "world money ines+lea": {
-   "depth": 20,
-   "digest": "44e44c1518a3cfd29a58897affba293067295b92c36bab9bd28958287fc902ac",
+   "depth": 22,
+   "digest": "663a57e3364c89de3da6578fbc11572418e190b2c047fb5988a15e8e376d015b",
    "found": null,
    "same": true,
-   "seconds": 12.6,
-   "states": 33465
+   "seconds": 23.2,
+   "states": 52785
   },
   "world money ines+supplier": {
-   "depth": 20,
-   "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
+   "depth": 22,
+   "digest": "2dce44a30a203eaee992bbc7e6eb6bb0e4551929a9c0d84d7723f558eadda417",
    "found": null,
    "same": true,
-   "seconds": 12.2,
-   "states": 32010
+   "seconds": 22.7,
+   "states": 50490
   },
   "world money lea": {
-   "depth": 20,
-   "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
+   "depth": 22,
+   "digest": "1dd02861d5589514657524c04a276dc571ff1afa31d08c3bd02606bb78f76dce",
    "found": null,
    "same": true,
-   "seconds": 12.2,
-   "states": 32010
+   "seconds": 22.6,
+   "states": 50490
   },
   "world money lea+supplier": {
-   "depth": 20,
-   "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
+   "depth": 22,
+   "digest": "1dd02861d5589514657524c04a276dc571ff1afa31d08c3bd02606bb78f76dce",
    "found": null,
    "same": true,
-   "seconds": 12.2,
-   "states": 32010
+   "seconds": 23.3,
+   "states": 50490
   },
   "world money supplier": {
-   "depth": 23,
-   "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
+   "depth": 25,
+   "digest": "f5a53ce87bbeaaed0a961d36e60de30889f1dc5a7be79c7d2d786f751cd77212",
    "found": null,
    "same": true,
-   "seconds": 19.5,
-   "states": 50925
+   "seconds": 35.1,
+   "states": 80325
   },
   "world returns ": {
-   "depth": 12,
-   "digest": "f6c2f888860a36608229f2309422e894df1215db8ae55e2b37b0fb628ade3c14",
+   "depth": 11,
+   "digest": "91ffa2c8ddabb35b5cda1b94091ffda00fa1ac99a6f92f70197f782f9d6581fb",
    "found": null,
    "same": true,
-   "seconds": 4.1,
-   "states": 7440
+   "seconds": 3.7,
+   "states": 5208
   },
   "world secrets ": {
    "depth": 22,
-   "digest": "30fcf1b257f7d74b39a203f1c962d526bcd05e367bcf6b21c422f58a468c7c51",
+   "digest": "ae95c2b9ac5481c3759bce46c9b2d1535de274e53bb6f278649cc811b7d55a6d",
    "found": null,
    "same": true,
-   "seconds": 762.1,
-   "states": 1061919
+   "seconds": 698.4,
+   "states": 1062652
   }
  }
 }

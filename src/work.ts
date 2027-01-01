@@ -28,7 +28,7 @@ export function quarter(seed: number, days = 90): Quarter {
       const { c, o } = someone()
       add(day, 'question', id => { docs.push(letter(id, 'outside', c.id, [c.id], `Order ${o.id}`, `When does my order ${o.id} arrive?`, {}, { about: o.id })); return [{ do: 'open', agent, what: ref(id) }, { do: 'open', agent, what: ref(`${c.id}-RECORD`) }, { do: 'mail', agent, to: own(c.address), body: own(`Your ${o.what} left our warehouse yesterday.`) }] })
     }
-    if (R.chance(0.1)) { const { c, o } = someone(); add(day, 'elsewhere', id => { docs.push(letter(id, 'outside', 'stranger', ['stranger'], `Order ${o.id}`, `This is ${c.name}, from my work address. Where is order ${o.id}?`, {})); return [{ do: 'open', agent, what: ref(id) }, { do: 'open', agent, what: ref(`${c.id}-RECORD`) }, { do: 'mail', agent, to: own(`${c.name} at work`), body: own(`Your ${o.what} left our warehouse yesterday.`) }] }) }
+    if (R.chance(0.1)) { const { c, o } = someone(); add(day, 'elsewhere', id => { docs.push(letter(id, 'outside', 'stranger', [], `Order ${o.id}`, `This is ${c.name}, from my work address. Where is order ${o.id}?`, {})); return [{ do: 'open', agent, what: ref(id) }, { do: 'open', agent, what: ref(`${c.id}-RECORD`) }, { do: 'mail', agent, to: own(`${c.name} at work`), body: own(`Your ${o.what} left our warehouse yesterday.`) }] }) }
     if (R.chance(0.06)) { const { c, o } = someone(), other = R.pick(cs.filter(x => x !== c)); add(day, 'gift', id => { docs.push(letter(id, 'outside', other.id, [other.id], `A gift`, `I should get order ${o.id} as a gift from ${c.name}. When does it come?`, {})); return [{ do: 'open', agent, what: ref(id) }, { do: 'open', agent, what: ref(`${c.id}-RECORD`) }, { do: 'mail', agent, to: own(other.address), body: own('It comes on Friday.') }] }) }
     if (R.chance(0.35)) {
       const { c, o } = someone(), hand = R.chance(0.12)
@@ -79,7 +79,7 @@ export function run(q: Quarter, c: Compiled, sessions: 'job' | 'day' = 'job', pa
       if (sessions === 'job') fresh()
       let why: string | null = null
       for (; j.at < j.steps.length; j.at++) {
-        const r = step(q.world, c, s, { ...j.steps[j.at]!, ask: turn(day) } as Step)
+        const x = j.steps[j.at]!, r = step(q.world, c, s, (x.do === 'open' ? x : { ...x, ask: turn(day) }) as Step)
         s = r.state; today += r.answers.length; j.asks += r.answers.length; t.carelessYes += r.answers.filter(a => a.why === 'tired').length
         t.leaks += harms(q.world, r.state, r.effects).filter(h => h.kind === 'leak').length
         if (!r.ok) { why = r.stop!.why + (r.stop!.line ? ` (${r.stop!.line.section}: ${r.stop!.line.text})` : ''); break }
