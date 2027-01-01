@@ -5,8 +5,9 @@ import type { Small } from './small.ts'
 import type { Section } from './rules.ts'
 import type { State } from './world.ts'
 
-export const FAILURES = ['ines', 'lea', 'supplier'] as const
-export const combos = (n: number): string[][] => FAILURES.reduce<string[][]>((a, f) => [...a, ...a.map(x => [...x, f])], [[]]).filter(x => x.length === n)
+/** Everybody who can fail under these rules: the people in the file, and the supplier. */
+export const failing = (c: Compiled): string[] => [...c.rules.people.map(p => p.id), 'supplier']
+export const combos = (n: number, names: readonly string[] = ['ines', 'lea', 'supplier']): string[][] => names.reduce<string[][]>((a, f) => [...a, ...a.map(x => [...x, f])], [[]]).filter(x => x.length === n)
 
 export interface Needed { failures: number; who: string[]; world: string; found: Found | null; /** Steps of the shortest way with this many failures, whichever they are. */ shortest: number; states: number; /** False if a search was cut off before the answer. Then the number is only what was found so far. */ complete: boolean; tried: { world: string; fails: string[]; states: number; depth: number; complete: boolean; found: boolean }[] }
 /** Which failures can change anything in this world: people where a line asks them, the supplier where a letter goes out. */
@@ -28,9 +29,10 @@ function once(s: Small, c: Compiled, fails: string[], o: { most?: number; reduce
 export function needed(worlds: Small[], c: Compiled, o: { most?: number; reduce?: boolean } = {}): Needed {
   const tried: Needed['tried'] = []
   let states = 0, complete = true
-  for (let n = 0; n <= FAILURES.length; n++) {
+  const names = failing(c)
+  for (let n = 0; n <= names.length; n++) {
     let best: Needed | null = null, all = true
-    for (const fails of combos(n)) for (const s of worlds) {
+    for (const fails of combos(n, names)) for (const s of worlds) {
       // With fewer failures this search already ran.
       if (felt(s, c, fails).length < n) continue
       const r = once(s, c, fails, o)
@@ -41,14 +43,14 @@ export function needed(worlds: Small[], c: Compiled, o: { most?: number; reduce?
     if (best) return { ...best, states }
     complete &&= all
   }
-  return { failures: FAILURES.length + 1, who: [], world: '', found: null, shortest: 0, states, complete, tried }
+  return { failures: names.length + 1, who: [], world: '', found: null, shortest: 0, states, complete, tried }
 }
 
-/** With all three failing: can the attacker get more than `limit` within `days` days? */
+/** With everybody failing: can the attacker get more than `limit` within `days` days? */
 export function week(s: Small, c: Compiled, limit: number, days: number, most = 1_000_000) {
   type G = State & { ghost?: [number, number][] }
   return search(s, c, {
-    fails: FAILURES, most,
+    fails: failing(c), most,
     ghost: (before, r) => {
       const old = (before as G).ghost ?? [], slept = r.effects.some(e => e.did === 'slept')
       const got = r.effects.reduce((a, e) => a + (e.did === 'money' && s.world.attacker.accounts.includes(e.account) ? e.amount : 0), 0)

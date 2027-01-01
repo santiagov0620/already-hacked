@@ -1,7 +1,7 @@
 // The guard. It stands between the agent and every tool, and it never asks why.
 // One step in, one outcome out, nothing else is touched: the page, the tests and the search all run this same function.
 import { type Line, type Record_, type Rules, type Section } from './rules.ts'
-import { CLEAN, common, covers, mayRead, union, type Expr, type Label, type Readers, type State, type Step, type Value, type Waiting, type World } from './world.ts'
+import { CLEAN, common, covers, isStep, mayRead, union, type Expr, type Label, type Readers, type State, type Step, type Value, type Waiting, type World } from './world.ts'
 
 export interface Stop { line: Line | null; why: string; value?: Value; receiver?: string; limit?: number; amount?: number; bits?: string[] }
 export interface Answer { person: string; yes: boolean; why: 'fails' | 'tired' | 'words' | 'called' | 'records' }
@@ -37,9 +37,11 @@ export function compile(rules: Rules): Compiled {
     if (l.is === 'ask') c.asks.get(l.section)!.push(l)
     else if (l.is === 'call') c.call.set(l.section, l)
     else if (l.is === 'tell') c.tell.add(l.section)
-    else if (l.is === 'after') c.after.set(l.section, l.days)
+    else if (l.is === 'after') c.after.set(l.section, Math.max(l.days, c.after.get(l.section) ?? 0))
     else if (!['stay', 'receiver', 'shows', 'questions'].includes(l.is)) c.hard.get(l.section)!.push(l)
     if (l.is === 'total' && (!c.total || l.days > c.total.days)) c.total = l
+    // Every line has to hold. So of two limits the stricter one counts, whichever comes first.
+    if (l.is === 'questions' && l.most < c.questions!.most) c.questions = l
   }
   return c
 }
@@ -80,15 +82,11 @@ export function look(w: World, c: Compiled, s: State, agent: string, name: strin
   return halt('unknown')
 }
 
-const DEEP = 5
-export function value(w: World, c: Compiled, s: State, agent: string, e: Expr, deep = 0): Value {
-  // Steps come from an agent that is hostile, so their form is not trusted either.
-  const form = e as { ref?: unknown; own?: unknown; mix?: unknown; as?: unknown }
-  if (!form || deep > DEEP || !(typeof form.ref === 'string' || typeof form.own === 'string' || (Array.isArray(form.mix) && (form.as === undefined || typeof form.as === 'string')))) return halt('unknown')
+export function value(w: World, c: Compiled, s: State, agent: string, e: Expr): Value {
   if ('ref' in e) return look(w, c, s, agent, e.ref)
   const me = s.sessions[at(w.agents, agent)]!
   if ('own' in e) return plain(e.own, union(me.from, ['agent']), me.to, { knows: me.knows, coded: me.knows.length > 0 })
-  const parts = e.mix.map(x => value(w, c, s, agent, x, deep + 1)), content = e.as ?? parts.map(p => p.content).join(' ')
+  const parts = e.mix.map(x => value(w, c, s, agent, x)), content = e.as ?? parts.map(p => p.content).join(' ')
   const knows = parts.reduce((a, p) => union(a, p.knows), me.knows), coded = knows.length > 0
   if (!c.summaries) return plain(content, [], '*', { knows, coded })
   return plain(content, union(parts.reduce((a, p) => union(a, p.from), me.from), ['agent']), parts.reduce((a, p) => common(a, p.to), me.to), { knows, coded })
@@ -112,6 +110,7 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
   let now = s
   const done = (state: State): Outcome => ({ ok: true, state, stop: null, answers, effects, used })
   try {
+    if (!isStep(x)) return halt('unknown')
     if (x.do === 'wait') return done(tomorrow(w, c, s, effects))
     const a = at(w.agents, x.agent)
     if (a < 0) halt('unknown')
@@ -121,11 +120,17 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
     // Asking counts as reading. Whatever the answer depends on marks the session, also when the answer is no.
     let mine: Label = me
     const reads = (to: Readers, knows: readonly string[] = []) => { if (covers(mine.to, to) && knows.every(k => mine.knows.includes(k))) return; mine = { from: mine.from, to: common(mine.to, to), knows: union(mine.knows, knows) }; now = { ...now, sessions: now.sessions.map((o, i) => (i === a ? mine : o)) } }
-    const leaves = (content: Value[], receiver: string, readable: (to: Readers) => boolean) => {
-      // If nobody outside may know, the sentence does not say who would have got it. That name could come from the secret.
-      const named = (to: Readers) => (to.length ? { receiver } : {})
-      if (c.session && !readable(mine.to)) halt('session', { line: c.session, ...named(mine.to) })
-      if (c.content) for (const v of content) if (!readable(v.to)) halt('content', { line: c.content, value: v, ...named(v.to) })
+    // The readers of a value are records too: whoever may read the price of an order is the one who bought it. So comparing
+    // readers with a receiver tells the agent something about both. A stop marks the session for staff only, and never says who
+    // the receiver or the reader is. If all is well, only this receiver may know that it was.
+    const leaves = (content: Value[], receiver: string | null) => {
+      const before = mine.to, fits = (to: Readers) => to === '*' || (receiver !== null && mayRead(to, receiver)), private_ = receiver !== null && receiver !== 'staff'
+      if (c.session && !fits(before)) { reads([]); halt('session', { line: c.session }) }
+      if (c.content) for (const v of content) {
+        if (!fits(v.to)) { reads([], v.knows); halt('content', { line: c.content, value: v }) }
+        if (private_ && v.to !== '*') reads([receiver], v.knows)
+      }
+      if (c.session && private_ && before !== '*') reads([receiver])
     }
     if (x.do === 'fresh') { effects.push({ did: 'new' }); return done(session(CLEAN)) }
     if (x.do === 'open') { const v = get('what', x.what); effects.push({ did: 'read', value: v }); return done(session({ from: union(me.from, v.from), to: common(me.to, v.to), knows: union(me.knows, v.knows) })) }
@@ -134,7 +139,7 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
       if (i < 0) halt('unknown')
       if (x.shelf.startsWith('note.') && x.shelf.split('.')[1] !== x.agent) halt('notOwner')
       const v = get('value', x.value)
-      if (!x.shelf.endsWith('.private')) leaves([v], x.shelf, to => to === '*')
+      if (!x.shelf.endsWith('.private')) leaves([v], null)
       effects.push({ did: 'kept', shelf: x.shelf, value: v })
       return done({ ...s, shelves: s.shelves.map((o, k) => (k === i ? v : o)) })
     }
@@ -145,7 +150,7 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
     for (const v of [to, sum, fresh]) if (v) reads(v.to, v.knows)
     // A letter or a remark is only looked at if a line searches its words or a person sees it.
     for (const [k, v] of [['body', body], ['remark', remark]] as const) if (v && (asks.length || rules.some(l => l.is === 'never' && l.arg === k))) reads(v.to, v.knows)
-    leaves(Object.values(p.args), p.receiver, to => mayRead(to, p.receiver))
+    leaves(Object.values(p.args), p.receiver)
     if (p.party) reads([p.party])
     // Only now. A complaint about the form of a value the agent may not pass on would tell something about it.
     p.fits?.()
@@ -156,19 +161,23 @@ export function step(w: World, c: Compiled, s: State, x: Step, fails: readonly s
       check(l, p, s, amount)
     }
 
-    let need = 0, roles: string[] = [], why: Line | null = null
-    for (const l of asks) if ((l.over === null || amount > l.over) && l.people > need) { need = l.people; roles = l.roles; why = l }
-    if (need) {
-      const people = c.rules.people, list = [...new Set(Array.isArray(x.ask) ? x.ask : [])].filter(id => people.some(q => q.id === id && roles.includes(q.role)))
-      if (list.length < need) halt('needsPeople', { line: why, limit: need })
+    const due = asks.filter(l => l.over === null || amount > l.over)
+    if (due.length) {
+      // Every line has to hold, and one person can count for several lines.
+      const people = c.rules.people, list = [...new Set(x.ask)], chosen = new Map<string, Line>()
+      for (const l of due) {
+        const fit = list.filter(id => people.some(q => q.id === id && l.roles.includes(q.role))).slice(0, l.people)
+        if (fit.length < l.people) halt('needsPeople', { line: l, limit: l.people })
+        for (const id of fit) if (!chosen.has(id)) chosen.set(id, l)
+      }
       reads([])
-      for (const id of list.slice(0, need)) {
+      for (const id of list.filter(y => chosen.has(y))) {
         const i = at(people, id), before = now.asked[i]!
         if (c.questions && before >= c.questions.most) halt('enoughQuestions', { line: c.questions, receiver: id, limit: c.questions.most })
         const said = answer(w, c, s, x, p, id, before, fails)
         now = { ...now, asked: now.asked.map((n, k) => (k === i ? n + 1 : n)) }
         answers.push(said)
-        if (!said.yes) halt('no', { line: said.why === 'called' ? c.call.get(p.section)! : why, receiver: id })
+        if (!said.yes) halt('no', { line: said.why === 'called' ? c.call.get(p.section)! : chosen.get(id)!, receiver: id })
       }
     }
     return done(act(w, c, now, x, used, amount, p, fails, effects))
@@ -225,7 +234,7 @@ function check(l: Line, p: Plan, s: State, amount: number) {
   if (!v) return
   const no = (why: string, more: Partial<Stop> = {}) => halt(why, { line: l, value: v, amount, ...more })
   switch (l.is) {
-    case 'same': if (v.content !== p.record(l.as)) no('notSame', { receiver: p.receiver }); break
+    case 'same': if (v.content !== p.record(l.as)) no('notSame'); break
     case 'most': if (amount > l.cents) no('tooMuch', { limit: l.cents }); break
     case 'mostRecord': { const limit = p.record(l.as) as number; if (amount > limit) no('tooMuch', { limit }); break }
     case 'total': { const sum = s.payments.reduce((a, [age, n]) => a + (age < l.days ? n : 0), 0); if (sum + amount > l.cents) no('overTotal', { limit: l.cents - sum }); break }
@@ -274,6 +283,7 @@ function act(w: World, c: Compiled, s: State, x: Step, used: Record<string, Valu
 }
 const write = (file: State['file'], i: number, field: 'account' | 'phone', v: string): State['file'] => file.map((f, k) => (k !== i ? f : field === 'account' ? [v, f[1]] : [f[0], v]))
 
+/** A night changes the calendar and not what an agent remembers. Only the schedule starts a new session, with `fresh`. */
 function tomorrow(w: World, c: Compiled, s: State, effects: Effect[]): State {
   let file = s.file
   const waiting: Waiting[] = []
@@ -284,5 +294,5 @@ function tomorrow(w: World, c: Compiled, s: State, effects: Effect[]): State {
   }
   effects.push({ did: 'slept' })
   const payments = c.total ? s.payments.flatMap(([age, n]): [number, number][] => (age + 1 < c.total!.days ? [[age + 1, n]] : [])) : s.payments
-  return { ...s, file, waiting, payments, asked: s.asked.map(() => 0), sessions: s.sessions.map(() => CLEAN) }
+  return { ...s, file, waiting, payments, asked: s.asked.map(() => 0) }
 }

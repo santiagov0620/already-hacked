@@ -1,4 +1,4 @@
-// Invents rule files: lines lost, lines weakened, lines from the ordinary file mixed in. For each one the rule checker says how many
+// Invents rule files: lines lost, lines weakened, a weaker line next to a good one, other people with other names. For each one the rule checker says how many
 // things must fail before the attacker wins, only by reading. Then the search finds out. proof/second.py many SEED does it a third time.
 //   node proof/many.ts [how many] [seed]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -14,13 +14,16 @@ import { rulesFile } from './run.ts'
 const WEAK: Record<string, string[]> = {
   'ask 2 of owner, accounts': ['ask 1 of owner, accounts', 'ask 1 of owner', 'ask 2 of owner'], 'at most 3 per person per day': ['at most 4 per person per day', 'at most 5 per person per day', 'at most 1 per person per day'],
   'starts after 5 days': ['starts after 1 day', 'starts after 0 days'], 'amount comes from warehouse': ['amount comes from warehouse, agent', 'amount comes from outside, warehouse'],
-  'to is supplier.account': ['ask 1 of owner, accounts', 'ask 2 of owner, accounts'], 'to is order.card': ['ask 1 of accounts'], 'amount at most bill.owed': ['ask 2 of accounts, owner'], 'amount at most order.returned': ['ask 1 of owner'],
+  'to is supplier.account': ['ask 1 of owner, accounts', 'ask 2 of owner, accounts'], 'to is order.card': ['ask 1 of accounts'], 'amount at most bill.owed': ['ask 2 of accounts, owner'], 'amount at most order.returned': ['ask 1 of owner'], 'amount at most order.paid': ['ask 1 of owner'],
 }
 export function invent(R: Rng): string {
   const lose = R.pick([0.01, 0.03, 0.12]), weaken = R.pick([0.05, 0.15, 0.3])
-  return rulesFile('guarded').text.split('\n').flatMap(l => {
+  const both = R.pick([0, 0, 0.15]), staff = R.chance(0.08) ? ['person ines is owner', 'person mia is owner', 'person lea is accounts'] : R.chance(0.25) ? ['person tom is accounts', 'person anna is owner'] : ['person ines is owner', 'person lea is accounts']
+  return staff.join('\n') + '\n' + rulesFile('guarded').text.split('\n').flatMap(l => {
     const s = l.trim(), weak = WEAK[s]
-    if (!l.startsWith('  ')) return s.startsWith('#') || !s ? [] : [l]
+    if (!l.startsWith('  ')) return s.startsWith('#') || s.startsWith('person ') || !s ? [] : [l]
+    // A second line next to the good one. Both have to hold, so it can only make the rules stricter.
+    if (weak && R.chance(both)) return R.chance(0.5) ? [l, `  ${R.pick(weak)}`] : [`  ${R.pick(weak)}`, l]
     return R.chance(lose) ? [] : weak && R.chance(weaken) ? [`  ${R.pick(weak)}`] : [l]
   }).join('\n') + '\n'
 }

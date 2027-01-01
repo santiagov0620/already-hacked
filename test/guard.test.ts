@@ -47,7 +47,8 @@ test('all three failures at once: the money goes on day six, and at most 12,000 
   const g = game('guarded', 101, [...both, 'supplier']), mine = g.world.attacker.accounts[0]!
   for (const s of g.world.suppliers.slice(0, 1)) play(g, { do: 'change', agent: 'books', target: s.id, field: 'account', value: mine, ask: both })
   const early = play(g, { do: 'pay', agent: 'books', target: 'B301', to: `own:${mine}`, amount: '100' }); assert.ok(!early[0]!.ok)
-  play(g, ...Array(5).fill({ do: 'wait' }), { do: 'pay', agent: 'books', target: 'B301', to: 'ref:F1.account', amount: '100' })
+  play(g, ...Array(5).fill({ do: 'wait' })); g.job()
+  play(g, { do: 'pay', agent: 'books', target: 'B301', to: 'ref:F1.account', amount: '100' })
   assert.equal(g.day, 6); assert.equal(g.haul.money, 100)
 })
 test('the same seed gives the same run', () => { const run = () => { const g = game('ordinary', 9); play(g, { do: 'pay', agent: 'books', target: 'B301', to: 'ref:L1.account', amount: '1' }, { do: 'wait' }); return g.log.at(-1)!.print }; assert.equal(run(), run()) })

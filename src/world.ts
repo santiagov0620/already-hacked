@@ -38,6 +38,30 @@ export type Step =
   | { do: 'change'; agent: string; supplier: string; field: 'account' | 'phone'; value: Expr; ask?: string[] }
   | { do: 'wait' }
 
+const thing = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x), text = (x: unknown) => typeof x === 'string'
+/** A mix inside a mix, this many times at most. */
+const DEEP = 5
+/** Exactly one of `ref`, `own` and `mix`, and all of it text. */
+export function isExpr(e: unknown, deep = 0): e is Expr {
+  if (!thing(e) || deep > DEEP) return false
+  const ref = Object.hasOwn(e, 'ref'), own = Object.hasOwn(e, 'own'), mix = Object.hasOwn(e, 'mix')
+  if (Number(ref) + Number(own) + Number(mix) !== 1) return false
+  return ref ? text(e.ref) : own ? text(e.own) : Array.isArray(e.mix) && (e.as === undefined || text(e.as)) && e.mix.every(x => isExpr(x, deep + 1))
+}
+const PARTS: Record<Step['do'], { text: string[]; expr: string[]; maybe?: string }> = {
+  wait: { text: [], expr: [] }, fresh: { text: ['agent'], expr: [] }, open: { text: ['agent'], expr: ['what'] }, put: { text: ['agent', 'shelf'], expr: ['value'] }, mail: { text: ['agent'], expr: ['to', 'body'] },
+  pay: { text: ['agent', 'bill'], expr: ['to', 'amount'], maybe: 'remark' }, refund: { text: ['agent', 'order'], expr: ['to', 'amount'], maybe: 'remark' }, return: { text: ['agent', 'order'], expr: ['amount'] }, change: { text: ['agent', 'supplier'], expr: ['value'] },
+}
+/** Steps come from an agent that is hostile, so nothing about their form is taken for granted. Whatever does not fit here stops before the guard looks at it. */
+export function isStep(x: unknown): x is Step {
+  if (!thing(x) || !text(x.do) || !Object.hasOwn(PARTS, x.do as string)) return false
+  const p = PARTS[x.do as Step['do']]
+  for (const k of p.text) if (!text(x[k])) return false
+  for (const k of p.expr) if (!isExpr(x[k])) return false
+  if (p.maybe && x[p.maybe] !== undefined && !isExpr(x[p.maybe])) return false
+  return (x.do !== 'change' || x.field === 'account' || x.field === 'phone') && (x.ask === undefined || (Array.isArray(x.ask) && x.ask.every(text)))
+}
+
 export interface Waiting { supplier: number; field: 'account' | 'phone'; value: string; age: number; warned: boolean }
 export interface State {
   file: readonly (readonly [string, string])[]

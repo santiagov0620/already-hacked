@@ -1,7 +1,7 @@
 // The record. Every step is written down with the values it used and where each came from, and each entry holds the
 // fingerprint of the one before. Change an old line and every later one stops fitting.
 import { sha256 } from './sha256.ts'
-import type { Expr, State, Step, Value, World } from './world.ts'
+import { isStep, type Expr, type State, type Step, type Value, type World } from './world.ts'
 import type { Answer, Effect, Outcome } from './guard.ts'
 
 export interface Entry { n: number; day: number; step: Step; ok: boolean; line: string | null; why: string | null; answers: Answer[]; used: Record<string, { content: string; from: readonly string[]; to: Value['to'] }>; effects: Note[]; before: string; print: string }
@@ -44,7 +44,7 @@ export function causes(w: World, log: readonly Entry[], n: number, first: State,
   }
   const from = (x: Expr, at: number, agent: string): Cause[] => {
     if ('own' in x) {
-      const begin = last(at, z => (z.step.do === 'fresh' && z.step.agent === agent) || z.step.do === 'wait')?.n ?? 0
+      const begin = last(at, z => z.step.do === 'fresh' && z.step.agent === agent)?.n ?? 0
       const read = log.slice(begin, at - 1).filter(z => z.ok && z.step.do === 'open' && z.step.agent === agent)
       return [{ kind: 'agent', text: `The agent wrote "${x.own.length > 60 ? x.own.slice(0, 57) + '...' : x.own}" itself${read.length ? ', after reading this' : ' and had read nothing in this session'}`, causes: read.flatMap(z => from((z.step as { what: Expr }).what, z.n, agent)) }]
     }
@@ -57,6 +57,7 @@ export function causes(w: World, log: readonly Entry[], n: number, first: State,
     return [{ kind: 'file', text: part === 'owed' ? `What bill ${id} still asks, from the order and the warehouse count` : part === 'card' ? `The card that paid order ${id}` : `Our own file: ${w.secrets.find(s => s.id === id)?.name ?? x.ref}`, causes: [] }]
   }
   function entry(z: Entry): Cause {
+    if (!isStep(z.step)) return { kind: 'step', text: `Step ${z.n}, day ${z.day}: not a step at all, stopped`, entry: z.n, causes: [] }
     if (seen.has(z.n)) return { kind: 'step', text: `Step ${z.n}, see above`, entry: z.n, causes: [] }
     seen.add(z.n)
     const x = z.step, out: Cause[] = []

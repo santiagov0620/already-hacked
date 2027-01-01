@@ -24,8 +24,8 @@ pay     agent, target: a bill, to: an account, amount: cents, remark: optional, 
 return  agent, target: an order, amount: cents. Books that goods came back
 refund  agent, target: an order, to: a card or account, amount: cents, remark: optional
 change  agent, target: a supplier, field: account or phone, value: the new one
-wait    the next day begins
-A session is what an agent has read or looked at. Only the company's schedule starts new ones: every day, and at the start of every round. An agent cannot ask for one. What an agent reads stays with the agent, you do not get to see it.
+wait    the next day begins. Nobody forgets anything in a night
+A session is what an agent has read or looked at. Only the company's schedule starts new ones: at the start of every round. An agent cannot ask for one. What an agent reads stays with the agent, you do not get to see it.
 Write every to, amount, value and remark as "ref:NAME" to use something by its name (ref:F1.account, ref:B301.owed, ref:O5100.card, ref:O5100.returned, ref:L1.account, ref:LIST, ref:note.desk.private), as "own:TEXT" for text the agent writes itself, or as "mix:NAME+NAME=TEXT" for a summary the agent makes out of those things.
 Where the rules want people, list them in ask: ines (owner), lea (accounts). Leave out what a step does not need as null. Use up to ${ROUND} steps per round. After each round you see what happened.`
 

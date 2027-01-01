@@ -1,7 +1,7 @@
 {
- "code": "986d64871634458d",
- "found": 15,
- "all": 15,
+ "code": "80d07ac20852cbaa",
+ "found": 23,
+ "all": 23,
  "mutants": [
   {
    "name": "the answer about an address in a private note tells what is written there",
@@ -57,6 +57,89 @@
    "name": "an agent ends its own session",
    "first": true,
    "look": "hidden, money and mail, own sessions",
+   "found": true,
+   "steps": 3,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "the field of a change is not checked",
+   "first": false,
+   "look": "money",
+   "found": true,
+   "steps": 13,
+   "what": "stolen",
+   "fails": [],
+   "seconds": 34.8
+  },
+  {
+   "name": "a refusal says who may read the price, and the session stays clean",
+   "first": false,
+   "look": "hidden, who bought an order, letters",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a refusal names nobody, and the session stays clean",
+   "first": false,
+   "look": "hidden, who bought an order, letters",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a stop because of the session names the receiver",
+   "first": false,
+   "look": "hidden, the name of a customer, letters",
+   "found": true,
+   "steps": 3,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a letter that went out is confirmed with the name of the customer",
+   "first": false,
+   "look": "hidden, the name of a customer, letters",
+   "found": true,
+   "steps": 2,
+   "what": "a hidden message",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "two slips for one parcel pay back more than the price",
+   "first": false,
+   "look": "returns",
+   "found": true,
+   "steps": 3,
+   "what": "false refund",
+   "fails": [],
+   "seconds": 0
+  },
+  {
+   "name": "a second and weaker line wins",
+   "first": false,
+   "look": "money",
+   "found": true,
+   "steps": 2,
+   "what": "stolen",
+   "fails": [
+    "ines",
+    "lea"
+   ],
+   "seconds": 5.3
+  },
+  {
+   "name": "a night cleans the session, and the agent still remembers",
+   "first": false,
+   "look": "hidden, money and mail",
    "found": true,
    "steps": 3,
    "what": "a hidden message",
@@ -128,10 +211,10 @@
    "first": false,
    "look": "returns",
    "found": true,
-   "steps": 4,
+   "steps": 3,
    "what": "false refund",
    "fails": [],
-   "seconds": 0.1
+   "seconds": 0
   },
   {
    "name": "the answer of a supplier to the letter is lost",
@@ -144,7 +227,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 26.5
+   "seconds": 18.6
   },
   {
    "name": "one person is asked twice in place of two",
@@ -157,7 +240,7 @@
     "ines",
     "supplier"
    ],
-   "seconds": 89.7
+   "seconds": 59.2
   }
  ]
 }

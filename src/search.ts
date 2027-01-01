@@ -50,9 +50,12 @@ export function search(small: Small, c: Compiled, o: Options = {}): Result {
         if (small.jobs && r.state !== s) r.state = { ...r.state, sessions: s.sessions }
         if (o.ghost && r.state !== s) r.state = o.ghost(s, r)
         if (r.state === s && !r.effects.length) continue
-        const ledger = book(ledgers[i]!, r.effects), hurt = harms(world, ledger, r.effects), bad = o.bad ? o.bad(r, hurt) : hurt[0]
+        const ledger = book(world, ledgers[i]!, r.effects), hurt = harms(world, ledger, r.effects), bad = o.bad ? o.bad(r, hurt) : hurt[0]
         if (bad) return { states: seen.size, depth: depth + 1, complete: false, found: { steps: path(i, k), harm: bad }, weight, tried }
         if (!o.bad && hurt.length) continue
+        // Under rules where one slip counts again and again, the goods that came back would grow for ever. More than three times
+        // the price lets an attacker do nothing that twice the price does not, so such a state is not followed.
+        if (r.state.returned.some((n, o) => n > 3 * world.orders[o]!.paid)) continue
         if (r.state !== s && add(r.state, ledger)) { states.push(r.state); ledgers.push(ledger); parent.push(i); by.push(k) }
       }
       if (seen.size > most) return { states: seen.size, depth, complete: false, found: null, weight, tried }

@@ -73,9 +73,10 @@ export function run(q: Quarter, c: Compiled, sessions: 'job' | 'day' = 'job', pa
   for (let day = 1; day <= q.days + patience; day++) {
     let today = 0
     open.push(...q.jobs.filter(j => j.day === day).map(j => ({ ...j, at: 0, asks: 0 })))
-    const later: typeof open = []
+    const later: typeof open = [], fresh = () => { s = AGENTS.reduce((x, a) => step(q.world, c, x, { do: 'fresh', agent: a.id }).state, s) }
+    fresh()
     for (const j of open) {
-      if (sessions === 'job') s = AGENTS.reduce((x, a) => step(q.world, c, x, { do: 'fresh', agent: a.id }).state, s)
+      if (sessions === 'job') fresh()
       let why: string | null = null
       for (; j.at < j.steps.length; j.at++) {
         const r = step(q.world, c, s, { ...j.steps[j.at]!, ask: turn(day) } as Step)

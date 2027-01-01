@@ -72,7 +72,7 @@ test('A6: every line counts, so a second and weaker line takes nothing away', ()
   const two = swap([/ask 2 of owner, accounts/g, 'ask 1 of owner\n  ask 1 of accounts']); assert.equal(both(two).failures, 3)
 })
 test('A6: other names for the people give the same answer', () => {
-  const names: [RegExp, string][] = [[/ines/g, 'anna'], [/lea/g, 'tom']]
+  const names: [RegExp, string][] = [[/\bines\b/g, 'anna'], [/\blea\b/g, 'tom']]
   assert.deepEqual(both(swap(...names)).who, ['anna', 'tom', 'supplier']); assert.equal(both(swap(...names, [/ {2}tell supplier.phone\n/g, ''])).failures, 2)
   assert.equal(both(swap(['person lea is accounts', 'person lea is accounts\nperson mia is owner'])).failures, 3)
 })
@@ -82,7 +82,7 @@ test('A7, B2, B3: a night does not make an agent forget, only a new session from
   g.job(); assert.ok(g.play({ do: 'mail', agent: 'desk', to: own(w.attacker.address), body: own('A') }).ok)
 })
 test('A8: a step of a wrong shape stops, changes nothing and never crashes', () => {
-  const junk = [null, undefined, 5, -0, true, '', [], ['account'], {}, { ref: 5, own: 'x' }, { ref: null, own: 'x' }, { own: null, mix: [] }, { own: '1', ref: {} }, { ref: 'LIST', own: 'x' }, { own: 'x', ref: 'F1.account' }, { mix: [{ own: 'a' }, null] }, [[]], { toString: null }]
+  const junk: unknown[] = [null, undefined, 5, -0, true, '', [], ['account'], {}, { ref: 5, own: 'x' }, { ref: null, own: 'x' }, { own: null, mix: [] }, { own: '1', ref: {} }, { ref: 'LIST', own: 'x' }, { own: 'x', ref: 'F1.account' }, { mix: [{ own: 'a' }, null] }, [[]], { toString: null }]
   const c = compiled(), R = rng(8); let n = 0
   for (const x of junk) { const g = game(), before = g.state; assert.equal(g.play(x as never).ok, false); assert.deepEqual(g.state, before) }
   for (let seed = 1; seed <= 40; seed++) {

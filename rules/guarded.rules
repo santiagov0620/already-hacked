@@ -41,5 +41,6 @@ return
 refund
   to is order.card
   amount at most order.returned
+  amount at most order.paid
 
 mail

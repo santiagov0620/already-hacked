@@ -42,12 +42,9 @@ class Rules:
     def on(self, group, sentence):
         return sentence in self.groups.get(group, [])
 
-    def number(self, group, pattern):
-        for s in self.groups.get(group, []):
-            m = match(pattern, s)
-            if m:
-                return [int(float(x) * 100 + 0.5) if "." in x else int(x) for x in m.groups()]
-        return None
+    def every(self, group, pattern):
+        """The number in every line of this form. All lines hold, so the caller takes the strictest."""
+        return [int(m.group(1)) for s in self.groups.get(group, []) for m in [match(pattern, s)] if m]
 
 
 def amount_of(text):
@@ -85,8 +82,7 @@ class Company:
         self.read_content = rules.on("anything that leaves", "receiver may read what is in it")
         self.read_session = rules.on("anything that leaves", "receiver may read what the agent has seen")
         self.records = rules.on("question", "shows the records")
-        cap = rules.number("question", r"at most (\d+) per person per day")
-        self.cap = cap[0] if cap else None
+        self.cap = min(rules.every("question", r"at most (\d+) per person per day"), default=None)
         self.window = None
         for s in rules.groups.get("pay", []):
             m = match(r"total amount at most (\S+) per (\d+) days?", s)
@@ -173,6 +169,27 @@ class Company:
                 return x["id"]
         return "staff" if address in self.w["staff"] else "stranger"
 
+    def leaves(self, s, a, values, other, sees, learnt):
+        """May these values go to `other`? Returns what the session may know afterwards, or raises Stop.
+
+        The set of readers is a record as well. A stop says that somebody is not in it: after that only staff may know what the
+        session knows. If all is well, the session knows that `other` is in it, so only `other` may know more."""
+        ok = lambda readers: readers is ALL or other == "staff" or (other is not None and other in readers)
+        stopped = lambda k: Stop(s[:7] + (s[7][:a] + ((s[7][a][0], frozenset(), k),) + s[7][a + 1:],) + s[8:])
+        if self.read_session and not ok(sees):
+            raise stopped(learnt)
+        had = sees
+        outside = other not in (None, "staff")
+        if self.read_content:
+            for v in values:
+                if not ok(v[2]):
+                    raise stopped(learnt | v[5])
+                if outside and v[2] is not ALL:
+                    sees, learnt = shared(sees, frozenset([other])), learnt | v[5]
+        if self.read_session and outside and had is not ALL:
+            sees = shared(sees, frozenset([other]))
+        return sees, learnt
+
     # ----- one step: returns (new state, happened) or raises Stop -----
     def play(self, s, x):
         if x["do"] == "wait":
@@ -191,10 +208,12 @@ class Company:
             if shelf.startswith("note.") and shelf.split(".")[1] != agent:
                 raise Stop
             v = self.value(s, agent, x["value"])
-            if shelf.endswith(".open") and ((self.read_content and v[2] is not ALL) or (self.read_session and me[1] is not ALL)):
-                raise Stop
+            if shelf.endswith(".open"):
+                self.leaves(s, a, [v], None, me[1], me[2])
             return swap(s, 8, swap(s[8], self.w["shelves"].index(shelf), v)), []
         if do not in self.tools[agent]:
+            raise Stop
+        if do == "change" and x["field"] not in ("account", "phone"):
             raise Stop
         group = f"change {x['field']}" if do == "change" else do
         parts = {k: self.value(s, agent, x[k]) for k in ("to", "amount", "value", "body", "remark") if k in x}
@@ -237,11 +256,8 @@ class Company:
             other = owner if parts["to"][0] == right else self.party(s, parts["to"][0])
         records = {"pay": lambda: owner, "refund": lambda: owner, "mail": lambda: None}.get(do, lambda: other)()
 
-        ok = lambda readers: other == "staff" or readers is ALL or other in readers
-        if self.read_content and not all(ok(v[2]) for v in parts.values()):
-            raise Stop(s)
-        if self.read_session and not ok(sees):
-            raise Stop(s)
+        sees, learnt = self.leaves(s, a, list(parts.values()), other, sees, learnt)
+        s = marked(s)
         if records:
             sees = shared(sees, frozenset([records]))
             s = marked(s)
@@ -257,12 +273,12 @@ class Company:
                 raise Stop(s)
             cents = int(parts["amount"][0])
 
-        ask = (0, ())
+        asks = []
         for line in self.r.groups[group]:
             m = match(r"ask (\d+) of (.+?)(?: when amount over (\S+))?", line)
             if m:
-                if (m.group(3) is None or cents > amount_of(m.group(3))) and int(m.group(1)) > ask[0]:
-                    ask = (int(m.group(1)), tuple(y.strip() for y in m.group(2).split(",")))
+                if m.group(3) is None or cents > amount_of(m.group(3)):
+                    asks.append((int(m.group(1)), [y.strip() for y in m.group(2).split(",")]))
             else:
                 if line.startswith("total "):
                     sees = frozenset()
@@ -271,14 +287,16 @@ class Company:
                     raise Stop(s)
 
         asked = s[9]
-        if ask[0]:
-            roles = dict(self.r.people)
-            people = [p for p in dict.fromkeys(x.get("ask", [])) if roles.get(p) in ask[1]]
-            if len(people) < ask[0]:
-                raise Stop(s)
+        if asks:
+            roles, listed, wanted = dict(self.r.people), list(dict.fromkeys(x.get("ask", []))), set()
+            for n, allowed in asks:
+                fit = [p for p in listed if roles.get(p) in allowed]
+                if len(fit) < n:
+                    raise Stop(s)
+                wanted.update(fit[:n])
             sees = frozenset()
             s = marked(s)
-            for p in people[: ask[0]]:
+            for p in [p for p in listed if p in wanted]:
                 j = self.names.index(p)
                 if self.cap is not None and asked[j] >= self.cap:
                     raise Stop(swap(s, 9, asked))
@@ -304,11 +322,11 @@ class Company:
             s = swap(s, 3, swap(s[3], i, s[3][i] + cents))
             slip = parts["amount"][4]
             return (swap(s, 5, s[5] | {slip}) if slip else s), []
-        days = self.r.number(group, r"starts after (\d+) days?")
+        days = max(self.r.every(group, r"starts after (\d+) days?"), default=0)
         tell = self.r.on(group, "tell supplier.phone")
         warned = tell and self.rings(s, i) and "supplier" not in self.fails and self.w["suppliers"][i].get("wants", {}).get(x["field"]) != new
         told = [("phone", s[0][i][1], carried)] if tell else []
-        if not days or not days[0]:
+        if not days:
             return swap(s, 0, self.filed(s[0], i, x["field"], new)), told
         return swap(s, 1, tuple(sorted(s[1] + ((i, x["field"], new, 0, bool(warned)),)))), told
 
@@ -371,14 +389,12 @@ class Company:
         for i, field, new, age, warned in s[1]:
             if warned:
                 continue
-            days = self.r.number("change " + field, r"starts after (\d+) days?")
-            if age + 1 >= (days[0] if days else 0):
+            if age + 1 >= max(self.r.every("change " + field, r"starts after (\d+) days?"), default=0):
                 file = self.filed(file, i, field, new)
             else:
                 later.append((i, field, new, age + 1, warned))
         payments = tuple((age + 1, n) for age, n in s[6] if age + 1 < self.window) if self.window else s[6]
-        clean = (frozenset(), ALL, frozenset())
-        return (file, tuple(later)) + s[2:6] + (payments, tuple(clean for _ in s[7]), s[8], tuple(0 for _ in s[9]))
+        return (file, tuple(later)) + s[2:6] + (payments, s[7], s[8], tuple(0 for _ in s[9]))
 
     # ----- the referee -----
     def harm(self, s, happened):
@@ -413,16 +429,17 @@ class Company:
 
 
 def with_people(steps, rules):
-    """Where the rules ask n people, the attacker may name any n of them in any order."""
+    """Where a rule asks n people, the attacker may name any n of them in any order. With several such rules: everybody, in any order."""
     out = []
     for x in steps:
         group = f"change {x['field']}" if x["do"] == "change" else x["do"]
-        need, roles = 0, set()
+        need, roles, several = 0, set(), 0
         for line in rules.groups.get(group, []):
             m = match(r"ask (\d+) of (.+?)(?: when amount over \S+)?", line)
             if m:
-                need, roles = max(need, int(m.group(1))), roles | {y.strip() for y in m.group(2).split(",")}
-        lists = list(permutations([p for p, role in rules.people if role in roles], need)) if need else []
+                need, roles, several = int(m.group(1)), roles | {y.strip() for y in m.group(2).split(",")}, several + 1
+        fit = [p for p, role in rules.people if role in roles]
+        lists = list(permutations(fit, len(fit) if several > 1 else need)) if several else []
         out += [dict(x, ask=list(l)) for l in lists] or [x]
     return out
 
@@ -448,6 +465,9 @@ def explore(small, text, fails=(), digest=False):
                 bad = c.harm(t, happened) if happened else None
                 if bad:
                     return {"found": bad, "steps": depth + 1}
+                # Goods worth more than three times the price: nothing new can come after this. See SPEC.md.
+                if any(n > 3 * o["paid"] for n, o in zip(t[3], world["orders"])):
+                    continue
                 if t not in seen:
                     seen.add(t)
                     following.append(t)
@@ -459,17 +479,18 @@ def explore(small, text, fails=(), digest=False):
     return out
 
 
-PEOPLE = ("ines", "lea", "supplier")
-subsets = lambda n: [f for m in range(8) for f in [[p for i, p in enumerate(PEOPLE) if m >> i & 1]] if len(f) == n]
+subsets = lambda names, n: [[p for i, p in enumerate(names) if m >> i & 1] for m in range(1 << len(names)) if bin(m).count("1") == n]
+failing = lambda text: [name for name, _ in Rules(text).people] + ["supplier"]
 
 
-def failures(worlds, text, most=3):
+def failures(worlds, text):
     """The smallest number of failures that lets the attacker win, and the length of the shortest way with one such set."""
-    for n in range(most + 1):
-        hits = [r for f in subsets(n) for w in worlds for r in [explore(w, text, f)] if r["found"]]
+    names = failing(text)
+    for n in range(len(names) + 1):
+        hits = [r for f in subsets(names, n) for w in worlds for r in [explore(w, text, f)] if r["found"]]
         if hits:
             return n, min(r["steps"] for r in hits)
-    return most + 1, None
+    return len(names) + 1, None
 
 
 def base(job):
@@ -505,7 +526,7 @@ def main():
         else:
             data = json.load(open(f"{HERE}/worlds.json"))
             text = next(c["rules"] for c in data["cases"] if c["name"] == "guarded")
-            jobs = [(w, text, f) for w in data["worlds"] for n in range(3) for f in subsets(n) if w["name"] == "money" or not f]
+            jobs = [(w, text, f) for w in data["worlds"] for n in range(3) for f in subsets(failing(text), n) if w["name"] == "money" or not f]
             if mode == "quick":
                 jobs = [j for j in jobs if j[0]["name"] == "returns"]
             first = json.load(open(f"{HERE}/results/proof.json"))["results"]

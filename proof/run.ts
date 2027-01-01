@@ -55,7 +55,7 @@ function work(j: Job): unknown {
 
 export function jobs(): Job[] {
   const g = rulesFile('guarded'), out: Job[] = []
-  for (const w of worlds()) for (const fails of w.name === 'money' ? [0, 1, 2].flatMap(combos) : [[]]) out.push({ id: `world ${w.name} ${fails.join('+')}`, run: 'world', file: 'guarded', world: w.name, fails })
+  for (const w of worlds()) for (const fails of w.name === 'money' ? [0, 1, 2].flatMap(n => combos(n)) : [[]]) out.push({ id: `world ${w.name} ${fails.join('+')}`, run: 'world', file: 'guarded', world: w.name, fails })
   for (const l of g.lines) out.push({ id: `without ${l.at}`, run: 'needed', file: 'guarded', at: l.at })
   for (const [section, text, instead] of WEAKER) out.push({ id: `weaker ${section}: ${instead}`, run: 'needed', file: 'guarded', at: g.lines.find(l => l.section === section && l.text === text)!.at, instead: `  ${instead}` })
   // Lines that sound wise. Do they stop anything that the others let through?

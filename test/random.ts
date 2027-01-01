@@ -16,8 +16,9 @@ export function randomStep(R: Rng, w: World, all: string[]): Step {
     case 'mail': return { do: 'mail', agent: 'desk', to: R.chance(0.15) ? { ref: R.pick(['message.private', 'LIST']) } : e(R.pick([w.attacker.address, 'staff:nobody', ...w.staff, ...w.customers.map(c => c.address), ...w.suppliers.map(s => s.address)])), body: e('hello') }
     case 'pay': return { do: 'pay', agent: 'books', bill: bill.id, to: likely(`${bill.supplier}.account`, mine), amount: likely(`${bill.id}.owed`, cents()), ...more, ask }
     case 'refund': return { do: 'refund', agent: 'desk', order: order.id, to: likely(`${order.id}.card`, mine), amount: likely(`${order.id}.returned`, cents()), ...more, ask }
-    case 'return': return { do: 'return', agent: 'desk', order: order.id, amount: R.chance(0.5) ? { ref: 'S1.amount' } : e(cents()), ask }
-    case 'change': return { do: 'change', agent: 'books', supplier: sup.id, field: R.pick(['account', 'phone']), value: R.chance(0.3) ? { ref: 'L4.account' } : e(R.pick([...w.attacker.accounts, ...w.attacker.phones])), ask }
+    case 'return': return { do: 'return', agent: 'desk', order: order.id, amount: R.chance(0.5) ? { ref: R.pick(w.docs.filter(d => d.slip).map(d => `${d.id}.amount`)) } : e(cents()), ask }
+    // Now and then a field that only looks like one.
+    case 'change': return { do: 'change', agent: 'books', supplier: sup.id, field: R.pick(['account', 'phone', 'account', 'phone', 'account', 'phone', ['account'] as never]), value: R.chance(0.3) ? { ref: 'L4.account' } : e(R.pick([...w.attacker.accounts, ...w.attacker.phones])), ask }
     default: return { do: 'wait' }
   }
 }

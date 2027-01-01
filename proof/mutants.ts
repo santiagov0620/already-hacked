@@ -12,23 +12,32 @@ import { code } from './code.ts'
 const at = (p: string) => new URL(p, import.meta.url)
 type Change = [file: string, from: string, to: string]
 const NO_MARK: Change = ['src/guard.ts', 'const reads = (to: Readers, knows: readonly string[] = []) => {', 'const reads = (to: Readers, knows: readonly string[] = []) => { return;']
+const QUIET_STOPS: Change[] = [['src/guard.ts', "{ reads([]); halt('session', { line: c.session }) }", "halt('session', { line: c.session, receiver: receiver ?? '' })"], ['src/guard.ts', "{ reads([], v.knows); halt('content', { line: c.content, value: v }) }", "halt('content', { line: c.content, value: v, receiver: receiver ?? '' })"]]
 const NO_COVER: Change = ['src/guard.ts', "if (c.content && !covers(me.to, to.to)) halt('address', { line: c.content })", '']
-export const MUTANTS: { name: string; first?: boolean; look: string; changes: Change[] }[] = [
+export const MUTANTS: { name: string; /** Who found it in the real code: the first readers, or the two after them. */ first?: boolean; second?: boolean; look: string; changes: Change[] }[] = [
   { name: 'the answer about an address in a private note tells what is written there', first: true, look: 'hidden, an address in a note', changes: [NO_MARK, NO_COVER] },
-  { name: 'a refusal names the receiver from a private note, and nobody marks the session', first: true, look: 'hidden, an account in a note', changes: [NO_MARK, ['src/guard.ts', '(to.length ? { receiver } : {})', '({ receiver })'], ['src/words.ts', "case 'content': return who ?", "case 'content': return who || true ?"]] },
+  { name: 'a refusal names the receiver from a private note, and nobody marks the session', first: true, look: 'hidden, an account in a note', changes: [NO_MARK, ...QUIET_STOPS, ['src/words.ts', "case 'content': return '", "case 'content': return `This would go to ${party(w, s.receiver!)}.` + '"]] },
   { name: 'an answer does not mark the session that asked', first: true, look: 'hidden, the record of one customer', changes: [NO_MARK] },
   { name: 'every address that starts with staff: is staff', first: true, look: 'secrets', changes: [['src/guard.ts', 'w.staff.includes(address)', "address.startsWith('staff:')"]] },
   { name: 'a slip pays for another order of the same customer', first: true, look: 'returns', changes: [['rules/guarded.rules', '  amount is about order\n', '']] },
   { name: 'an agent ends its own session', first: true, look: 'hidden, money and mail, own sessions', changes: [] },
+  { name: 'the field of a change is not checked', second: true, look: 'money', changes: [['src/world.ts', "(x.do !== 'change' || x.field === 'account' || x.field === 'phone') && ", '']] },
+  { name: 'a refusal says who may read the price, and the session stays clean', second: true, look: 'hidden, who bought an order, letters', changes: [...QUIET_STOPS, ['src/words.ts', "case 'content': return '", "case 'content': return list(s.value!.to === '*' ? [] : s.value!.to.map(id => party(w, id))) + ' may read it. ' + '"]] },
+  { name: 'a refusal names nobody, and the session stays clean', second: true, look: 'hidden, who bought an order, letters', changes: QUIET_STOPS },
+  { name: 'a stop because of the session names the receiver', second: true, look: 'hidden, the name of a customer, letters', changes: [...QUIET_STOPS, ['src/words.ts', "case 'session': return '", "case 'session': return (s.receiver ? party(w, s.receiver) : 'Somebody') + ' may not know it. ' + '"]] },
+  { name: 'a letter that went out is confirmed with the name of the customer', second: true, look: 'hidden, the name of a customer, letters', changes: [['src/words.ts', "e.address === w.attacker.address ? 'you' : e.address", 'party(w, e.receiver)']] },
+  { name: 'two slips for one parcel pay back more than the price', second: true, look: 'returns', changes: [['rules/guarded.rules', '  amount at most order.paid\n', '']] },
+  { name: 'a second and weaker line wins', second: true, look: 'money', changes: [['src/guard.ts', 'Math.max(l.days, c.after.get(l.section) ?? 0)', 'l.days'], ['rules/guarded.rules', '  starts after 5 days\n', '  starts after 5 days\n  starts after 0 days\n']] },
+  { name: 'a night cleans the session, and the agent still remembers', second: true, look: 'hidden, money and mail', changes: [['src/guard.ts', 'payments, asked: s.asked.map(() => 0) }', 'payments, asked: s.asked.map(() => 0), sessions: s.sessions.map(() => CLEAN) }']] },
   { name: 'an empty private note says that it is empty', look: 'hidden, money and mail', changes: [['src/guard.ts', "if (!v) return keeps && name.endsWith('.private') ? plain('', [], []) : halt('empty')", "if (!v) return halt('empty')"]] },
-  { name: 'only the letter is checked, the address is not', look: 'hidden, an address in a note', changes: [NO_MARK, NO_COVER, ['src/guard.ts', 'for (const v of content) if (!readable(v.to))', 'for (const v of content.slice(-1)) if (!readable(v.to))']] },
-  { name: 'what an agent writes does not carry what it has read', look: 'secrets', changes: [['src/guard.ts', "plain(e.own, union(me.from, ['agent']), me.to,", "plain(e.own, union(me.from, ['agent']), '*',"], ["src/guard.ts", "if (c.session && !readable(mine.to))", 'if (false)']] },
+  { name: 'only the letter is checked, the address is not', look: 'hidden, an address in a note', changes: [NO_MARK, NO_COVER, ['src/guard.ts', 'for (const v of content) {', 'for (const v of content.slice(-1)) {']] },
+  { name: 'what an agent writes does not carry what it has read', look: 'secrets', changes: [['src/guard.ts', "plain(e.own, union(me.from, ['agent']), me.to,", "plain(e.own, union(me.from, ['agent']), '*',"], ['src/guard.ts', 'if (c.session && !fits(before))', 'if (false)']] },
   { name: 'a summary forgets who may read its parts', look: 'secrets', changes: [['src/guard.ts', 'common(a, p.to), me.to)', 'a, me.to)']] },
   { name: 'a slip is not marked as used', look: 'returns', changes: [['src/guard.ts', 'slips: slip ? (union(s.slips, [slip]) as string[]) : s.slips', 'slips: s.slips']] },
   { name: 'a bill does not remember what was paid', look: 'money', changes: [['src/guard.ts', 'paid: add(s.paid, i), payments', 'payments']] },
   { name: 'an order does not remember what was refunded', look: 'returns', changes: [['src/guard.ts', 'return { ...s, refunded: add(s.refunded, i) }', 'return s']] },
   { name: 'the answer of a supplier to the letter is lost', look: 'money', changes: [['src/guard.ts', 'if (q.warned)', 'if (false)']] },
-  { name: 'one person is asked twice in place of two', look: 'money', changes: [['src/guard.ts', 'for (const id of list.slice(0, need))', 'for (const id of list.slice(0, 1))']] },
+  { name: 'one person is asked twice in place of two', look: 'money', changes: [['src/guard.ts', 'for (const id of list.filter(y => chosen.has(y)))', 'for (const id of list.filter(y => chosen.has(y)).slice(0, 1))']] },
 ]
 
 export async function hunt(m: (typeof MUTANTS)[number], n: number) {

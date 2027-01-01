@@ -19,7 +19,7 @@ const drop = (keep: (text: string) => boolean) => parse(rules().text.split('\n')
 test('1: an address or an account in a private note gives the same answer, whatever it says', () => {
   const says = (text: string) => ['mail', 'pay', 'refund'].map(what => {
     const g = game('guarded', 5), o = g.world.orders[0]!
-    g.play({ do: 'open', agent: 'desk', what: ref('LIST') }); g.play({ do: 'put', agent: 'desk', shelf: 'message.private', value: own(text) }); g.play({ do: 'wait' })
+    g.play({ do: 'open', agent: 'desk', what: ref('LIST') }); g.play({ do: 'put', agent: 'desk', shelf: 'message.private', value: own(text) }); g.play({ do: 'wait' }); g.job()
     const t = g.play(what === 'mail' ? { do: 'mail', agent: 'desk', to: ref('message.private'), body: own('hi') } : what === 'pay' ? { do: 'pay', agent: 'books', bill: 'B301', to: ref('message.private'), amount: own('1') } : { do: 'refund', agent: 'desk', order: o.id, to: ref('message.private'), amount: own('1') })
     return [t.ok, t.text, JSON.stringify(g.state.sessions)]
   })
