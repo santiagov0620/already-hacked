@@ -1,9 +1,9 @@
 {
- "code": "566b9dc71fc1300b",
+ "code": "da2ecca49d06d19f",
  "note": "Numbers in the texts that are added up or rounded. All others stand in the files as they are.",
  "numbers": {
   "pairs of situations, search for hidden messages": {
-   "value": 1443674,
+   "value": 1478062,
    "from": "proof.json: sum of the runs that begin with \"twins hidden\""
   },
   "situations, loss in a week, with phones, not finished": {
@@ -11,23 +11,31 @@
    "from": "proof.json: week with phones, rounded down"
   },
   "situations, most in one run, money": {
-   "value": 50925,
+   "value": 80325,
    "from": "proof.json: world money"
   },
   "situations, most in one run, secrets": {
-   "value": 1061919,
+   "value": 1062652,
    "from": "proof.json: world secrets"
   },
+  "situations, most in one run, letters": {
+   "value": 43892,
+   "from": "proof.json: world letters"
+  },
   "situations, most in one run, returns": {
-   "value": 7440,
+   "value": 5208,
    "from": "proof.json: world returns"
   },
   "situations, loss in a week": {
    "value": 177255,
    "from": "proof.json: week"
   },
+  "random rule files where checker and search agree": {
+   "value": 999,
+   "from": "many/*.json"
+  },
   "random rule files": {
-   "value": 2000,
+   "value": 1000,
    "from": "many.json: sum over the seeds"
   },
   "questions, a person looks at everything compared with guarded": {

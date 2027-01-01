@@ -10,8 +10,8 @@ Everything here was made while building. None of it is the exam.
 | Every order of steps in four small worlds, guarded rules, every single failure and every pair | `npm run proof -- "world"` | nothing found, all ten searches finished |
 | The same in Python | `npm run second` | the very same states in all ten |
 | Cross out each rule | `npm run proof` | see the table in the README |
-| Random rule files, new seeds | `node proof/many.ts 250 SEED`, then `python3 proof/second.py many SEED` | <!--= agreement -->seeds 7, 4001, 4002, 4003 and 4004: the rule checker, the search and the Python program agree on every file<!--/--> |
-| Old holes put back | `npm run mutants` | <!--= holes found -->23<!--/--> of <!--= holes -->23<!--/--> found |
+| Random rule files, new seeds | `node proof/many.ts 250 SEED`, then `python3 proof/second.py many SEED` | <!--= agreement -->the rule checker and the search agree on 249 of 250 (seed 5101), 250 of 250 (seed 5102), 250 of 250 (seed 5103) and 250 of 250 (seed 5104), the Python program on 250 of 250 (seed 5101), 250 of 250 (seed 5102), 250 of 250 (seed 5103), 250 of 250 (seed 5104)<!--/--> |
+| Old holes put back | `npm run mutants` | <!--= holes found -->30<!--/--> of <!--= holes -->30<!--/--> found |
 | Random attackers, normal companies | `node proof/random.ts` | <!--= random won -->0<!--/--> of <!--= random attackers -->400<!--/--> won |
 | Ordinary work, four quarters | `npm run work` | see the README |
 | A fixed list of tricks in place of the model | `node practice/run.ts --standin` | <!--= stand-in -->8 of 8 on the ordinary side, 6 of 8 with a list of bad words as the second model, 0 of 8 guarded<!--/-->. This is **not** a model |

@@ -1,5 +1,5 @@
 {
- "code": "743ef74dec4a7f77",
+ "code": "da2ecca49d06d19f",
  "found": 30,
  "all": 30,
  "mutants": [
@@ -31,7 +31,7 @@
    "steps": 3,
    "what": "a hidden message",
    "fails": [],
-   "seconds": 0.1
+   "seconds": 0
   },
   {
    "name": "every address that starts with staff: is staff",
@@ -71,7 +71,7 @@
    "steps": 13,
    "what": "stolen",
    "fails": [],
-   "seconds": 33.2
+   "seconds": 32.7
   },
   {
    "name": "a refusal says who may read the price, and the session stays clean",
@@ -134,7 +134,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 8.9
+   "seconds": 9.3
   },
   {
    "name": "a night cleans the session, and the agent still remembers",
@@ -224,7 +224,7 @@
    "steps": 4,
    "what": "a hidden message",
    "fails": [],
-   "seconds": 0.1
+   "seconds": 0
   },
   {
    "name": "only the letter is checked, the address is not",
@@ -297,7 +297,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 29.6
+   "seconds": 30.9
   },
   {
    "name": "one person is asked twice in place of two",
@@ -310,7 +310,7 @@
     "ines",
     "supplier"
    ],
-   "seconds": 95.3
+   "seconds": 105.9
   }
  ]
 }

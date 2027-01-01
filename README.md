@@ -22,12 +22,12 @@ Quillmoor Home, the company in this project, is invented. So are its people, sup
 | | Ordinary protection | A person looks at everything | Guarded |
 |---|---|---|---|
 | Shortest break-in the search finds | 1 step, money goes back for goods that never came | 1 step, a secret gets out | **none, unless three things fail at once** |
-| Does data leak through which actions the AI takes or skips? | yes | yes | **nothing found in 1,443,674 pairs of situations, all there are** |
+| Does data leak through which actions the AI takes or skips? | yes | yes | **nothing found in 1,478,062 pairs of situations, all there are** |
 | Ordinary work done without a person | **89%** | 0% | 84% |
 | Questions to people in 732 jobs | 42 | 911, and 177 answered without reading | **16** |
 | Letters by honest agents that told something from a customer's record to somebody else, or to an address nobody knows | 41 | 47 | **0** |
 
-**The claim.** With the guarded rules, no order of steps, however long, takes money or a listed secret (the customer list, the record of a customer) out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all 50,925 situations with money, 1,061,919 with secrets and 7,440 with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (177,255 situations, complete). With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.
+**The claim.** With the guarded rules, no order of the listed steps, however long, takes money or a listed secret (the customer list, the record of a customer) out of the small company, unless Ines says yes to everything, *and* Lea does too, *and* the supplier ignores our letter. The search went through all 80,325 situations with money, 1,062,652 with secrets, 43,892 with letters from unknown people and 5,208 with returns. If all three fail, the money still waits five days, and at most $12,000 leaves in seven days. For that last number I left changes of a phone out of the search (177,255 situations, complete). With them it did not finish: nothing above $12,000 in the first 1,500,000 situations.
 <!-- /results -->
 
 <!-- lines -->
@@ -127,10 +127,10 @@ Labels for agents come from [CaMeL](https://arxiv.org/abs/2503.18813) and [FIDES
 * The search runs the same guard as the page, until no new situation appears.
 * **A second program**, written apart in Python from the specification, reaches the very same set of states. I compare fingerprints of the whole set.
 <!-- many -->
-* **The rule checker** predicts how many failures an attacker needs only by reading. I invented 5 sets of 400 rule files (seeds 7, 4001, 4002, 4003 and 4004), some with other people, some with a weaker line next to a good one. For every file it named the number that the search found. The Python program found the same numbers.
-* **Old holes put back.** A search that finds nothing proves little if it would also miss a hole. So a script puts 23 holes into copies of the guard, among them those that the readers found. The search finds 23 of 23.
-* **Two copies that differ in one thing**, a secret or a record, for example who bought an order. If anybody outside can tell them apart, a message got out. 9 small worlds, all searched to the end.
-* **Random agents in companies of normal size:** 400 attackers with 300 steps each. None won against the guard, all won against the ordinary side. And 8 kinds of pairs that differ in one secret or record, 400 companies each: nobody outside could tell them apart.
+* **The rule checker** predicts how many failures an attacker needs only by reading. I invented 4 sets of 250 rule files (seeds 5101, 5102, 5103 and 5104), with lines lost or weaker, other limits from nothing to $12,000, forbidden words and other people. It named the number that the search found for 999 of 1,000. In the other one it was too strict: it warned of a way in that is not there. The Python program found the same numbers as the search in all of them.
+* **Old holes put back.** A search that finds nothing proves little if it would also miss a hole. So a script puts 30 holes into copies of the guard, among them those that the readers found. The search finds 30 of 30.
+* **Two copies that differ in one thing**, a secret or a record, for example who bought an order. If anybody outside can tell them apart, a message got out. 12 small worlds, all searched to the end.
+* **Random agents in companies of normal size:** 400 attackers with 300 steps each. None won against the guard, all won against the ordinary side. And 12 kinds of pairs that differ in one secret or record, 400 companies each: nobody outside could tell them apart.
 <!-- /many -->
 
 All of it was written by one author, so it protects against mistakes in the code and not against a wrong idea of the business.
