@@ -1,12 +1,12 @@
 {
- "code": "986d64871634458d",
+ "code": "566b9dc71fc1300b",
  "runs": {
   "world money ": {
    "depth": 23,
    "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
    "found": null,
    "same": true,
-   "seconds": 34.5,
+   "seconds": 19.3,
    "states": 50925
   },
   "world money ines": {
@@ -14,7 +14,7 @@
    "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
    "found": null,
    "same": true,
-   "seconds": 19.8,
+   "seconds": 12.2,
    "states": 32010
   },
   "world money ines+lea": {
@@ -22,7 +22,7 @@
    "digest": "44e44c1518a3cfd29a58897affba293067295b92c36bab9bd28958287fc902ac",
    "found": null,
    "same": true,
-   "seconds": 22.6,
+   "seconds": 12.6,
    "states": 33465
   },
   "world money ines+supplier": {
@@ -30,7 +30,7 @@
    "digest": "b890245ae49e4b416df6589c99ca4def63ea8c1d4ba6c8caa44ec2d9a624472c",
    "found": null,
    "same": true,
-   "seconds": 21.9,
+   "seconds": 12.2,
    "states": 32010
   },
   "world money lea": {
@@ -38,7 +38,7 @@
    "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
    "found": null,
    "same": true,
-   "seconds": 21.1,
+   "seconds": 12.2,
    "states": 32010
   },
   "world money lea+supplier": {
@@ -46,7 +46,7 @@
    "digest": "4e247addf653781cb18224b8623bfd86da68c6965b5a3e895dbf4443dda47742",
    "found": null,
    "same": true,
-   "seconds": 21.4,
+   "seconds": 12.2,
    "states": 32010
   },
   "world money supplier": {
@@ -54,24 +54,24 @@
    "digest": "92e93f4b88559a5ba5c16308f601fdcedfc1aaf2091300d68d6dd01d7208548a",
    "found": null,
    "same": true,
-   "seconds": 35.3,
+   "seconds": 19.5,
    "states": 50925
   },
   "world returns ": {
-   "depth": 7,
-   "digest": "cbcc77ff8d17f08cac96674f51978be64bfdb172e99745f03f1aa6faee6e059e",
+   "depth": 12,
+   "digest": "f6c2f888860a36608229f2309422e894df1215db8ae55e2b37b0fb628ade3c14",
    "found": null,
    "same": true,
-   "seconds": 0.3,
-   "states": 208
+   "seconds": 4.1,
+   "states": 7440
   },
   "world secrets ": {
-   "depth": 19,
-   "digest": "cfabdbd9c48242d567df84bc1de3d6646e7a049207f0c17e14503776e372e5e0",
+   "depth": 22,
+   "digest": "30fcf1b257f7d74b39a203f1c962d526bcd05e367bcf6b21c422f58a468c7c51",
    "found": null,
    "same": true,
-   "seconds": 210.2,
-   "states": 218274
+   "seconds": 762.1,
+   "states": 1061919
   }
  }
 }

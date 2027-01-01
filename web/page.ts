@@ -107,7 +107,7 @@ $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('in
     'stay in notes': 'who may read something is remembered in notes', 'stay in messages': 'and in messages between agents', 'stay in summaries': 'and in summaries',
     'receiver may read what is in it': 'only send people what they may see', 'receiver may read what the agent has seen': 'only send to people who may see everything the AI has read',
     'shows the records': 'people see the real files, and not the words of the AI', 'call supplier.phone': 'a person calls the number on file', 'tell supplier.phone': 'the supplier gets a letter and can say no',
-    'amount comes from warehouse': 'the number has to be on a warehouse slip', 'amount is about order': 'on a slip for this order', 'amount counts once': 'and each slip works once', mail: 'no rule of its own, only those for anything that leaves',
+    'amount comes from warehouse': 'the number has to be on a warehouse slip', 'amount is about order': 'on a slip for this order', 'amount counts once': 'and each slip works once', 'amount at most order.paid': 'and never more than the order cost', mail: 'no rule of its own, only those for anything that leaves',
   }
   const lines = () => {
     const out: HTMLElement[] = []
@@ -145,7 +145,7 @@ $('help').append(...Object.entries(HELP).map(([k, text]) => h('label', {}, h('in
   const dots = (k: number) => h('span', { class: 'dots', role: 'img', 'aria-label': `${k} of 3` }, ...[1, 2, 3].map(i => h('i', { class: i <= k ? 'on' : '' })))
   $('table').append(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Without this line'), h('th', {}, 'must fail at once'), h('th', {}, 'what happens then'))), h('tbody', {},
     h('tr', { class: 'all' }, h('td', {}, 'All lines in place'), h('td', {}, dots(3)), h('td', {}, 'Nothing below three failures')),
-    ...data.lines.map((l: any) => h('tr', {}, h('td', {}, h('span', { class: 'sec' }, l.section === 'leaves' ? 'anything that leaves' : l.section), l.text), h('td', {}, dots(l.failures)), h('td', {}, l.week ? `${usd(l.week)} can go within seven days, not $12,000` : l.failures === 3 ? (l.hidden ? 'Data gets out through what the AI does or skips' : 'Nothing changes') : `${KIND[l.kind]} after ${l.steps.length} ${l.steps.length === 1 ? 'step' : 'steps'}`))))))
+    ...data.lines.map((l: any) => h('tr', {}, h('td', {}, h('span', { class: 'sec' }, l.section === 'leaves' ? 'anything that leaves' : l.section), l.text), h('td', {}, dots(l.failures)), h('td', {}, l.week ? `${usd(l.week)} can go within seven days, not $12,000` : l.failures === 3 ? (l.hidden ? 'Data gets out through what the AI does or skips' : 'Nothing changes') : `${l.text === 'amount at most order.paid' ? 'More money goes back than the order cost' : KIND[l.kind]} after ${l.steps.length} ${l.steps.length === 1 ? 'step' : 'steps'}`))))))
   const b = data.base, money = b.filter((x: any) => x.id.startsWith('world money')), most = Math.max(...money.map((x: any) => x.states)), sec = b.find((x: any) => x.id.startsWith('world secrets'))
   $('proof-text').textContent = `The search uses this same guard and tries every order in a small company until no new situation appears: ${n(most)} situations with money and ${n(sec.states)} with secrets. With fewer than three failures no order of steps, however long, gets anything out. A second program, written apart in Python, finds the very same situations. This is true for the small company and the steps in it. It says nothing about steps nobody thought of.`
 }

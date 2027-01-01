@@ -1,9 +1,9 @@
 {
- "code": "986d64871634458d",
+ "code": "566b9dc71fc1300b",
  "note": "Numbers in the texts that are added up or rounded. All others stand in the files as they are.",
  "numbers": {
   "pairs of situations, search for hidden messages": {
-   "value": 1189412,
+   "value": 1443674,
    "from": "proof.json: sum of the runs that begin with \"twins hidden\""
   },
   "situations, loss in a week, with phones, not finished": {
@@ -15,11 +15,11 @@
    "from": "proof.json: world money"
   },
   "situations, most in one run, secrets": {
-   "value": 218274,
+   "value": 1061919,
    "from": "proof.json: world secrets"
   },
   "situations, most in one run, returns": {
-   "value": 208,
+   "value": 7440,
    "from": "proof.json: world returns"
   },
   "situations, loss in a week": {

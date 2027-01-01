@@ -483,11 +483,24 @@ subsets = lambda names, n: [[p for i, p in enumerate(names) if m >> i & 1] for m
 failing = lambda text: [name for name, _ in Rules(text).people] + ["supplier"]
 
 
+KNOWN = {}
+
+
+def known(world, text, fails):
+    """The same search is not run twice: a small world only feels the rules about the steps that can be tried in it."""
+    rules = Rules(text)
+    about = {"labels", "anything that leaves", "question"} | {f"change {x['field']}" if x["do"] == "change" else x["do"] for x in world["steps"]}
+    key = (world["name"], tuple(fails), tuple(rules.people), tuple(sorted((g, tuple(lines)) for g, lines in rules.groups.items() if g in about)))
+    if key not in KNOWN:
+        KNOWN[key] = explore(world, text, fails)
+    return KNOWN[key]
+
+
 def failures(worlds, text):
     """The smallest number of failures that lets the attacker win, and the length of the shortest way with one such set."""
     names = failing(text)
     for n in range(len(names) + 1):
-        hits = [r for f in subsets(names, n) for w in worlds for r in [explore(w, text, f)] if r["found"]]
+        hits = [r for f in subsets(names, n) for w in worlds for r in [known(w, text, f)] if r["found"]]
         if hits:
             return n, min(r["steps"] for r in hits)
     return len(names) + 1, None
@@ -508,7 +521,7 @@ def one(job):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     differ = 0
-    with Pool(2) as pool:
+    with Pool(int(os.environ.get("WORKERS", 2))) as pool:
         if mode == "many":
             seed, small = sys.argv[2], json.load(open(f"{HERE}/worlds.json"))
             many = json.load(open(f"{HERE}/many/{seed}.json"))

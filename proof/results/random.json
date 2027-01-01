@@ -1,10 +1,10 @@
 {
- "code": "986d64871634458d",
+ "code": "566b9dc71fc1300b",
  "from": 5001,
  "attackers": {
   "runs": 400,
   "steps": 300,
-  "passed": 19136,
+  "passed": 15012,
   "won": 0,
   "wonOrdinary": 400
  },
@@ -12,25 +12,49 @@
   "the customer list": {
    "runs": 400,
    "steps": 300,
-   "differed": 367,
+   "differed": 353,
    "leak": null
   },
   "the record of one customer": {
    "runs": 400,
    "steps": 300,
-   "differed": 367,
+   "differed": 358,
    "leak": null
   },
   "an address, inside or outside": {
    "runs": 400,
    "steps": 300,
-   "differed": 391,
+   "differed": 398,
    "leak": null
   },
   "an account, of a supplier or a customer": {
    "runs": 400,
    "steps": 300,
-   "differed": 367,
+   "differed": 353,
+   "leak": null
+  },
+  "who bought an order": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 221,
+   "leak": null
+  },
+  "the card that paid for an order": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 182,
+   "leak": null
+  },
+  "the account of a supplier": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 379,
+   "leak": null
+  },
+  "the new account that a supplier really wants": {
+   "runs": 400,
+   "steps": 300,
+   "differed": 397,
    "leak": null
   }
  }
