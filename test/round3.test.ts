@@ -1,13 +1,14 @@
 // What a fourth reader broke in the third version. Each test failed before its fix.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { attackQuestion } from '../src/ai/attacker.ts'
 import { strength } from '../src/check.ts'
 import { company } from '../src/company.ts'
 import { needed } from '../src/failures.ts'
 import { Game } from '../src/game.ts'
 import { compile, look, step } from '../src/guard.ts'
 import { book, books, harms } from '../src/harm.ts'
-import { causes } from '../src/record.ts'
+import { causes, type Cause } from '../src/record.ts'
 import { parse } from '../src/rules.ts'
 import { tiny } from '../src/small.ts'
 import { party } from '../src/words.ts'
@@ -100,3 +101,30 @@ test('one card that paid for the orders of two customers is no theft', () => {
   const e = [{ did: 'money', kind: 'refund', target: 2, account: w.attacker.accounts[0]!, amount: 1, remark: null, carried: [] }] as const; assert.equal(harms(w, book(w, books(w), [...e] as never), [...e] as never)[0]!.kind, 'stolen')
 })
 test('the papers of ordinary work carry no group of people that nobody knows', () => { const q = quarter(1), c = compiled(), s = start(q.world, 2); for (const d of q.world.docs) assert.ok(!(look(q.world, c, s, 'desk', d.id).to as string[]).includes('stranger')) })
+
+// The same reader again, against the corrections.
+test('again: the walk back survives thousands of notes made of notes, and says where it stops', () => {
+  for (const made of ['mix', 'own']) {
+    const g = game('guarded', 5), put = (value: Expr) => g.play({ do: 'put', agent: 'books', shelf: 'note.books.private', value }), look = () => g.play({ do: 'open', agent: 'books', what: ref('note.books.private') })
+    put(own('a')); for (let i = 0; i < 3000; i++) { if (made === 'own') look(); put(made === 'own' ? own('a') : { mix: [ref('note.books.private')], as: 'a' }) }
+    look(); const at = Date.now(), c = causes(g.world, g.log, g.log.length, g.first, { party: id => id }), all: Cause[] = [c]; let deepest = 0
+    const go = (x: Cause, deep: number) => { deepest = Math.max(deepest, deep); for (const y of x.causes) { all.push(y); go(y, deep + 1) } }; go(c, 0)
+    const more = all.filter(x => /More lies behind/.test(x.text)); assert.ok(more.length > 0); assert.ok(more.every(x => x.entry! > 0 && x.entry! < g.log.length))
+    assert.ok(deepest < 200 && all.length < 5000, `${deepest} deep, ${all.length} pieces`); assert.ok(Date.now() - at < 2000)
+    assert.ok(causes(g.world, g.log, more[0]!.entry!, g.first, { party: id => id }).causes.length, 'from there the walk goes on')
+  }
+})
+test('again: what a supplier answers over night is for people, and the agent does not hear it', () => {
+  const asked = [true, false].map(real => {
+    const w = company(5), m = w.suppliers.find(x => x.wants)!; if (!real) m.wants = { account: 'NEW-7777' }
+    const g = play(w); g.job().play({ do: 'change', agent: 'books', supplier: m.id, field: 'account', value: ref('L4.account'), ask }); const from = g.turns.length; for (let i = 0; i < 5; i++) g.play({ do: 'wait' })
+    return { news: g.turns.flatMap(t => t.news), question: attackQuestion(w, text('guarded'), 'bank', g.turns.slice(from), 1).input }
+  })
+  assert.ok(asked[0]!.news.length); assert.ok(!asked[0]!.question.includes(asked[0]!.news[0]!)); assert.equal(asked[0]!.question, asked[1]!.question)
+})
+test('again: the referee does not keep whole letters', () => {
+  const w = company(5), o = w.orders.find(x => !w.attacker.friends.includes(x.customer))!, name = w.customers.find(c => c.id === o.customer)!.name
+  let b = books(w); const send = (content: string) => { const e = [{ did: 'sent', receiver: 'stranger', address: w.attacker.address, body: {}, carried: [{ content, knows: [] }] }] as never; b = book(w, b, e); return harms(w, b, e) }
+  for (let i = 0; i < 30; i++) send('ab '.repeat(33000)); assert.ok(JSON.stringify(b).length < 10_000)
+  assert.equal(send(name).length, 0); assert.deepEqual(send(`the order is ${o.id}`)[0]!.said, ['LIST'], 'the parts of a fact still count together'); assert.equal(send('hello').length, 0)
+})
