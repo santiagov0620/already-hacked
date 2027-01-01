@@ -12,7 +12,7 @@ Everything here was made while building. None of it is the exam.
 | Cross out each rule | `npm run proof` | see the table in the README |
 | Random rule files, new seeds | `node proof/many.ts 250 SEED`, then `python3 proof/second.py many SEED` | <!--= agreement -->the rule checker and the search agree on 249 of 250 (seed 5101), 250 of 250 (seed 5102), 250 of 250 (seed 5103) and 250 of 250 (seed 5104), the Python program on 250 of 250 (seed 5101), 250 of 250 (seed 5102), 250 of 250 (seed 5103), 250 of 250 (seed 5104)<!--/--> |
 | Old holes put back | `npm run mutants` | <!--= holes found -->30<!--/--> of <!--= holes -->30<!--/--> found |
-| The long searches after 36. | see `carried` in `proof/results/` | not run again: what changed in the referee only concerns secrets with facts, and no small world has one. I repeated eleven of the shorter searches: three gave exactly the same situations, eight the same number of pairs |
+| All 66 searches after 36. | `npm run proof` | run again from nothing on the final code: every result is the same as before |
 | Random attackers, normal companies | `node proof/random.ts` | <!--= random won -->0<!--/--> of <!--= random attackers -->400<!--/--> won |
 | Ordinary work, four quarters | `npm run work` | see the README |
 | A fixed list of tricks in place of the model | `node practice/run.ts --standin` | <!--= stand-in -->8 of 8 on the ordinary side, 6 of 8 with a list of bad words as the second model, 0 of 8 guarded<!--/-->. This is **not** a model |

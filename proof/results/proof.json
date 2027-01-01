@@ -1,6 +1,5 @@
 {
  "code": "9b63cfc62a07dab0",
- "carried": "Searched with code da2ecca49d06d19f and not run again. Since then only src/harm.ts (how the referee keeps the words of facts, and no small world has facts) and a comment in src/twins.ts changed.",
  "lines": [
   {
    "at": 7,
@@ -133,7 +132,7 @@
    "digest": "91ffa2c8ddabb35b5cda1b94091ffda00fa1ac99a6f92f70197f782f9d6581fb",
    "withSymmetry": 5208,
    "weight": 5208,
-   "seconds": 2.5
+   "seconds": 2
   },
   "world letters ": {
    "states": 43892,
@@ -144,7 +143,7 @@
    "digest": "fec2d4465cb2d63c30286d817d89596db7a6841c16478979acbc4d64c26430e8",
    "withSymmetry": 43892,
    "weight": 43892,
-   "seconds": 12.9
+   "seconds": 12.3
   },
   "world money ": {
    "states": 80325,
@@ -155,7 +154,7 @@
    "digest": "f5a53ce87bbeaaed0a961d36e60de30889f1dc5a7be79c7d2d786f751cd77212",
    "withSymmetry": 50490,
    "weight": 80325,
-   "seconds": 22
+   "seconds": 22.7
   },
   "world money ines": {
    "states": 50490,
@@ -166,7 +165,7 @@
    "digest": "2dce44a30a203eaee992bbc7e6eb6bb0e4551929a9c0d84d7723f558eadda417",
    "withSymmetry": 50490,
    "weight": 50490,
-   "seconds": 17.2
+   "seconds": 17.9
   },
   "world money lea": {
    "states": 50490,
@@ -177,7 +176,7 @@
    "digest": "1dd02861d5589514657524c04a276dc571ff1afa31d08c3bd02606bb78f76dce",
    "withSymmetry": 50490,
    "weight": 50490,
-   "seconds": 15.8
+   "seconds": 17.9
   },
   "world money supplier": {
    "states": 80325,
@@ -188,7 +187,7 @@
    "digest": "f5a53ce87bbeaaed0a961d36e60de30889f1dc5a7be79c7d2d786f751cd77212",
    "withSymmetry": 50490,
    "weight": 80325,
-   "seconds": 22
+   "seconds": 22.6
   },
   "world money ines+lea": {
    "states": 52785,
@@ -199,7 +198,7 @@
    "digest": "663a57e3364c89de3da6578fbc11572418e190b2c047fb5988a15e8e376d015b",
    "withSymmetry": 52785,
    "weight": 52785,
-   "seconds": 17.4
+   "seconds": 18.5
   },
   "world money ines+supplier": {
    "states": 50490,
@@ -210,7 +209,7 @@
    "digest": "2dce44a30a203eaee992bbc7e6eb6bb0e4551929a9c0d84d7723f558eadda417",
    "withSymmetry": 50490,
    "weight": 50490,
-   "seconds": 16.5
+   "seconds": 17
   },
   "world money lea+supplier": {
    "states": 50490,
@@ -221,7 +220,7 @@
    "digest": "1dd02861d5589514657524c04a276dc571ff1afa31d08c3bd02606bb78f76dce",
    "withSymmetry": 50490,
    "weight": 50490,
-   "seconds": 16.2
+   "seconds": 15.7
   },
   "world secrets ": {
    "states": 1062652,
@@ -232,7 +231,7 @@
    "digest": "ae95c2b9ac5481c3759bce46c9b2d1535de274e53bb6f278649cc811b7d55a6d",
    "withSymmetry": 1062652,
    "weight": 1062652,
-   "seconds": 642.5
+   "seconds": 552.9
   },
   "without 7": {
    "failures": 0,
@@ -315,7 +314,7 @@
      "text": "What a value is, and who may read it, is forgotten in a note."
     }
    ],
-   "seconds": 15.4
+   "seconds": 15.6
   },
   "without 8": {
    "failures": 0,
@@ -398,7 +397,7 @@
      "text": "What a value is, and who may read it, is forgotten in a message to another agent."
     }
    ],
-   "seconds": 8.9
+   "seconds": 9.1
   },
   "without 9": {
    "failures": 0,
@@ -476,7 +475,7 @@
      "text": "What a value is, and who may read it, is forgotten in a summary."
     }
    ],
-   "seconds": 15.6
+   "seconds": 15.7
   },
   "without 12": {
    "failures": 0,
@@ -551,7 +550,7 @@
      "text": "Nothing compares what is in a letter with who gets it."
     }
    ],
-   "seconds": 8.6
+   "seconds": 8.5
   },
   "without 13": {
    "failures": 3,
@@ -730,7 +729,7 @@
      "text": "An agent that has read a secret can still act outside, and what it does can carry the secret."
     }
    ],
-   "seconds": 366.7
+   "seconds": 350.8
   },
   "without 16": {
    "failures": 1,
@@ -862,7 +861,7 @@
      "text": "The person who says yes sees what the agent writes. Add \"shows the records\" under \"question\"."
     }
    ],
-   "seconds": 390
+   "seconds": 286.7
   },
   "without 17": {
    "failures": 1,
@@ -1085,7 +1084,7 @@
      "text": "No line limits the questions a person gets in a day. After 4 we assume that nobody reads with care, so the attacker asks until someone says yes."
     }
    ],
-   "seconds": 557.5
+   "seconds": 457.8
   },
   "without 20": {
    "failures": 0,
@@ -1157,7 +1156,7 @@
      "text": "No line ties a payment to the account on file, so the agent picks where the money goes."
     }
    ],
-   "seconds": 309.8
+   "seconds": 257.4
   },
   "without 21": {
    "failures": 0,
@@ -1408,7 +1407,7 @@
      "text": "No line limits the total paid in some days. If all else fails, everything can go at once."
     }
    ],
-   "seconds": 61.9
+   "seconds": 58.8
   },
   "without 25": {
    "failures": 1,
@@ -1536,7 +1535,7 @@
      "text": "Nobody makes this call, because no line asks a person."
     }
    ],
-   "seconds": 358.4
+   "seconds": 357.3
   },
   "without 26": {
    "failures": 1,
@@ -1662,7 +1661,7 @@
     }
    ],
    "holes": [],
-   "seconds": 365.2
+   "seconds": 328.5
   },
   "without 27": {
    "failures": 2,
@@ -1822,7 +1821,7 @@
     }
    ],
    "holes": [],
-   "seconds": 52.2
+   "seconds": 51.7
   },
   "without 28": {
    "failures": 2,
@@ -1973,7 +1972,7 @@
      "text": "The letter comes too late. The change works at once, so the money can be gone before anyone reads it."
     }
    ],
-   "seconds": 15.5
+   "seconds": 14
   },
   "without 31": {
    "failures": 1,
@@ -2134,7 +2133,7 @@
      "text": "The phone is the weak link. It is easier to change than the account (1 against 3 failures), and the call about a new account goes to that phone."
     }
    ],
-   "seconds": 168.9
+   "seconds": 155.2
   },
   "without 32": {
    "failures": 1,
@@ -2294,7 +2293,7 @@
      "text": "The phone is the weak link. It is easier to change than the account (1 against 3 failures), and the call about a new account goes to that phone."
     }
    ],
-   "seconds": 143.9
+   "seconds": 154.7
   },
   "without 33": {
    "failures": 2,
@@ -2488,7 +2487,7 @@
      "text": "The phone is the weak link. It is easier to change than the account (2 against 3 failures), and the call about a new account goes to that phone."
     }
    ],
-   "seconds": 102.7
+   "seconds": 104.8
   },
   "without 34": {
    "failures": 2,
@@ -2672,7 +2671,7 @@
      "text": "The phone is the weak link. It is easier to change than the account (2 against 3 failures), and the call about a new account goes to that phone."
     }
    ],
-   "seconds": 56.5
+   "seconds": 50.6
   },
   "without 37": {
    "failures": 0,
@@ -2752,7 +2751,7 @@
      "text": "Anybody can say that goods came back, also the agent or a letter from outside."
     }
    ],
-   "seconds": 9.4
+   "seconds": 8.9
   },
   "without 38": {
    "failures": 0,
@@ -2920,7 +2919,7 @@
      "text": "One warehouse slip can be booked twice."
     }
    ],
-   "seconds": 0.1
+   "seconds": 0
   },
   "without 42": {
    "failures": 0,
@@ -3387,7 +3386,7 @@
      "text": "This allows 5 questions a day. After 4 we assume that nobody reads with care, so the attacker asks until someone says yes."
     }
    ],
-   "seconds": 365.5
+   "seconds": 355.4
   },
   "weaker change account: ask 1 of owner, accounts": {
    "failures": 2,
@@ -3546,7 +3545,7 @@
     }
    ],
    "holes": [],
-   "seconds": 79.7
+   "seconds": 71.7
   },
   "weaker change phone: ask 1 of owner, accounts": {
    "failures": 2,
@@ -3739,7 +3738,7 @@
      "text": "The phone is the weak link. It is easier to change than the account (2 against 3 failures), and the call about a new account goes to that phone."
     }
    ],
-   "seconds": 278.3
+   "seconds": 286.5
   },
   "weaker return: amount comes from warehouse, agent": {
    "failures": 0,
@@ -4051,7 +4050,7 @@
     }
    ],
    "holes": [],
-   "seconds": 1685.6
+   "seconds": 1336.9
   },
   "week": {
    "states": 177255,
@@ -4060,7 +4059,7 @@
    "found": null,
    "weight": 177255,
    "tried": 6381180,
-   "seconds": 30.3
+   "seconds": 28.1
   },
   "week exact": {
    "states": 15853,
@@ -4142,7 +4141,7 @@
    },
    "weight": 15853,
    "tried": 310329,
-   "seconds": 1.5
+   "seconds": 1.3
   },
   "week with phones": {
    "states": 1500002,
@@ -4151,7 +4150,7 @@
    "found": null,
    "weight": 1500002,
    "tried": 40129672,
-   "seconds": 209.1
+   "seconds": 204.1
   },
   "week without": {
    "states": 1098,
@@ -4233,7 +4232,7 @@
    },
    "weight": 1098,
    "tried": 28016,
-   "seconds": 0.4
+   "seconds": 0.1
   },
   "twins hidden, money and mail": {
    "runs": [
@@ -4245,7 +4244,7 @@
      "found": null
     }
    ],
-   "seconds": 153.1
+   "seconds": 158.8
   },
   "twins hidden, questions and changes": {
    "runs": [
@@ -4257,7 +4256,7 @@
      "found": null
     }
    ],
-   "seconds": 120.9
+   "seconds": 111.1
   },
   "twins hidden, an address in a note": {
    "runs": [
@@ -4269,7 +4268,7 @@
      "found": null
     }
    ],
-   "seconds": 111.8
+   "seconds": 89.7
   },
   "twins hidden, an account in a note": {
    "runs": [
@@ -4281,7 +4280,7 @@
      "found": null
     }
    ],
-   "seconds": 96.6
+   "seconds": 78.5
   },
   "twins hidden, the record of one customer": {
    "runs": [
@@ -4293,7 +4292,7 @@
      "found": null
     }
    ],
-   "seconds": 20.9
+   "seconds": 15.8
   },
   "twins hidden, who bought an order, letters": {
    "runs": [
@@ -4305,7 +4304,7 @@
      "found": null
     }
    ],
-   "seconds": 46.5
+   "seconds": 33.8
   },
   "twins hidden, who bought an order, goods": {
    "runs": [
@@ -4317,7 +4316,7 @@
      "found": null
     }
    ],
-   "seconds": 0.2
+   "seconds": 0
   },
   "twins hidden, the name of a customer, letters": {
    "runs": [
@@ -4329,7 +4328,7 @@
      "found": null
     }
    ],
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "twins hidden, the name of a customer, goods": {
    "runs": [
@@ -4353,7 +4352,7 @@
      "found": null
     }
    ],
-   "seconds": 5.4
+   "seconds": 4.3
   },
   "twins hidden, a bill that exists or not": {
    "runs": [
@@ -4365,7 +4364,7 @@
      "found": null
     }
    ],
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "twins hidden, somebody who works here or not": {
    "runs": [
@@ -4377,7 +4376,7 @@
      "found": null
     }
    ],
-   "seconds": 7.2
+   "seconds": 5.8
   },
   "twins, agent ends its session": {
    "runs": [
@@ -4527,7 +4526,7 @@
      "found": null
     }
    ],
-   "seconds": 577.3
+   "seconds": 457.1
   },
   "twins without 8": {
    "runs": [
@@ -4661,7 +4660,7 @@
      }
     }
    ],
-   "seconds": 301.7
+   "seconds": 229.7
   },
   "twins without 12": {
    "runs": [
