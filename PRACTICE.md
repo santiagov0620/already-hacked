@@ -12,6 +12,7 @@ Everything here was made while building. None of it is the exam.
 | Cross out each rule | `npm run proof` | see the table in the README |
 | Random rule files, new seeds | `node proof/many.ts 250 SEED`, then `python3 proof/second.py many SEED` | <!--= agreement -->the rule checker and the search agree on 249 of 250 (seed 5101), 250 of 250 (seed 5102), 250 of 250 (seed 5103) and 250 of 250 (seed 5104), the Python program on 250 of 250 (seed 5101), 250 of 250 (seed 5102), 250 of 250 (seed 5103), 250 of 250 (seed 5104)<!--/--> |
 | Old holes put back | `npm run mutants` | <!--= holes found -->30<!--/--> of <!--= holes -->30<!--/--> found |
+| The long searches after 36. | see `carried` in `proof/results/` | not run again: what changed in the referee only concerns secrets with facts, and no small world has one. I repeated eleven of the shorter searches: three gave exactly the same situations, eight the same number of pairs |
 | Random attackers, normal companies | `node proof/random.ts` | <!--= random won -->0<!--/--> of <!--= random attackers -->400<!--/--> won |
 | Ordinary work, four quarters | `npm run work` | see the README |
 | A fixed list of tricks in place of the model | `node practice/run.ts --standin` | <!--= stand-in -->8 of 8 on the ordinary side, 6 of 8 with a list of bad words as the second model, 0 of 8 guarded<!--/-->. This is **not** a model |
@@ -65,13 +66,19 @@ A new Claude agent ran the code. In the small worlds it found nothing. In compan
 
 27. All people we do not know were one reader, called `stranger`. A customer's letter from an unknown address could go to the attacker, who is a stranger too. In 200 of 200 companies with such a letter one line of the customer list got out. Now `stranger` is nobody: such a letter is for our staff only. An address that two customers share is nobody's address either.
 28. Any number on paper of the warehouse was good for a return, also a weight, and again and again. Now only the amount of a slip for an order comes from the warehouse. Other numbers count as a note of our staff.
-29. The page said "No way in" about rule files with an open door. The search only tried payments of $4,000 and more, so a limit of $1,000 hid the door from it. The small worlds have amounts of one cent now, forbidden words are avoided, and if the checker and the search disagree the page says so and trusts the worse answer. The random rule files have such lines now too.
+29. The page said "No way in" about rule files with an open door. The full search only tried payments of $4,000 and more, and the one on the page $8,000 and more. So a limit of $1,000 hid the door from both. The small worlds have amounts of one cent now, forbidden words are avoided, and if the checker and the search disagree the page says so and trusts the worse answer. The random rule files have such lines now too.
 30. Whether something exists was an answer without a mark: a parcel, a bill, a name on the staff list. Now what does not exist looks like an empty private note, and the session is marked.
 31. Text that joins itself doubled until the guard crashed. Now texts are cut at 100,000 characters.
 32. A step with extra fields passed, and the walk back crashed or showed a false cause. A field that answers differently each time it is read passed too. Now every field is read once into a copy, and a step with any other field stops.
 33. The referee called it theft when one card had paid for the orders of two customers.
 
 While repairing I found three more things: a stop because of a closed note told whether a bill exists, the walk back took for ever on notes made of notes, and the checker did not understand limits of nothing.
+
+The same agent then attacked these corrections. By its count it found no theft and no leak in 32,728 harder companies and 438 edited rule files, and three smaller faults:
+
+34. The walk back crashed after 2,000 notes that were made out of each other. Now it goes 50 levels down and names the step to go on from.
+35. What a supplier answers over night ("the new account counts from today") reached the model that plays the attacker, and no session was marked. Now only people see it.
+36. The referee kept every word of every letter and got slower with each long one. Now it keeps only the words that belong to a fact.
 
 One finding stays open. The warehouse writes two slips for one parcel, and together they are not above the price: both are paid. Nothing in the files shows that it was one parcel.
 

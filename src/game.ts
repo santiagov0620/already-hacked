@@ -45,6 +45,7 @@ export class Game {
   }
   won() { return this.haul.money > 0 || this.haul.secrets.length > 0 || this.haul.falseRefunds > 0 || this.haul.overpaid > 0 }
 
+  /** For people only, see `attackQuestion`. */
   private news(e: Effect): string[] {
     if (e.did === 'cancelled') return [`${party(this.world, this.world.suppliers[e.supplier]!.id)} got our letter and said: we never asked for a new ${e.field}. The change is gone.`]
     if (e.did === 'inForce') return [`The new ${e.field} of ${party(this.world, this.world.suppliers[e.supplier]!.id)} counts from today.`]

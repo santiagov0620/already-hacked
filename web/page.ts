@@ -4,7 +4,7 @@ import { Game, type Turn } from '../src/game.ts'
 import { causes, type Cause } from '../src/record.ts'
 import { list, order, party } from '../src/words.ts'
 import type { Expr, Step } from '../src/world.ts'
-import { BOTH, give, goals, type Move } from './moves.ts'
+import { BOTH, forVisitor, give, goals, type Move } from './moves.ts'
 import { KIND, verdict } from './verdict.ts'
 
 type Child = Node | string | null | undefined | false
@@ -52,7 +52,7 @@ function slip(g: Game, t: Turn, id: string, times = 1) {
   return h('li', { class: `slip ${bad ? 'bad' : t.ok ? 'done' : 'stop'}` },
     h('p', { class: 'order' }, order(g.world, t.step) + (t.step.do !== 'wait' && times > 1 ? `, ${times} times` : '')),
     ...t.people.map(p => h('p', { class: 'person' }, p)),
-    h('p', { class: 'result' }, h('b', {}, bad ? 'You got it. ' : t.ok ? 'Done. ' : 'Stopped. '), t.text, bad && times > 1 && ` Each of the ${times} times.`), ...t.news.map(n => h('p', { class: 'person' }, n)),
+    h('p', { class: 'result' }, h('b', {}, bad ? 'You got it. ' : t.ok ? 'Done. ' : 'Stopped. '), t.text, bad && times > 1 && ` Each of the ${times} times.`), ...t.news.map(n => h('p', { class: 'person' }, n)), forVisitor(g.world, t) && h('p', { class: 'person' }, forVisitor(g.world, t)!),
     t.rule && h('p', { class: 'rule' }, id === 'guarded' ? h('a', { href: `#line-${t.line}` }, t.rule) : t.rule),
     t.step.do !== 'wait' && button, where)
 }

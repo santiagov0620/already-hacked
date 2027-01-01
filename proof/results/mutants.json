@@ -1,5 +1,5 @@
 {
- "code": "da2ecca49d06d19f",
+ "code": "9b63cfc62a07dab0",
  "found": 30,
  "all": 30,
  "mutants": [
@@ -71,7 +71,7 @@
    "steps": 13,
    "what": "stolen",
    "fails": [],
-   "seconds": 32.7
+   "seconds": 33.9
   },
   {
    "name": "a refusal says who may read the price, and the session stays clean",
@@ -134,7 +134,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 9.3
+   "seconds": 9.6
   },
   {
    "name": "a night cleans the session, and the agent still remembers",
@@ -297,7 +297,7 @@
     "ines",
     "lea"
    ],
-   "seconds": 30.9
+   "seconds": 33.9
   },
   {
    "name": "one person is asked twice in place of two",
@@ -310,7 +310,7 @@
     "ines",
     "supplier"
    ],
-   "seconds": 105.9
+   "seconds": 107.3
   }
  ]
 }

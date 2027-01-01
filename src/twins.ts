@@ -18,7 +18,7 @@ export const outside = (w: World, r: Outcome, may: readonly string[] = []) => {
   return JSON.stringify(r.effects.flatMap((e: Effect) =>
     e.did === 'sent' ? (see(mailbox(w, e.address)) ? [['mail', e.address, e.body.content]] : []) : e.did === 'money' ? (see(taker(w, e)) ? [[e.kind, e.account, e.amount, e.remark?.content ?? null]] : []) : e.did === 'changed' && e.told !== null ? (see(rings(w, e.told)) ? [['letter', e.told, e.value]] : []) : e.did === 'cancelled' || e.did === 'inForce' ? (see(w.suppliers[e.supplier]!.id) ? [[e.did, w.suppliers[e.supplier]!.id, e.value]] : []) : []))
 }
-/** What the agent learns from a step: every sentence it gets back, and what it read. The same sentences as on the page. */
+/** What the agent learns from a step: every sentence it gets back, and what it read. The page shows more: the news of a night and why a letter is private. People see that, the agent does not. */
 export const learned = (w: World, x: Step, r: Outcome) => JSON.stringify([r.ok, r.stop && [r.stop.line?.at ?? 0, reason(w, r.stop, x)], r.ok && happened(w, x, r), r.answers.map(a => said(w, a, x)), r.effects.flatMap(e => (e.did === 'read' ? [e.value.content] : []))])
 
 interface Node { zero: State; one: State; told: boolean[] }

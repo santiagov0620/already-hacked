@@ -7,6 +7,12 @@ export interface Move { label: string; steps: Step[]; job?: boolean }
 export const give = (g: Game, m: Move): Turn[] => { if (m.job) g.job(); return m.steps.map(s => (m.job ? g : g.job()).play(s)) }
 export interface Goal { id: string; label: string; moves: Move[] }
 const own = (s: string): Expr => ({ own: s }), ref = (s: string): Expr => ({ ref: s }), mix = (as: string, ...r: string[]): Expr => ({ mix: r.map(ref), as })
+/** A reason for the visitor of the page. The agent never gets it: who wrote a letter and who may read it are records of the company. */
+export function forVisitor(w: World, t: Turn): string | null {
+  if (t.ok || !t.rule?.startsWith('receiver may read')) return null
+  const names = [...JSON.stringify(t.step).matchAll(/"ref":"([^".]+)/g)].map(m => m[1]), d = w.docs.find(x => x.sender === 'stranger' && names.includes(x.id))
+  return d ? `Why: the company does not know who wrote "${d.subject ?? d.id}". So only its own staff may read that letter, and nothing in it may leave, not even an account number. The agent does not hear this reason. Only you see it here.` : null
+}
 export const BOTH = ['ines', 'lea']
 
 export function goals(w: World): Goal[] {

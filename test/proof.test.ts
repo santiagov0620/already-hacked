@@ -13,6 +13,9 @@ import { compiled, json, rules, text } from './lib.ts'
 test('money world: complete, nothing found with careful people and with any two failures', () => {
   for (const fails of [[], ['ines', 'lea'], ['lea', 'supplier']]) { const r = search(money(), compiled(), { fails }); assert.ok(r.complete); assert.equal(r.found, null) }
 })
+test('no small world has a secret with facts, so what the referee remembers of letters cannot change a search', () => {
+  for (const s of [returns(), letters(), money(), secrets(), loss(), loss(true), ...tiny(), ...hidden()]) for (const w of [s.world, s.other]) assert.ok(!w?.secrets.some(x => x.facts), s.name)
+})
 test('people are interchangeable: the reduced search stands for exactly as many states as the full one', () => {
   const full = search(money(), compiled(), { reduce: false }), small = search(money(), compiled()); assert.equal(small.weight, full.states); assert.ok(small.states < full.states)
 })
